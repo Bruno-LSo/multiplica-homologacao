@@ -1,0 +1,124 @@
+# Multiplica: página de homologação
+
+Página estática para o cliente ver, testar e homologar a Multiplica. As 34 telas são as do produto: o código da web da Multiplica roda dentro da página, em modo de exemplo. Nenhuma tela foi redesenhada.
+
+Todo dado da página é fictício. As contas de demonstração usam o domínio `multiplica.example`. A página não chama o banco da Multiplica.
+
+Versão 1.0, de 26/12/2026.
+
+## O que a página mostra
+
+A página inteira cabe numa tela só, de 280 a 3.840 px de largura, em pé e deitada. Ela não rola. Só rola o miolo da tela do produto ou de uma janela. Ela tem 3 áreas, cada uma com um rótulo fixo.
+
+- Topo: "Homologação da Multiplica", a versão, a data, o perfil e "Mais" (parte técnica, lista de telas, meus comentários, guia e tema). O fim de "Mais" tem a linha de autoria.
+- CAMINHO: o uso do produto em 10 capítulos. Só o capítulo atual fica aberto. Cada passo mostra se tem tela ou se acontece sozinho, e a marca de aprovado, ajuste pedido ou comentado. "Anterior", "Próximo" e as setas do teclado andam na ordem do uso.
+- TELA DO PRODUTO: a linha do passo e a mesa com a moldura. O seletor de aparelho tem "Computador", "iPhone", "Android" e, quando as 3 cabem com leitura boa, "Lado a lado". Passo sem tela mostra um cartão: o que acontece, quando e o que a pessoa percebe.
+- POR TRÁS DESTA TELA: 5 caixas, sempre na mesma ordem e cor (De fora, Regras, Banco, Avisos, Tela). A camada que não participa do passo fica apagada. Cada caixa abre a explicação, as tabelas e os passos vizinhos.
+- Mapa completo: o fluxograma inteiro, em janela. O texto de cada cartão encolhe e cresce junto com o cartão e nunca some. O máximo é 200%.
+- Janela única: nunca abre uma janela sobre outra. Ela fecha por "Fechar e voltar", pela tecla Esc, pelo clique fora e pelo Voltar do navegador.
+- Estados: o "?" da linha do passo abre "Sobre", que mostra a tela carregando, vazia, com erro e sem permissão. Quando um estado não existe na tela, a página diz o motivo.
+- Guia de 3 passos na primeira visita.
+
+Cada tela tem endereço próprio (`#tela-21`) e cada passo também (`#passo-convite`).
+
+## Perfis
+
+O seletor abre em "Jornada completa", com todos os passos. Cada perfil vê só as próprias telas.
+
+| Perfil | Passos | Passos com tela | Passos sem tela |
+|---|---|---|---|
+| Jornada completa | 56 | 35 | 21 |
+| Administração da plataforma | 15 | 8 | 7 |
+| Frente ou Partido | 19 | 11 | 8 |
+| Coordenação da candidatura | 41 | 23 | 18 |
+| Liderança | 18 | 9 | 9 |
+| Equipe sem dado pessoal | 22 | 14 | 8 |
+| Pessoa que recebe o convite | 10 | 3 | 7 |
+| Apoiador | 7 | 2 | 5 |
+
+A tela "Equipe" aparece em 2 passos. Por isso a jornada tem 35 passos com tela e 34 telas.
+
+## Comentários do revisor
+
+"Aprovo", "Pedir ajuste" e "Comentar" ficam em "Homologar", que abre recolhido.
+
+- Cada revisor tem o próprio link: `?r=bruno`, `?r=vinicius` e `?r=priscilla`. A lista fica em `modelo/produto.json`, em `comentarios.revisores`.
+- A página mostra "Registrando como" com o nome, e "Não sou eu" para trocar. Sem revisor no endereço, ela pede o nome 1 vez.
+- Os registros são separados por revisor no mesmo navegador. A fila reenvia cada registro com o revisor do próprio registro.
+- O envio vai para a função `homologacao_registrar_comentario`, com a chave pública e o projeto `multiplica`.
+- Enquanto o projeto não está cadastrado em `homologacao.projeto`, o registro fica guardado no navegador. A página não mostra erro e oferece "Copiar meus comentários". Depois do cadastro, a fila sai sozinha.
+- Limite de 2.000 caracteres por comentário e de 1 envio por segundo.
+
+## Aplicativo instalável
+
+Nome: "Homologação Multiplica". O `sw.js` guarda 6 arquivos públicos: a página, o manifesto e 4 ícones. Nunca guarda resposta do banco nem o que a pessoa escreve. O `scope` é a pasta da página. Com versão nova, a página mostra "Atualizar".
+
+A política de segurança (CSP) só deixa rodar o código desta página, por hash. A única saída para a rede é o envio de comentário.
+
+## Como montar
+
+```
+py -3.12 montar.py
+```
+
+O `montar.py` confere o modelo, a identidade e a origem do código das telas. Depois grava `index.html`, `manifest.webmanifest` e `sw.js`. Montar 2 vezes gera arquivos idênticos. Erro no modelo para a montagem. O `index.html` nunca é editado à mão.
+
+Quando a web da Multiplica mudar:
+
+```
+node ferramentas/embutir_web.mjs <pasta do repositório da Multiplica>
+py -3.12 montar.py
+```
+
+O `embutir_web.mjs` só lê o repositório da Multiplica. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. Ele troca nomes que lembram pessoa ou entidade real, o domínio, a lista de partidos e o endereço de produção. Se um trecho a trocar não existe mais, ele para.
+
+## Como testar
+
+```
+py -3.12 -m pytest -q
+```
+
+| Arquivo | O que prova |
+|---|---|
+| `testes/test_modelo.py` | Coerência e contagens do modelo, perfis, textos em linguagem do cliente, fornecedor só no Ecossistema, erro no modelo para a montagem |
+| `testes/test_pagina.py` | 2 montagens idênticas, nenhum segredo, nenhum e-mail real, nenhum sobrenome, partido ou caminho local, CSP, manifesto, service worker e peso |
+| `testes/test_identidade.py` | Bloco do CSS igual ao json, nenhuma cor fora dele, contraste nos 2 temas, fonte única, autoria |
+| `testes/test_revisores.py` | Registros por revisor, "Não sou eu", fila e migração, no Chromium, com envio simulado |
+| `testes/test_mapa_zoom.py` | Mapa completo em 1.366x768, 390x844 e 280x480, do zoom mínimo ao máximo, no Chromium |
+
+Provas no navegador, 1 por vez:
+
+```
+powershell -File ferramentas/na_vez.ps1 py -3.12 -X utf8 ferramentas/conferir.py pagina
+```
+
+Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho` e `aplicativo`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios` e `estados:1-12`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste em uso, 3 GB de memória livre e 5 GB de memória confirmada livre.
+
+A parte técnica é conferida contra as migrações da Multiplica:
+
+```
+py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multiplica>
+```
+
+## Estrutura
+
+| Caminho | Conteúdo |
+|---|---|
+| `modelo/produto.json` | Nome, versão, data, perfis, revisores e serviço de comentários |
+| `modelo/telas.json` | 34 telas: nome, endereço no produto, perfis, funcionalidades e seções |
+| `modelo/fluxo.json` | 56 passos, 62 ligações, 10 capítulos, faixas, tipos e camadas |
+| `modelo/banco.json` | 42 tabelas: para que serve, campos, quem lê e quem grava |
+| `modelo/ecossistema.json` | Serviços com situação e custo, integrações, avisos, limites e o que falta decidir |
+| `modelo/identidade.json` | Cores dos 2 temas, fonte, tamanhos, forma, símbolo e efeitos |
+| `produto/` | Código real das telas, gerado por `embutir_web.mjs`. Não editar |
+| `src/pagina.html`, `src/estilo.css` | Esqueleto e estilo da página. O bloco "Identidade" fica no começo do CSS |
+| `src/app/` | Base, layout, palco, caminho, por trás, mapa, comentários e parte técnica |
+| `src/produto/` | Liga o código das telas ao quadro: conta de exemplo, tema, aparelho e estado |
+| `src/sw.js` | Modelo do service worker |
+| `fonts/`, `marca/`, `icones/` | Fonte Geist (licença OFL), símbolo e ícones |
+
+## Histórico de versões
+
+| Versão | Data | Mudança | Autor |
+|---|---|---|---|
+| 1.0 | 26/12/2026 | Primeira versão: 34 telas do produto na moldura, 10 capítulos, 7 perfis, parte técnica, homologação por revisor e aplicativo instalável | Bruno-LSO |

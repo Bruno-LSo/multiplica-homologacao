@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios).
+#      comentarios, navegacao, caminho, aplicativo (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-12).
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
 # O serviço de comentários é sempre simulado: nenhum pedido sai para a rede. Pedido para fora da página é falha.
 import json
@@ -322,7 +322,8 @@ def estados(b, con, filtro):
     pv = Prova('estados')
     ctx, pg = contexto(b, con, 1366, 768)
     abrir(pg, 'tela-20')
-    quais = [int(x) for x in filtro.split(',')] if filtro else pg.evaluate('M.telas.map((t) => t.numero)')
+    de, _, ate = filtro.partition('-')
+    quais = [n for n in pg.evaluate('M.telas.map((t) => t.numero)') if not filtro or int(de) <= n <= int(ate or de)]
     for n in quais:
         for e in ['carregando', 'vazio', 'erro', 'sem_permissao']:
             con.onde = f'estados simulado {n} {e}'
@@ -771,6 +772,9 @@ def main():
                 print(f'{pedida}: {len(pv.falhas)} falhas em {time.time() - t0:.0f} s', flush=True)
                 for f in pv.falhas[:12]:
                     print('   FALHA', f[:500])
+        except Exception:
+            print(f'PAROU em: {con.onde}', flush=True)
+            raise
         finally:
             b.close()
             arq.write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding='utf-8')
