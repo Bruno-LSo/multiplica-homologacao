@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-tema="claro">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4ekMApUz8GYsDx3BdWhizm6cxyDWB4TLm5iEQLGp/o=' 'sha256-tJCyaQMXdd8XDavQRPYEvkay3zmHXuSmtUZqe2FR1RQ=' 'sha256-C+2S7HVREXuRvVrqkdZkCEHVwZWDFG+9QEaKOu6hb/k=' 'sha256-PGkJp/32RktNx9OiL8RPY13zCNiTb0bhS6YcsKPC1wo='; style-src 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-iyyv/I+wzDYnPoejxLKkHtF2Z/YwDY9TSU1eM2ibaF4=' 'sha256-xjrC5Yrrw+L3W+VJogrSFXOHLxMkZOETO9VyN/TJhj0='; style-src-elem 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-iyyv/I+wzDYnPoejxLKkHtF2Z/YwDY9TSU1eM2ibaF4=' 'sha256-xjrC5Yrrw+L3W+VJogrSFXOHLxMkZOETO9VyN/TJhj0='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://jhfqcuabjbcxxftuqnpi.supabase.co; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4ekMApUz8GYsDx3BdWhizm6cxyDWB4TLm5iEQLGp/o=' 'sha256-tJCyaQMXdd8XDavQRPYEvkay3zmHXuSmtUZqe2FR1RQ=' 'sha256-C+2S7HVREXuRvVrqkdZkCEHVwZWDFG+9QEaKOu6hb/k=' 'sha256-PGkJp/32RktNx9OiL8RPY13zCNiTb0bhS6YcsKPC1wo='; style-src 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-k693oqZ8FqhFqsaOw92d/BhhZE7VWADjTmSci1/obVs=' 'sha256-xjrC5Yrrw+L3W+VJogrSFXOHLxMkZOETO9VyN/TJhj0='; style-src-elem 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-k693oqZ8FqhFqsaOw92d/BhhZE7VWADjTmSci1/obVs=' 'sha256-xjrC5Yrrw+L3W+VJogrSFXOHLxMkZOETO9VyN/TJhj0='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://jhfqcuabjbcxxftuqnpi.supabase.co; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -513,10 +513,18 @@ legend { font-weight: 600; font-size: 13px; margin-bottom: 8px; padding: 0; }
   font-size: clamp(14px, calc(6px + 1.7cqmin + .35cqw), 28px); padding: clamp(12px, 3cqmin, 40px); gap: clamp(10px, 2cqmin, 24px); }
 .cartao-passo .cp-tipo { font-size: .8em; display: flex; gap: .4em; align-items: center; color: var(--texto-suave); font-weight: 600; }
 .cartao-passo .cp-nome { font-size: 1.6em; }
-.cartao-passo .explicacao { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: clamp(8px, 1.6cqmin, 20px); }
-.cartao-passo .explicacao > div { padding: .9em 1em; border-radius: var(--raio); }
+/* o último quadro cresce até o fim da linha: 2 colunas nunca deixam um buraco; na mesa baixa, os 3 ficam lado a lado */
+.cartao-passo .explicacao { display: flex; flex-wrap: wrap; gap: clamp(8px, 1.6cqmin, 20px); }
+.cartao-passo .explicacao > div { flex: 1 1 min(100%, 15em); padding: .9em 1em; border-radius: var(--raio); }
 .cartao-passo .explicacao dt { font-size: max(11px, .72em); margin-bottom: .5em; }
 .cartao-passo .explicacao dd { max-width: 33em; line-height: 1.5; }
+@container (max-height: 320px) and (min-width: 460px) {
+  .cartao-passo { padding: 8px 12px 10px; gap: 6px; }
+  .cartao-passo .cp-nome { font-size: 1.35em; }
+  .cartao-passo .explicacao > div { flex-basis: min(100%, 10em); padding: .6em .7em; }
+  .cartao-passo .explicacao dt { margin-bottom: .2em; }
+  .cartao-passo .explicacao dd { line-height: 1.4; }
+}
 .explicacao { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .explicacao > div { background: var(--superficie-2); border-radius: var(--raio); padding: 10px 12px; }
 .explicacao dt { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); margin-bottom: 4px; }
