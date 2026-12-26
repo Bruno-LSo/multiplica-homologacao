@@ -380,7 +380,7 @@ def estados(b, con, filtro):
 # ---------------------------------------------------------------------- janela única
 ABRIR_JANELAS = {
     'mapa': 'ACOES.mapa()', 'portras-banco': "ACOES.portras('banco')", 'expandir': "ACOES['palco-expandir']()", 'sobre-passo': "ACOES['passo-sobre']()",
-    'mais': "ACOES['topo-mais']()", 'tecnica': "ACOES.tecnica('tabelas')", 'lista-telas': "ACOES['lista-telas']()", 'meus-comentarios': "ACOES['meus-comentarios']()",
+    'mais': "ACOES['topo-mais']()", 'tecnica': "ACOES.tecnica('tabelas')", 'tecnica-campos': "ACOES.tecnica('usos')", 'lista-telas': "ACOES['lista-telas']()", 'meus-comentarios': "ACOES['meus-comentarios']()",
     'guia': 'ACOES.guia()', 'homologar': 'ACOES.homologar()', 'comentar': "ACOES.comentar('comentario')", 'caminho': "ACOES['caminho-janela']()",
 }
 # o que se pode clicar dentro da janela (o fechar e o voltar têm prova própria)

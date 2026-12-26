@@ -21,7 +21,7 @@ ACOES['tecnica-aba'] = (k) => { S._tec.aba = k; atualizarJanela(); const c = $('
 
 function tecTabelas() {
   const q = S._tec.busca.trim().toLowerCase();
-  const tabs = B.tabelas.filter((t) => !q || `${t.nome} ${t.para_que} ${t.campos}`.toLowerCase().includes(q));
+  const tabs = B.tabelas.filter((t) => !q || `${t.nome} ${t.para_que} ${t.campos}`.replaceAll('\u2011', '-').toLowerCase().includes(q));
   const grupos = B.grupos.map((g) => {
     const l = tabs.filter((t) => t.grupo === g.id);
     if (!l.length) return '';

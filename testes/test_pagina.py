@@ -87,6 +87,11 @@ def test_noindex_versao_e_data():
     assert prod['data'] in t
 
 
+def test_e_mail_nunca_quebra_no_hifen():
+    modelo = re.search(r'<script type="application/json" id="modelo">(.*?)</script>', texto(), re.S).group(1)
+    assert len(re.findall('[Ee]\u2011mail', modelo)) > 10 and not re.search(r'\b[Ee]-mail', modelo)
+
+
 def test_peso_sem_fontes_ate_2_mb():
     sem_fontes = re.sub(r'data:font/woff2;base64,[A-Za-z0-9+/=]+', '', texto())
     assert len(sem_fontes.encode('utf-8')) <= 2 * 1024 * 1024

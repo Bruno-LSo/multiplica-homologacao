@@ -329,7 +329,8 @@ def montar():
         '{{CSS}}': css.strip(), '{{PRODUTO_CSS}}': (PRODUTO / 'tela.css').read_text(encoding='utf-8').strip(),
         '{{JS_CABECA}}': (SRC / 'cabeca.js').read_text(encoding='utf-8').strip(), '{{JS_PE}}': (SRC / 'pe.js').read_text(encoding='utf-8').strip(),
         '{{JS}}': '\n'.join((SRC / f).read_text(encoding='utf-8') for f in ORDEM_JS).strip(), '{{PRODUTO_JS}}': (PRODUTO / 'tela.js').read_text(encoding='utf-8').strip(),
-        '{{MODELO}}': json_seguro(modelo_js), '{{PRODUTO_DADOS}}': json_seguro(json.loads((PRODUTO / 'dados.json').read_text(encoding='utf-8'))),
+        # hífen que não quebra (U+2011): "e-mail" nunca fica partido em 2 linhas
+        '{{MODELO}}': re.sub(r'\b([Ee])-mail', '\\1\u2011mail', json_seguro(modelo_js)), '{{PRODUTO_DADOS}}': json_seguro(json.loads((PRODUTO / 'dados.json').read_text(encoding='utf-8'))),
     }
     for k in ['{{JS_CABECA}}', '{{JS_PE}}', '{{JS}}', '{{PRODUTO_JS}}']:
         if re.search(r'</script|<!--', textos[k], re.I):
