@@ -30,7 +30,7 @@ MAX_PASSOS_CAPITULO = 7
 
 
 def carregar():
-    m = {nome: json.loads((MODELO / f'{nome}.json').read_text(encoding='utf-8')) for nome in ['produto', 'telas', 'fluxo', 'banco', 'ecossistema', 'identidade']}
+    m = {nome: json.loads((MODELO / f'{nome}.json').read_text(encoding='utf-8')) for nome in ['produto', 'telas', 'fluxo', 'banco', 'ecossistema', 'identidade', 'usos']}
     m['telas'] = m['telas']['telas']
     ajudas = json.loads((PRODUTO / 'ajudas.json').read_text(encoding='utf-8'))
     # a ajuda "?" que o produto já tem vem do próprio produto; o modelo só escreve a que falta
@@ -74,6 +74,9 @@ def validar(m):
             for k in ['o_que_e', 'como_preencher', 'exemplo']:
                 if not s.get('ajuda', {}).get(k):
                     erros.append(f"tela {t['numero']} seção {s['id']}: ajuda sem {k}")
+        for e, x in t.get('estado_proprio', {}).items():
+            if e not in ('carregando', 'vazio', 'erro', 'sem_permissao') or not x.get('motivo') or not x.get('mostra') or t.get(e):
+                erros.append(f"tela {t['numero']}: estado próprio {e} sem motivo, sem prova ou marcado como fora da tela")
         q = t.get('quadro', {})
         if q.get('pagina') not in PAGINAS_PRODUTO or (q.get('pagina') == 'app' and not q.get('hash', '').startswith('#/')):
             erros.append(f"tela {t['numero']}: endereço da tela do produto inválido")
@@ -157,6 +160,16 @@ def validar(m):
     for a, b in eco['ligacoes']:
         if a not in servicos or b not in servicos:
             erros.append(f'ecossistema: ligação {a} -> {b} sem serviço')
+    usos = m['usos']
+    for c in usos['cadastros']:
+        if c['tela'] not in telas:
+            erros.append(f"usos: {c['titulo']}: tela {c['tela']} não existe")
+        for x in c['campos']:
+            if not x.get('campo') or not x.get('uso') or x.get('situacao') not in usos['situacoes_campo']:
+                erros.append(f"usos: {c['titulo']}: campo sem uso escrito ou com situação desconhecida: {x.get('campo')}")
+    for c in usos['calculos']:
+        if c['tela'] not in telas or not c.get('conta') or not c.get('origem') or c.get('situacao') not in usos['situacoes_calculo']:
+            erros.append(f"usos: cálculo incompleto: {c.get('nome')}")
     return erros
 
 
@@ -302,7 +315,9 @@ def montar():
     svg, faixas = gerar_svg(m)
     # os nomes das funções do banco ficam no modelo, para ferramentas/conferir_banco.py; a página não os mostra
     fluxo = {**m['fluxo'], 'passos': [{k: v for k, v in p.items() if k != 'funcoes'} for p in m['fluxo']['passos']]}
-    modelo_js = {'produto': prod, 'telas': m['telas'], 'fluxo': fluxo, 'banco': m['banco'], 'ecossistema': m['ecossistema'], 'identidade': m['identidade']}
+    # estado com forma própria: a página recebe só o motivo; o seletor da prova fica em ferramentas/conferir.py
+    telas = [{**t, 'estado_proprio': {e: x['motivo'] for e, x in t['estado_proprio'].items()}} if 'estado_proprio' in t else t for t in m['telas']]
+    modelo_js = {'produto': prod, 'telas': telas, 'fluxo': fluxo, 'banco': m['banco'], 'ecossistema': m['ecossistema'], 'identidade': m['identidade'], 'usos': m['usos']}
 
     def uri(caminho, tipo):
         return f'data:{tipo};base64,' + base64.b64encode(caminho.read_bytes()).decode('ascii')

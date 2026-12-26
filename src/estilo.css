@@ -608,6 +608,13 @@ legend { font-weight: 600; font-size: 13px; margin-bottom: 8px; padding: 0; }
 .ident-simbolo { display: grid; gap: 8px; }
 .ident-simbolo-amostra { display: flex; align-items: flex-end; gap: 16px; }
 .ident-pesos { display: grid; gap: 2px; margin: 6px 0; }
+.tab-usos .chip { white-space: nowrap; }
+@media (min-width: 701px) {
+  .tab-usos { table-layout: fixed; }
+  .tab-usos th:first-child { width: 28%; }
+  .tab-usos th:last-child { width: 150px; }
+  .tab-contas th:last-child { width: 170px; }
+}
 .tec-tabelas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
 .tec-tabela { width: 100%; display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: var(--raio-peq); border: 1px solid var(--borda); background: var(--superficie); cursor: pointer; font-size: 13px; }
 .tec-tabela code, .chip code { background: none; padding: 0; }

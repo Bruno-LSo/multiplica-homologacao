@@ -4,7 +4,8 @@
   "O Histórico só aceita linha nova. Ninguém muda nem apaga.",
   "O CPF fica cifrado. A senha e o código da sessão ficam só embaralhados.",
   "A origem de quem abre o convite fica só em código, nunca o endereço de internet.",
-  "Cada envio leva uma chave única. Repetir o envio não grava 2 vezes."
+  "Cada envio leva uma chave única. Repetir o envio não grava 2 vezes.",
+  "Dado fora da regra não é gravado. A tela diz a regra, nunca o texto técnico do banco."
  ],
  "grupos": [
   {
@@ -44,7 +45,7 @@
   {
    "nome": "municipio",
    "grupo": "referencia",
-   "para_que": "Os 5.571 municípios, com código do IBGE e população.",
+   "para_que": "Os 5.571 municípios, com código do IBGE e população: Censo 2022 em 5.568 e estimativa de 2025 em 3 de Mato Grosso.",
    "campos": "cod_ibge, nome, uf, populacao, regiao_imediata, regiao_intermediaria",
    "le": "Todas as telas que usam a lista",
    "grava": "Carga da equipe técnica"

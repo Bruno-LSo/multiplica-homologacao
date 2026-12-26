@@ -756,7 +756,7 @@
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Uma região pode ficar dentro de outra",
+    "regras": "Confere o nome, de 2 a 60 caracteres, e a região de cima",
     "banco": "Grava a região e os municípios",
     "tela": "A região vira filtro da rede"
    },
@@ -796,7 +796,7 @@
    ],
    "percebe_em": 13,
    "explicacao": {
-    "o_que_faz": "A lista de estados e municípios vem do IBGE e fica guardada no banco. A tela não consulta o IBGE a cada uso.",
+    "o_que_faz": "A lista de estados e municípios vem do IBGE e fica guardada no banco. A tela não consulta o IBGE a cada uso. A população é a do Censo 2022. Em 3 municípios de Mato Grosso, é a estimativa de 2025.",
     "quando_roda": "Quando a lista é carregada ou atualizada pela equipe técnica.",
     "o_que_le": "O arquivo oficial do IBGE.",
     "o_que_grava": "O código, o nome, o estado e a população de cada município.",
@@ -822,7 +822,7 @@
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Compara o feito com a meta e o prazo",
+    "regras": "Compara as pessoas da rede com a meta",
     "banco": "Grava a meta e a data",
     "tela": "A barra mostra quanto falta"
    },
@@ -885,7 +885,7 @@
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Limita telas, dados pessoais e dinheiro",
+    "regras": "Nome de 3 a 40 caracteres. Limita telas, dados e dinheiro",
     "banco": "Grava as permissões do perfil",
     "tela": "Cada pessoa vê só o que é dela"
    },

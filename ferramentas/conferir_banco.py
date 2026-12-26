@@ -46,6 +46,34 @@ def alcance(nome, funcoes, tabelas, gatilhos, vistas):
     return le, grava
 
 
+def contar_linhas(repo, tabela):
+    """Linhas de uma tabela de referência, nas cargas ou, se a carga não a traz, nas migrações."""
+    for pasta in ('cargas', 'migracoes'):
+        sql = '\n'.join(a.read_text(encoding='utf-8') for a in sorted((repo / 'banco' / pasta).glob('*.sql')))
+        blocos = re.findall(rf'insert\s+into\s+multiplica\.{tabela}\s*\([^)]*\)\s*values\s*(.*?);[^\S\n]*(?:--[^\n]*)?\n', sql + '\n', re.I | re.S)
+        n = sum(len(re.findall(r'^\s*\(', b, re.M)) if '\n' in b.strip() else b.count('(') for b in blocos)
+        if n:
+            return n
+    return 0
+
+
+def conferir_contagens(repo, tabelas):
+    """O número escrito em "para_que" é o da carga; a base da população é a da malha que a web usa."""
+    falhas, n = [], 0
+    for nome in ['uf', 'ddd', 'municipio', 'pais', 'cargo', 'segmento', 'canal', 'rede_social', 'tipo_gasto', 'palavra_reservada', 'palavra_senha', 'metrica']:
+        dito = int(re.search(r'\d[\d.]*', tabelas[nome]['para_que']).group(0).replace('.', ''))
+        real = contar_linhas(repo, nome)
+        n += 1
+        if dito != real:
+            falhas.append(f'{nome}: o modelo diz {dito}, a carga tem {real}')
+    todos = [f for a in (repo / 'web' / 'dados' / 'geo').glob('*.json') for f in json.loads(a.read_text(encoding='utf-8'))['features']]
+    com_ano = sorted((f['properties'].get('nome'), f['properties']['ano']) for f in todos if f['properties'].get('ano'))
+    print('municípios na malha:', len(todos), '| fora do Censo 2022:', com_ano)
+    if f'{len(todos) - len(com_ano):,}'.replace(',', '.') not in tabelas['municipio']['para_que'] or len(com_ano) != 3:
+        falhas.append('municipio: a base da população difere da malha')
+    return falhas, n
+
+
 def main():
     repo = Path(sys.argv[1])
     mostrar = '--mostrar' in sys.argv
@@ -59,6 +87,9 @@ def main():
         for nome in set(banco) & set(tabelas):
             citados = set(banco[nome]['campos'].split(', '))
             falhas += [f'{nome}: campo {c} não existe no banco' for c in citados - tabelas[nome]]
+        erradas, contadas = conferir_contagens(repo, banco)
+        falhas += erradas
+        print(f'{contadas} contagens de listas conferidas')
     conferidos = 0
     for p in fluxo['passos']:
         le, grava = set(), set()

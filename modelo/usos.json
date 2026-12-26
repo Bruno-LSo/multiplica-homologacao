@@ -1,0 +1,405 @@
+{
+ "resumo_campos": "Cada campo dos cadastros, com o lugar que usa o dado. Conferido no código das telas e do banco.",
+ "resumo_calculos": "Cada conta mostrada nas telas, com a origem dos números. A Multiplica ainda não tem uma tabela de parâmetros com fonte e vigência.",
+ "situacoes_campo": {
+  "em_uso": "Em uso",
+  "so_ficha": "Só na ficha",
+  "em_parte": "Uso em parte",
+  "sem_uso": "Sem uso"
+ },
+ "situacoes_calculo": {
+  "com_fonte": "Com fonte e ano",
+  "gravado": "Gravado pela equipe",
+  "sem_fonte": "Sem fonte",
+  "fixo": "Fixo no sistema"
+ },
+ "cadastros": [
+  {
+   "titulo": "Convite",
+   "tela": 17,
+   "campos": [
+    {
+     "campo": "Nome",
+     "uso": "Rede, árvore, ficha, planilhas e endereço do link próprio. O primeiro nome confirma quem já tem cadastro.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "País e celular",
+     "uso": "1 cadastro por celular. Busca, ficha, botão do WhatsApp, planilhas e Meus dados.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Cidade",
+     "uso": "Mapa, regiões, metas, filtros, ficha e planilhas. O estado sai da cidade.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Como quer aparecer",
+     "uso": "Nome mostrado nas telas e no convite da pessoa.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "CEP",
+     "uso": "Preenche a cidade, a rua e o bairro. Só é gravado com o campo Endereço ligado.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "E-mail",
+     "uso": "Ficha e planilha de pessoas. Aponta cadastro repetido.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "CPF",
+     "uso": "Só aponta cadastro repetido. O número fica cifrado, e nenhuma tela ou planilha o mostra.",
+     "situacao": "em_parte"
+    },
+    {
+     "campo": "Data de nascimento",
+     "uso": "Recusa quem tem menos de 16 anos. Depois, só aparece na ficha.",
+     "situacao": "so_ficha"
+    },
+    {
+     "campo": "Área de atuação",
+     "uso": "Só aparece na ficha. Não há filtro nem coluna de planilha.",
+     "situacao": "so_ficha"
+    },
+    {
+     "campo": "Rua, número, complemento e bairro",
+     "uso": "Só aparecem na ficha. Nenhum filtro, mapa ou planilha usa.",
+     "situacao": "so_ficha"
+    },
+    {
+     "campo": "Redes sociais",
+     "uso": "Ficha, com link, e filtro Rede social. Aponta cadastro repetido.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Autorização do cadastro",
+     "uso": "Obrigatória para entrar. Aparece na ficha, com a data.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Autorização de mensagens",
+     "uso": "Aparece na ficha. O botão do WhatsApp aparece também para quem não autorizou, e não há filtro.",
+     "situacao": "em_parte"
+    },
+    {
+     "campo": "Entrada por link ou por QR",
+     "uso": "Gravada sem a pessoa digitar. Só aparece na ficha.",
+     "situacao": "so_ficha"
+    }
+   ]
+  },
+  {
+   "titulo": "Convite da equipe",
+   "tela": 26,
+   "campos": [
+    {
+     "campo": "E-mail",
+     "uso": "É o login de quem for aprovado. Aparece no pedido de acesso, em Equipe.",
+     "situacao": "em_uso"
+    }
+   ]
+  },
+  {
+   "titulo": "Meus dados",
+   "tela": 19,
+   "campos": [
+    {
+     "campo": "Celular do cadastro",
+     "uso": "Confirma que o pedido é do dono do link.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Pedido",
+     "uso": "Para as mensagens ou abre o pedido de exclusão, com prazo de 48 horas.",
+     "situacao": "em_uso"
+    }
+   ]
+  },
+  {
+   "titulo": "Organização",
+   "tela": 3,
+   "campos": [
+    {
+     "campo": "Nome",
+     "uso": "Listas da administração e nome da marca.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Partido",
+     "uso": "Só no Partido: recusa candidatura de outro partido.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "O que aparece e nome do responsável",
+     "uso": "Convite e telas das candidaturas ligadas.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Endereço do convite",
+     "uso": "Link que liga uma candidatura à organização.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Nome e e-mail do primeiro acesso",
+     "uso": "Criam a conta de quem administra.",
+     "situacao": "em_uso"
+    }
+   ]
+  },
+  {
+   "titulo": "Candidatura",
+   "tela": 7,
+   "campos": [
+    {
+     "campo": "Nome completo de quem concorre",
+     "uso": "Fica gravado. As telas mostram sempre o nome de urna, que é obrigatório.",
+     "situacao": "sem_uso"
+    },
+    {
+     "campo": "Nome de urna",
+     "uso": "Convite, Hoje, listas e mensagem do WhatsApp.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Cargo, estado e cidade",
+     "uso": "Convite e Hoje. O estado limita a busca de cidade.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Número de urna e partido",
+     "uso": "Convite e Ajustes. Na Frente, só a própria candidatura vê, em Ajustes.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Endereço do convite",
+     "uso": "Link da campanha.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Nome e e-mail do primeiro acesso",
+     "uso": "Criam a conta da coordenação.",
+     "situacao": "em_uso"
+    }
+   ]
+  },
+  {
+   "titulo": "Equipe",
+   "tela": 15,
+   "campos": [
+    {
+     "campo": "Nome e e-mail",
+     "uso": "Conta, login, lista da equipe e planilha.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Perfil",
+     "uso": "Define o que a pessoa abre e muda.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Região",
+     "uso": "Limita a pessoa às cidades da região.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Pessoa da rede",
+     "uso": "Liga a conta à própria rede, para quem vê só ela.",
+     "situacao": "em_uso"
+    }
+   ]
+  },
+  {
+   "titulo": "Região",
+   "tela": 13,
+   "campos": [
+    {
+     "campo": "Nome e municípios",
+     "uso": "Filtro da rede, metas e cenários.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Dentro de",
+     "uso": "A região de cima soma os municípios da de baixo.",
+     "situacao": "em_uso"
+    }
+   ]
+  },
+  {
+   "titulo": "Meta",
+   "tela": 14,
+   "campos": [
+    {
+     "campo": "Meta de quê e quantidade",
+     "uso": "Barra de Metas, planilha e, na candidatura inteira, Hoje.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Até",
+     "uso": "Aparece em Metas e na planilha. Nenhuma conta compara a meta com o prazo.",
+     "situacao": "em_parte"
+    }
+   ]
+  },
+  {
+   "titulo": "Convite nomeado",
+   "tela": 24,
+   "campos": [
+    {
+     "campo": "Nome e dono",
+     "uso": "Lista de convites, planilha e quem fica como indicador.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Endereço",
+     "uso": "É o próprio link.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Vale até",
+     "uso": "Fecha o convite depois da data.",
+     "situacao": "em_uso"
+    }
+   ]
+  },
+  {
+   "titulo": "Aliado",
+   "tela": 28,
+   "campos": [
+    {
+     "campo": "Nome, votos na última eleição e força",
+     "uso": "Lista e conta do cenário de alianças.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Cidade",
+     "uso": "Lista e soma por região no cenário de alianças.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Cargo",
+     "uso": "Só aparece na lista e na planilha.",
+     "situacao": "em_parte"
+    },
+    {
+     "campo": "Relação com a candidatura",
+     "uso": "Filtro, lista e planilha. A conta de alianças não usa.",
+     "situacao": "em_parte"
+    }
+   ]
+  },
+  {
+   "titulo": "Gasto e pagamento",
+   "tela": 30,
+   "campos": [
+    {
+     "campo": "Tipo, quem recebe e valor combinado",
+     "uso": "Lista, totais, soma por pessoa e planilha.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Lançado na prestação de contas",
+     "uso": "Só sai na planilha. A tela não mostra e não deixa marcar depois.",
+     "situacao": "em_parte"
+    },
+    {
+     "campo": "Data, forma e valor do pagamento",
+     "uso": "Janela do gasto. O valor entra em Pago e em A pagar.",
+     "situacao": "em_uso"
+    }
+   ]
+  },
+  {
+   "titulo": "Contato feito",
+   "tela": 21,
+   "campos": [
+    {
+     "campo": "Como foi e resultado",
+     "uso": "Ficha da pessoa. O registro tira a pessoa do grupo sem contato.",
+     "situacao": "em_uso"
+    }
+   ]
+  }
+ ],
+ "sem_campo": [
+  {
+   "dado": "Título de eleitor, zona e seção",
+   "situacao": "O banco aceita. O convite não pede."
+  },
+  {
+   "dado": "Arquivo do contrato e do comprovante",
+   "situacao": "O banco aceita. A tela Gastos não pede."
+  },
+  {
+   "dado": "Logotipo da organização",
+   "situacao": "O banco aceita. A tela Marca não pede."
+  },
+  {
+   "dado": "Cor da região",
+   "situacao": "O banco aceita. A tela Regiões não pede."
+  },
+  {
+   "dado": "Ano da eleição",
+   "situacao": "O banco grava o ano da criação. Nenhuma tela mostra."
+  }
+ ],
+ "calculos": [
+  {
+   "nome": "Parte da meta",
+   "tela": 20,
+   "conta": "Pessoas na rede divididas pela meta. Uma casa decimal, sem arredondar para cima.",
+   "origem": "Meta e prazo gravados pela coordenação.",
+   "situacao": "gravado"
+  },
+  {
+   "nome": "Dias até a meta",
+   "tela": 20,
+   "conta": "Pessoas que faltam, vezes 7, divididas pelas entradas dos últimos 7 dias.",
+   "origem": "Os 7 dias são fixos no sistema. A tela diz esse período.",
+   "situacao": "fixo"
+  },
+  {
+   "nome": "Quociente eleitoral",
+   "tela": 29,
+   "conta": "Votos válidos divididos pelas vagas. Fração de até meio voto sai. Acima de meio, sobe para o voto inteiro.",
+   "origem": "Vagas e votos digitados em cada cenário. O cenário não guarda a fonte.",
+   "situacao": "sem_fonte"
+  },
+  {
+   "nome": "Sobras",
+   "tela": 29,
+   "conta": "Cadeira que sobra vai à maior média, entre as listas com 80% do quociente. Depois, entre todas.",
+   "origem": "Os 80% são fixos no sistema. A tela mostra o número, sem a lei nem a vigência.",
+   "situacao": "fixo"
+  },
+  {
+   "nome": "Votos da aliança",
+   "tela": 29,
+   "conta": "Votos de cada aliado vezes a taxa da força do apoio.",
+   "origem": "Taxas de 25%, 15% e 5% já preenchidas. Dá para mudar.",
+   "situacao": "sem_fonte"
+  },
+  {
+   "nome": "Ganho da dobradinha",
+   "tela": 29,
+   "conta": "Parte dos votos do parceiro, nas cidades onde ele é mais forte, vezes a transferência.",
+   "origem": "Transferência de 20% já preenchida. Dá para mudar.",
+   "situacao": "sem_fonte"
+  },
+  {
+   "nome": "Contatos e lideranças da meta de votos",
+   "tela": 29,
+   "conta": "Meta de votos dividida por votos por contato. Depois, por contatos por liderança.",
+   "origem": "3 votos por contato e 40 contatos por liderança já preenchidos. Dá para mudar.",
+   "situacao": "sem_fonte"
+  },
+  {
+   "nome": "Pessoas por 1.000 habitantes",
+   "tela": 23,
+   "conta": "Pessoas na cidade, vezes 1.000, divididas pela população.",
+   "origem": "IBGE: Censo 2022 em 5.568 municípios e estimativa de 2025 em 3 de Mato Grosso. A tela diz a fonte e o ano.",
+   "situacao": "com_fonte"
+  }
+ ]
+}

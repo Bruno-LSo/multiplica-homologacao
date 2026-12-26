@@ -124,6 +124,18 @@ def test_texto_sem_travessao_sem_emoji():
     assert ' -- ' not in t
 
 
+def test_campos_e_calculos(capsys):
+    u = M['usos']
+    campos = [x for c in u['cadastros'] for x in c['campos']]
+    medido = {k: sum(x['situacao'] == k for x in campos) for k in u['situacoes_campo']}
+    contas = {k: sum(x['situacao'] == k for x in u['calculos']) for k in u['situacoes_calculo']}
+    with capsys.disabled():
+        print('\ncampos:', len(campos), medido, 'cálculos:', contas)
+    assert medido == {'em_uso': 36, 'so_ficha': 4, 'em_parte': 6, 'sem_uso': 1}
+    assert contas == {'com_fonte': 1, 'gravado': 1, 'sem_fonte': 4, 'fixo': 2}
+    assert len({(c['titulo'], x['campo']) for c in u['cadastros'] for x in c['campos']}) == len(campos)
+
+
 # ---------- erro no modelo para a montagem
 def estragar_tela(m): m['fluxo']['passos'][0]['tela'] = 99
 def estragar_tabela(m): m['fluxo']['passos'][0]['le'] = ['tabela_que_nao_existe']
@@ -131,10 +143,11 @@ def estragar_ligacao(m): m['fluxo']['ligacoes'][0] = ['entrar', 'nao-existe']
 def estragar_ajuda(m): m['telas'][0]['secoes'][0]['ajuda'] = {'o_que_e': 'x'}
 def estragar_perfil(m): m['telas'][0]['perfis'] = ['fantasma']
 def estragar_capitulo(m): m['fluxo']['capitulos'][0]['passos'].pop()
+def estragar_uso(m): m['usos']['cadastros'][0]['campos'][0]['uso'] = ''
 def estragar_cor(m): m['identidade']['cores'][0]['claro'] = '#123456'
 
 
-@pytest.mark.parametrize('estrago', [estragar_tela, estragar_tabela, estragar_ligacao, estragar_ajuda, estragar_perfil, estragar_capitulo, estragar_cor], ids=lambda f: f.__name__)
+@pytest.mark.parametrize('estrago', [estragar_tela, estragar_tabela, estragar_ligacao, estragar_ajuda, estragar_perfil, estragar_capitulo, estragar_uso, estragar_cor], ids=lambda f: f.__name__)
 def test_erro_no_modelo_para_a_montagem(estrago, monkeypatch, capsys):
     ruim = copy.deepcopy(M)
     estrago(ruim)

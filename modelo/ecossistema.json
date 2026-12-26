@@ -60,7 +60,7 @@
    "grupo": "fora",
    "nome": "IBGE",
    "peca": "Lista oficial",
-   "o_que_faz": "Estados, municípios e população",
+   "o_que_faz": "Estados, municípios e população: Censo 2022 e, em 3 municípios de Mato Grosso, estimativa de 2025",
    "situacao": "Carregado no banco",
    "custo": "Sem custo"
   },
@@ -232,6 +232,16 @@
   {
    "item": "Senha esquecida",
    "por_que": "Hoje a pessoa pede senha nova à equipe. Falta decidir se haverá recuperação pela própria pessoa.",
+   "quem": "Dono do produto"
+  },
+  {
+   "item": "Base da população",
+   "por_que": "3 municípios de Mato Grosso usam a estimativa de 2025 e os outros usam o Censo 2022. A proposta é a estimativa de 2025 no país inteiro.",
+   "quem": "Dono do produto"
+  },
+  {
+   "item": "Campos e números sem uso ou sem fonte",
+   "por_que": "A aba Campos e cálculos mostra o que quase não é usado e as contas que ainda não dizem a fonte.",
    "quem": "Dono do produto"
   },
   {

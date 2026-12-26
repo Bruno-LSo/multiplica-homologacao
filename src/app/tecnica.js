@@ -1,5 +1,5 @@
 // src/app/tecnica.js
-// Parte técnica em janela: tabelas, ecossistema, integração, perfis e telas, lista de telas, o que falta decidir e a identidade visual.
+// Parte técnica em janela: tabelas, ecossistema, integração, perfis e telas, lista de telas, campos e cálculos, o que falta decidir e a identidade visual.
 // Também a lista de telas e o guia de 3 passos.
 'use strict';
 
@@ -13,8 +13,8 @@ ACOES.tecnica = (aba) => {
 };
 function tecnicaView() {
   const T = S._tec;
-  const lista = [['tabelas', 'Tabelas'], ['ecossistema', 'Ecossistema'], ['integracao', 'Integrações'], ['perfis', 'Perfis e telas'], ['telas', 'Lista de telas'], ['falta', 'O que falta decidir'], ['identidade', 'Identidade visual']];
-  const corpo = { tabelas: tecTabelas, ecossistema: tecEcossistema, integracao: tecIntegracao, perfis: tecPerfis, telas: listaTelasView, falta: tecFalta, identidade: tecIdentidade }[T.aba]();
+  const lista = [['tabelas', 'Tabelas'], ['ecossistema', 'Ecossistema'], ['integracao', 'Integrações'], ['perfis', 'Perfis e telas'], ['telas', 'Lista de telas'], ['usos', 'Campos e cálculos'], ['falta', 'O que falta decidir'], ['identidade', 'Identidade visual']];
+  const corpo = { tabelas: tecTabelas, ecossistema: tecEcossistema, integracao: tecIntegracao, perfis: tecPerfis, telas: listaTelasView, usos: tecUsos, falta: tecFalta, identidade: tecIdentidade }[T.aba]();
   return `<div class="tec">${abas('Parte técnica', lista, T.aba, 'tecnica-aba')}<div class="tec-corpo" data-rola="tec">${corpo}</div></div>`;
 }
 ACOES['tecnica-aba'] = (k) => { S._tec.aba = k; atualizarJanela(); const c = $('[data-rola="tec"]'); if (c) c.scrollTop = 0; };
@@ -62,6 +62,18 @@ function tecPerfis() {
   return `<p class="suave">Cada perfil vê só as próprias telas. Toque numa tela para abrir.</p><table class="tabela matriz"><thead><tr><th scope="col">Tela</th>${P.perfis.map((p) => `<th scope="col" class="centro">${esc(p.nome)}</th>`).join('')}</tr></thead><tbody>
     ${M.telas.map((t) => `<tr><th scope="row"><button type="button" class="btn-link" data-acao="ir-tela" data-arg="${t.numero}">${t.numero}. ${esc(t.nome)}</button></th>${P.perfis.map((p) => `<td class="centro">${t.perfis.includes(p.id) ? icone('ok', 'Vê') : '<span class="so-leitor">Não vê</span><span aria-hidden="true">-</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>
     <ul class="lista-linhas">${P.perfis.map((p) => linhaLista({ titulo: esc(p.nome), sub: `${esc(p.quem)}. Vê: ${esc(p.ve)}. Não vê: ${esc(p.nao_ve)}.` })).join('')}</ul>`;
+}
+// Campos e cálculos: o que cada campo dos cadastros alimenta e de onde sai cada conta. Lido de modelo/usos.json.
+const chipUso = (id, nomes) => (['em_uso', 'com_fonte', 'gravado'].includes(id) ? chipEstado('bom', nomes[id]) : chip(nomes[id]));
+const verTela = (n) => `<button type="button" class="btn-link" data-acao="ir-tela" data-arg="${n}">Tela ${n}, ${esc(telaPorNumero.get(n).nome)}</button>`;
+function tecUsos() {
+  const u = M.usos;
+  const todos = u.cadastros.flatMap((c) => c.campos);
+  const conta = Object.entries(u.situacoes_campo).map(([k, n]) => `${n}: ${todos.filter((x) => x.situacao === k).length}`).join('. ');
+  return `<section class="tec-grupo"><h3>Campos dos cadastros</h3><p>${esc(u.resumo_campos)}</p><p class="tabular"><b>${todos.length} campos ou grupos de campos.</b> ${esc(conta)}.</p></section>
+    ${u.cadastros.map((c) => `<section class="tec-grupo"><h3>${esc(c.titulo)}</h3><p><button type="button" class="btn-link" data-acao="ir-tela" data-arg="${c.tela}">Abrir a tela ${c.tela}</button></p><table class="tabela tabela-lista tab-usos"><thead><tr><th scope="col">Campo</th><th scope="col">Onde é usado</th><th scope="col">Situação</th></tr></thead><tbody>${c.campos.map((x) => `<tr><th scope="row">${esc(x.campo)}</th><td data-rotulo="Uso">${esc(x.uso)}</td><td>${chipUso(x.situacao, u.situacoes_campo)}</td></tr>`).join('')}</tbody></table></section>`).join('')}
+    <section class="tec-grupo"><h3>Dados que o banco aceita e a tela não pede</h3><ul class="lista-marcada">${u.sem_campo.map((x) => `<li><b>${esc(x.dado)}.</b> ${esc(x.situacao)}</li>`).join('')}</ul></section>
+    <section class="tec-grupo"><h3>Cálculos</h3><p>${esc(u.resumo_calculos)}</p><table class="tabela tabela-lista tab-usos tab-contas"><thead><tr><th scope="col">Cálculo</th><th scope="col">Conta</th><th scope="col">De onde vêm os números</th><th scope="col">Situação</th></tr></thead><tbody>${u.calculos.map((x) => `<tr><th scope="row">${esc(x.nome)}<br>${verTela(x.tela)}</th><td data-rotulo="Conta">${esc(x.conta)}</td><td data-rotulo="Origem">${esc(x.origem)}</td><td>${chipUso(x.situacao, u.situacoes_calculo)}</td></tr>`).join('')}</tbody></table></section>`;
 }
 function tecFalta() {
   return `<ul class="lista-linhas">${E.falta_decidir.map((f) => linhaLista({ titulo: esc(f.item), sub: esc(f.por_que), lado: chip(`Decide: ${f.quem}`) })).join('')}</ul>`;
