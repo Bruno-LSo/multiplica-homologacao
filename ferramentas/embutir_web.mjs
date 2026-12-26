@@ -38,6 +38,9 @@ const AJUSTES = {
     return trocar(a, t, "export const MODO = lerModo();", "export const MODO = 'exemplo';");
   },
   'referencias.js': (t, a) => trocar(a, t, /export const PARTIDOS = \[\n[\s\S]*?\n\];/.exec(t)[0], "export const PARTIDOS = [['PEX', 'PARTIDO EXEMPLO', '98'], ['PNX', 'PARTIDO DE TESTE', '97']];"),
+  // só velocidade, com a mesma saída: criar o formatador de data a cada conta travava Hoje por quase 1 segundo
+  'exemplo/servidor.js': (t, a) => trocar(a, t, "const diaBr = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });",
+    "const formatoDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });\nconst diaBr = (ms) => formatoDia.format(new Date(ms));"),
   // o service worker é o desta página, não o do produto
   'servico.js': (t, a) => trocar(a, t, "if (!('serviceWorker' in navigator)) return;", 'return;'),
   'componentes/instalar.js': (t, a) => trocar(a, trocar(a, t, "navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches", 'quadro.instalado'),

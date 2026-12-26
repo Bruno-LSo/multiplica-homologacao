@@ -19,7 +19,7 @@ CHEGOU = """() => { const atual = document.querySelector('#caminho-lista .caminh
   if (S._palcoCartao) return true;
   const f = [...document.querySelectorAll('.moldura iframe')];
   return f.length > 0 && f.every((x) => { const d = x.contentDocument;
-    return d && d.body && d.documentElement.dataset.produtoPronto === '1' && d.location.search.includes('vez=' + S.quadro.vez) && d.body.innerText.trim().length > 30; }); }"""
+    return d && d.body && d.documentElement.dataset.produtoPronto === '1' && d.location.search.includes('vez=' + S.quadro.vez) && d.body.innerText.trim().length > 20; }); }"""
 
 
 def aguardar(pg, expressao, limite=15):

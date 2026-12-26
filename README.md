@@ -92,7 +92,7 @@ Provas no navegador, 1 por vez:
 powershell -File ferramentas/na_vez.ps1 py -3.12 -X utf8 ferramentas/conferir.py pagina
 ```
 
-Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho` e `aplicativo`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios` e `estados:1-12`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste em uso, 3 GB de memória livre e 5 GB de memória confirmada livre.
+Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho` e `aplicativo`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios` e `estados:1-12`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
 
 A parte técnica é conferida contra as migrações da Multiplica:
 

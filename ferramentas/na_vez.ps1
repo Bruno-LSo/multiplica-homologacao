@@ -1,5 +1,5 @@
 # ferramentas/na_vez.ps1
-# Roda um comando só quando nenhum outro navegador de teste está trabalhando, há 3 GB livres e 5 GB de memória confirmada livre
+# Roda um comando só quando nenhum outro navegador de teste está trabalhando, há 3 GB livres e 4 GB de memória confirmada livre
 # (sem ela o Windows recusa memória e o Chromium cai com "Page crashed"). 1 coisa pesada por vez.
 # Navegador esquecido (o processo que o abriu já terminou) ou parado (menos de 0,3 s de processador em 5 s) não conta como em uso.
 # Ele não é encerrado aqui. Desiste em 1 minuto e diz o motivo, para quem chamou decidir.
@@ -30,7 +30,7 @@ while ($true) {
     $so = Get-CimInstance Win32_OperatingSystem
     $livre = $so.FreePhysicalMemory / 1MB
     $confirmada = $so.FreeVirtualMemory / 1MB
-    if ($emUso -eq 0 -and $livre -ge 3 -and $confirmada -ge 5) { break }
+    if ($emUso -eq 0 -and $livre -ge 3 -and $confirmada -ge 4) { break }
     if ((Get-Date) -gt $limite) { Write-Output ("Sem vez: {0} navegadores trabalhando, {1:N1} GB livres, {2:N1} GB de confirmada livre." -f $emUso, $livre, $confirmada); exit 2 }
     Start-Sleep -Seconds 5
 }

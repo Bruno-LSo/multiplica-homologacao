@@ -1,7 +1,8 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-12).
+#      comentarios, navegacao, caminho, aplicativo (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
+#      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
 # O serviço de comentários é sempre simulado: nenhum pedido sai para a rede. Pedido para fora da página é falha.
 import json
@@ -369,8 +370,10 @@ def abrir_janela(pg, chave):
 
 def janelas(b, con, filtro):
     pv = Prova('janelas')
+    largura, _, pedaco = filtro.partition('/')
+    chaves = pedaco.split(',') if pedaco else [*ABRIR_JANELAS, 'fechar']
     for (w, h) in [(390, 844), (1366, 768)]:
-        if filtro and str(w) != filtro:
+        if largura and str(w) != largura:
             continue
         ctx, pg = contexto(b, con, w, h)
         abrir(pg, 'tela-20')
@@ -385,7 +388,7 @@ def janelas(b, con, filtro):
             if pg.evaluate("location.hash !== '#tela-20' || S.perfil !== TODOS || S.tema !== 'claro'"):
                 pg.evaluate("S.perfil = TODOS; if (S.tema !== 'claro') { S.tema = 'claro'; } location.hash = '#tela-20'")
                 aguardar(pg, 'telaDaRota() === 20')
-        for chave in ABRIR_JANELAS:
+        for chave in [k for k in chaves if k != 'fechar']:
             con.onde = f'janelas {w} {chave}'
             limpar()
             if not abrir_janela(pg, chave):
@@ -415,6 +418,9 @@ def janelas(b, con, filtro):
                 pv.conferir(e['abertas'] <= 1 and e['pilha'] <= 2 and e['expandirDentro'] == 0 and e['sobrepostas'] == 0, f'{con.onde}: {e}')
         pv.dados[str(w)] = cont
         print('  ', w, cont)
+        if 'fechar' not in chaves:
+            ctx.close()
+            continue
         # 4 formas de fechar: voltam ao mesmo passo, com a mesma moldura e o foco no botão de origem
         for forma in ['fechar', 'esc', 'fora', 'voltar-do-navegador']:
             con.onde = f'janelas {w} fechar {forma}'
@@ -762,6 +768,9 @@ def main():
     falhas = 0
     with sync_playwright() as p:
         b = p.chromium.launch()
+        cdp = b.new_browser_cdp_session()  # diz o motivo quando uma página cai
+        cdp.on('Target.targetCrashed', lambda e: print(f"QUEDA: {e.get('status')} código {e.get('errorCode')} em {con.onde}", flush=True))
+        cdp.send('Target.setDiscoverTargets', {'discover': True})
         try:
             for pedida in pedidas:
                 k, _, filtro = pedida.partition(':')
