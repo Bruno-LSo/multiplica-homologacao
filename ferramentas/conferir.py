@@ -1,0 +1,784 @@
+# ferramentas/conferir.py
+# Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
+# Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
+#      comentarios, navegacao, caminho, mapa, aplicativo. O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios).
+# Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
+# O serviço de comentários é sempre simulado: nenhum pedido sai para a rede. Pedido para fora da página é falha.
+import json
+import re
+import sys
+import time
+from pathlib import Path
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from olhar import CHAVE, ORIGEM, aguardar, esperar_tela, servir  # noqa: E402
+from servidor import abrir as abrir_servidor  # noqa: E402
+
+RAIZ = Path(__file__).resolve().parent.parent
+CAPTURAS = RAIZ / 'capturas'
+FINAIS = CAPTURAS / 'finais'
+CHAVE_COM = 'multiplica-homologacao-comentarios-v1'
+URL_COM = json.loads((RAIZ / 'modelo' / 'produto.json').read_text(encoding='utf-8'))['comentarios']['url']
+TAMANHOS = [(280, 480), (360, 640), (390, 844), (844, 390), (768, 1024), (1366, 768), (1920, 1080), (2560, 1440), (3840, 2160)]
+TEMAS = ['claro', 'escuro']
+
+
+class Console:
+    """Junta erro e aviso do console (da página e do quadro), erro de página, queda e pedido para fora."""
+
+    def __init__(self):
+        self.itens = []
+        self.onde = ''
+
+    def ligar(self, pg):
+        def ao_console(m):
+            if m.type in ('error', 'warning') or 'sem tratador' in m.text:
+                if 'Service Worker registration blocked by Playwright' in m.text:
+                    return  # aviso da ferramenta: só a parte "aplicativo" liga o service worker
+                if 'simulado' in self.onde and 'Failed to load resource' in m.text:
+                    return
+                self.itens.append(f'{self.onde}: {m.type}: {m.text}')
+        pg.on('console', ao_console)
+        pg.on('pageerror', lambda e: self.itens.append(f'{self.onde}: pageerror: {e}'))
+        pg.on('crash', lambda *_: self.itens.append(f'{self.onde}: a página caiu'))
+
+
+class Prova:
+    def __init__(self, nome):
+        self.nome, self.falhas, self.dados = nome, [], {}
+
+    def conferir(self, cond, texto):
+        if not cond:
+            self.falhas.append(texto)
+        return cond
+
+
+def contexto(b, con, w, h, **opcoes):
+    ctx = b.new_context(viewport={'width': w, 'height': h}, service_workers='block', **opcoes)
+
+    def fora(route):
+        con.itens.append(f'{con.onde}: pedido para fora: {route.request.url[:120]}')
+        route.abort()
+    ctx.route(re.compile(r'^https?://'), fora)
+    ctx.route(URL_COM, lambda r: r.fulfill(status=200, content_type='application/json', body='1'))
+    servir(ctx)
+    pg = ctx.new_page()
+    con.ligar(pg)
+    return ctx, pg
+
+
+PARADO = "() => Promise.race([Promise.all(document.getAnimations().map((a) => a.finished.catch(() => 0))), new Promise((r) => setTimeout(r, 900))]).then(() => true)"
+
+
+def parado(pg):
+    pg.wait_for_timeout(30)
+    pg.evaluate(PARADO)
+
+
+def abrir(pg, hash_='tela-20', estado=None, consulta='?sem-guia', comentarios=None):
+    estado = {'guiaVisto': True, 'tema': 'claro', 'plataforma': 'web', **(estado or {})}
+    pg.goto(f'{ORIGEM}/vazia.html')
+    pg.evaluate(f"localStorage.clear(); sessionStorage.clear(); localStorage.setItem('{CHAVE}', JSON.stringify({json.dumps(estado)}))")
+    if comentarios is not None:
+        pg.evaluate(f"localStorage.setItem('{CHAVE_COM}', JSON.stringify({json.dumps(comentarios)}))")
+    pg.goto(f'{ORIGEM}/index.html{consulta}#{hash_}', wait_until='domcontentloaded')
+    pg.wait_for_selector('html[data-pronto="1"]')
+    esperar_tela(pg)
+    parado(pg)
+
+
+def ir(pg, hash_):
+    pg.evaluate(f"location.hash = '{hash_}'")
+    aguardar(pg, f"hashDaRota(S.rota) === '#{hash_}'")
+    esperar_tela(pg)
+    parado(pg)
+
+
+def janela_aberta(pg):
+    return pg.evaluate("document.getElementById('janela').open")
+
+
+def foto(pg, nome):
+    FINAIS.mkdir(parents=True, exist_ok=True)
+    parado(pg)
+    pg.screenshot(path=str(FINAIS / f'{nome}.png'))
+
+
+# Medidas da página inteira (sem janela aberta).
+# fora: bloco fora da janela; cruzam: blocos que se cruzam; pequenos: texto abaixo de 11 px;
+# cortes: texto que sai da caixa visível de um ancestral com overflow diferente de visible
+# (para no primeiro ancestral que rola: o que passa dele se alcança rolando);
+# topoFora: controle do topo além da borda direita; moldura: altura da moldura sobre a altura do palco;
+# sobra: parte do palco sem moldura; caminhoRola: a lista do Caminho precisa rolar; rotulos: os 3 rótulos de área.
+MEDIR = r"""() => {
+  const W = innerWidth, H = innerHeight;
+  const vis = (el) => !!el && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().width > 0;
+  const caixa = (el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; };
+  const ids = ['topo', 'caminho', 'caminho-barra', 'mesa-bloco', 'portras'];
+  const blocos = {};
+  ids.forEach((id) => { const el = document.getElementById(id); if (vis(el)) blocos[id] = caixa(el); });
+  const fora = Object.entries(blocos).filter(([, b]) => b.x < -0.5 || b.y < -0.5 || b.r > W + 0.5 || b.b > H + 0.5).map(([k]) => k);
+  const ks = Object.keys(blocos); const cruzam = [];
+  const cruza = (a, b) => a.x < b.r - 0.5 && b.x < a.r - 0.5 && a.y < b.b - 0.5 && b.y < a.b - 0.5;
+  for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) if (cruza(blocos[ks[i]], blocos[ks[j]])) cruzam.push(ks[i] + '+' + ks[j]);
+  // a faixa Homologar não cobre a tela
+  const hom = document.getElementById('homologar');
+  const palco = document.getElementById('palco');
+  if (vis(hom) && cruza(caixa(hom), caixa(palco))) cruzam.push('homologar+palco');
+  const pequenos = [], cortes = [];
+  const andar = document.createTreeWalker(document.getElementById('area').parentElement, NodeFilter.SHOW_TEXT);
+  let n;
+  const rg = document.createRange();
+  while ((n = andar.nextNode())) {
+    if (!n.textContent.trim()) continue;
+    const el = n.parentElement;
+    if (!el || el.closest('dialog, template, .so-leitor, script, style, #mapa-guardado, .defs-svg, .pular')) continue;
+    if (!vis(el)) continue;
+    rg.selectNodeContents(n);
+    const r = rg.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    let s = 1;
+    const mol = el.closest('.moldura');
+    if (mol) { const t = mol.style.transform.match(/scale\(([\d.]+)\)/); s = t ? Number(t[1]) : 1; }
+    const txt = n.textContent.trim().slice(0, 30);
+    if (fs * s < 10.95) pequenos.push(`${txt} (${(fs * s).toFixed(1)} px)`);
+    // corte por reticências no próprio elemento
+    const cs = getComputedStyle(el);
+    if (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) { cortes.push(`${txt}: reticências`); continue; }
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const c = getComputedStyle(a);
+      const ox = c.overflowX, oy = c.overflowY;
+      if (/(auto|scroll)/.test(ox + oy)) break;
+      if (ox === 'visible' && oy === 'visible') continue;
+      const b = a.getBoundingClientRect();
+      const t = 1;
+      const foraX = ox !== 'visible' && (r.left < b.left - t || r.right > b.right + t);
+      const foraY = oy !== 'visible' && (r.top < b.top - t || r.bottom > b.bottom + t);
+      if (foraX || foraY) { cortes.push(`${txt}: cortado por ${a.id ? '#' + a.id : a.className.toString().split(' ')[0] || a.tagName}`); break; }
+    }
+  }
+  // controles do topo dentro da janela
+  const topoFora = [...document.querySelectorAll('#topo button, #topo select, #topo label, #topo p')].filter(vis).filter((e) => { const b = e.getBoundingClientRect(); return b.right > W + 0.5 || b.left < -0.5; }).map((e) => e.textContent.trim().slice(0, 20));
+  // moldura e sobra no palco
+  const P = caixa(palco);
+  const cartao = palco.dataset.modo === 'cartao' || !!palco.querySelector('.cartao-passo');
+  let alturaMoldura = 0, areaMoldura = 0;
+  palco.querySelectorAll('.moldura-caixa:not([hidden]) .moldura-escala').forEach((m) => { const c = caixa(m); alturaMoldura = Math.max(alturaMoldura, c.h); areaMoldura += c.w * c.h; });
+  const lista = document.getElementById('caminho-lista');
+  const rot = ['caminho-rotulo', 'mesa-rotulo', 'portras-rotulo'].map((id) => document.getElementById(id));
+  const rotBarra = document.querySelector('#caminho-barra .area-rotulo');
+  const rotulos = {};
+  [['caminho', vis(rot[0]) ? rot[0] : rotBarra], ['tela', rot[1]], ['portras', rot[2]]].forEach(([k, e]) => { rotulos[k] = e && vis(e) ? { texto: e.textContent.trim(), px: parseFloat(getComputedStyle(e).fontSize) } : null; });
+  return { W, H, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, modo: document.body.dataset.modo,
+    blocos: Object.keys(blocos), fora, cruzam, pequenos: pequenos.slice(0, 6), nPequenos: pequenos.length, cortes: cortes.slice(0, 6), nCortes: cortes.length, topoFora,
+    cartao, moldura: cartao ? null : +(alturaMoldura / P.h).toFixed(3), sobra: cartao ? null : +(1 - areaMoldura / (P.w * P.h)).toFixed(3),
+    caminhoRola: vis(lista) ? lista.scrollHeight > lista.clientHeight + 1 : null, rotulos };
+}"""
+
+# A tela do produto dentro da moldura: menor letra já com a escala, rolagem lateral, texto da tela e perfil em uso.
+MEDIR_TELA = r"""() => [...document.querySelectorAll('.moldura-caixa')].filter((f) => f.checkVisibility()).map((f) => {
+  const d = f.querySelector('iframe').contentDocument, v = d.defaultView, mold = f.querySelector('.moldura');
+  const s = Number(mold.style.transform.match(/scale\(([\d.]+)\)/)[1]);
+  let menor = 99, qual = '';
+  const andar = d.createTreeWalker(d.body, 4); let n;
+  while ((n = andar.nextNode())) {
+    const e = n.parentElement;
+    if (!n.textContent.trim() || !e || e.closest('script, style') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+    let fs = parseFloat(v.getComputedStyle(e).fontSize);
+    const svg = e.closest('svg'); if (svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) { const m = e.getScreenCTM && e.getScreenCTM(); if (m) fs *= m.a; }
+    if (fs * s < menor) { menor = fs * s; qual = n.textContent.trim().slice(0, 40); }
+  }
+  const raiz = d.scrollingElement;
+  return { plat: f.dataset.plat, escala: +s.toFixed(3), dentro: v.innerWidth + 'x' + v.innerHeight, menor: +menor.toFixed(2), qual, rolaLado: raiz.scrollWidth > raiz.clientWidth + 1,
+    texto: d.body.innerText.replace(/\s+/g, ' ').trim(), erro: !!d.querySelector('[role=alert]:not(:empty)') };
+})"""
+
+
+def passo_sem_tela(pg):
+    return pg.evaluate("M.fluxo.passos.find(p => !p.tela).id")
+
+
+def ok_medida(m):
+    return (m['sw'] == m['W'] and m['sh'] == m['H'] and not m['fora'] and not m['cruzam'] and m['nPequenos'] == 0
+            and m['nCortes'] == 0 and not m['topoFora'] and (m['moldura'] is None or m['moldura'] >= 0.70)
+            and not m['caminhoRola'] and all(r and r['px'] >= 11 for r in m['rotulos'].values()))
+
+
+def conferir_tela(pv, pg, onde, sem_permissao=False):
+    """Mede o que está na moldura. Devolve a medida."""
+    ts = pg.evaluate(MEDIR_TELA)
+    pv.conferir(ts, f'{onde}: nenhuma moldura à vista')
+    for t in ts:
+        pv.conferir(t['menor'] >= 10.95, f"{onde}: letra de {t['menor']} px na tela ({t['qual']}), {t['plat']} {t['dentro']} escala {t['escala']}")
+        pv.conferir(not t['rolaLado'], f"{onde}: a tela rola para o lado, {t['plat']} {t['dentro']}")
+        pv.conferir(len(t['texto']) > 30, f"{onde}: tela sem texto: {t['texto']!r}")
+        if not sem_permissao:
+            pv.conferir('Sem permissão' not in t['texto'], f'{onde}: a tela diz Sem permissão')
+    return ts
+
+
+def tamanhos(filtro):
+    return [t for t in TAMANHOS if not filtro or f'{t[0]}x{t[1]}' in filtro.split(',')]
+
+
+# ---------------------------------------------------------------------- a página nos 9 tamanhos e 2 temas
+def pagina(b, con, filtro):
+    pv = Prova('pagina')
+    linhas = []
+    for (w, h) in tamanhos(filtro):
+        ctx, pg = contexto(b, con, w, h)
+        for tema in TEMAS:
+            con.onde = f'pagina {w}x{h} {tema}'
+            abrir(pg, 'tela-20', {'tema': tema})
+            for alvo in ['tela-20', 'tela-17', f'passo-{passo_sem_tela(pg)}']:
+                con.onde = f'pagina {w}x{h} {tema} {alvo}'
+                ir(pg, alvo)
+                m = pg.evaluate(MEDIR)
+                pv.conferir(ok_medida(m), f'{con.onde}: {m}')
+                t = conferir_tela(pv, pg, con.onde) if alvo.startswith('tela') else []
+                linhas.append({'onde': con.onde, 'documento': f"{m['sw']}x{m['sh']}", 'moldura': m['moldura'], 'modo': m['modo'], 'tela': [(x['dentro'], x['escala'], x['menor']) for x in t]})
+                pg.wait_for_timeout(250)
+                foto(pg, f"pagina-{tema}-{w}x{h}-{'sem-tela' if alvo.startswith('passo') else alvo}")
+        ctx.close()
+    pv.dados = {'combinacoes': len(linhas), 'medidas': linhas}
+    for x in linhas:
+        print('  ', x['onde'], x['documento'], x['modo'], x['moldura'], x['tela'])
+    return pv
+
+
+# ---------------------------------------------------------------------- as 34 telas, no computador e no celular
+def telas(b, con, filtro):
+    pv = Prova('telas')
+    feitas = 0
+    for plat, w, h in [('web', 1366, 768), ('ios', 390, 844), ('android', 360, 640)]:
+        if filtro and plat != filtro.split('-')[0]:
+            continue
+        faixa = [int(x) for x in filtro.split('-')[1:]] if filtro and '-' in filtro else [1, 99]
+        ctx, pg = contexto(b, con, w, h)
+        abrir(pg, f'tela-{faixa[0]}', {'plataforma': plat})
+        for n in pg.evaluate('M.telas.map((t) => t.numero)'):
+            if not faixa[0] <= n <= faixa[1]:
+                continue
+            con.onde = f'telas {plat} {n}'
+            ir(pg, f'tela-{n}')
+            pg.wait_for_timeout(450)
+            pv.conferir(pg.evaluate('S.quadro.tela') == n and pg.evaluate('telaDaRota()') == n, f'{con.onde}: a página foi para a tela {pg.evaluate("telaDaRota()")}')
+            conferir_tela(pv, pg, con.onde)
+            m = pg.evaluate(MEDIR)
+            pv.conferir(ok_medida(m), f'{con.onde}: {m}')
+            foto(pg, f'tela-{plat}-{n:02d}')
+            feitas += 1
+        ctx.close()
+    pv.dados = {'telas': feitas}
+    print('   telas abertas:', feitas)
+    return pv
+
+
+# ---------------------------------------------------------------------- cada perfil anda o próprio caminho inteiro por "Próximo"
+def perfis(b, con, filtro):
+    pv = Prova('perfis')
+    ctx, pg = contexto(b, con, 1366, 768)
+    abrir(pg, 'tela-1')
+    for perfil in pg.evaluate("[TODOS, ...P.perfis.map((p) => p.id)]"):
+        if filtro and perfil not in filtro.split(','):
+            continue
+        con.onde = f'perfis {perfil}'
+        abrir(pg, 'passo-' + pg.evaluate(f"ordemDoCaminho('{perfil}')[0]"), {'perfil': perfil})
+        ordem = pg.evaluate('ordemDoCaminho()')
+        vistos, vistas = [], set()
+        while True:
+            passo = pg.evaluate('S.passoAtual')
+            con.onde = f'perfis {perfil} {passo}'
+            vistos.append(passo)
+            n = pg.evaluate('telaDaRota()')
+            if n:
+                vistas.add(n)
+                pv.conferir(perfil == 'todos' or pg.evaluate(f"telaPorNumero.get({n}).perfis.includes('{perfil}')"), f'{con.onde}: tela {n} de outro perfil')
+                pv.conferir(pg.evaluate('S.quadro.tela') == n, f'{con.onde}: quadro na tela errada')
+                conferir_tela(pv, pg, con.onde)
+            else:
+                pv.conferir(pg.locator('#palco .cartao-passo').is_visible(), f'{con.onde}: sem cartão')
+            pv.conferir(pg.evaluate('S.perfil') == perfil, f'{con.onde}: o perfil mudou')
+            prox = pg.locator('#caminho-pe [data-acao="passo-proximo"]')
+            if prox.is_disabled() or len(vistos) > 60:
+                break
+            prox.click()
+            aguardar(pg, f"S.passoAtual !== '{passo}'")
+            esperar_tela(pg)
+        pv.conferir(vistos == ordem, f'{perfil}: andou {len(vistos)} de {len(ordem)} passos')
+        pv.dados[perfil] = {'passos': len(vistos), 'telas': len(vistas), 'sem_tela': sum(1 for x in vistos if not pg.evaluate(f"passoPorId.get('{x}').tela"))}
+        print('  ', perfil, pv.dados[perfil])
+    ctx.close()
+    return pv
+
+
+# ---------------------------------------------------------------------- carregando, vazio, erro e sem permissão
+def estados(b, con, filtro):
+    pv = Prova('estados')
+    ctx, pg = contexto(b, con, 1366, 768)
+    abrir(pg, 'tela-20')
+    quais = [int(x) for x in filtro.split(',')] if filtro else pg.evaluate('M.telas.map((t) => t.numero)')
+    for n in quais:
+        for e in ['carregando', 'vazio', 'erro', 'sem_permissao']:
+            con.onde = f'estados simulado {n} {e}'
+            ir(pg, f'tela-{n}')
+            motivo = pg.evaluate(f"semEstado(telaPorNumero.get({n}), '{e}')")
+            if motivo:
+                pv.dados[f'{n} {e}'] = 'não se aplica: ' + motivo
+                continue
+            pg.evaluate(f"ACOES['estado-tela']('{e}')")
+            esperar_tela(pg)
+            pg.wait_for_timeout(500)
+            t = pg.evaluate(MEDIR_TELA)[0]
+            tela = pg.evaluate('telaDaRota()')
+            pv.conferir(tela == n, f'{con.onde}: foi para a tela {tela}')
+            pv.dados[f'{n} {e}'] = t['texto'][:400]
+            foto(pg, f'estado-{n:02d}-{e}')
+            pg.evaluate("ACOES['estado-tela']('normal')")
+    ctx.close()
+    return pv
+
+
+# ---------------------------------------------------------------------- janela única
+ABRIR_JANELAS = {
+    'mapa': 'ACOES.mapa()', 'portras-banco': "ACOES.portras('banco')", 'expandir': "ACOES['palco-expandir']()", 'sobre-passo': "ACOES['passo-sobre']()",
+    'mais': "ACOES['topo-mais']()", 'tecnica': "ACOES.tecnica('tabelas')", 'lista-telas': "ACOES['lista-telas']()", 'meus-comentarios': "ACOES['meus-comentarios']()",
+    'guia': 'ACOES.guia()', 'homologar': 'ACOES.homologar()', 'comentar': "ACOES.comentar('comentario')", 'caminho': "ACOES['caminho-janela']()",
+}
+# o que se pode clicar dentro da janela (o fechar e o voltar têm prova própria)
+CLICAVEIS = "#janela-corpo button:not([disabled]), #janela-corpo a[href], #janela-corpo [data-acao]:not(button), #janela-corpo .passo[data-id]"
+ESTADO_JANELAS = r"""() => ({ abertas: document.querySelectorAll('dialog[open]').length,
+  sobrepostas: [...document.querySelectorAll('[role=dialog], .janela, .popover')].filter(e => e.id !== 'janela' && !e.closest('#janela') && e.checkVisibility()).length,
+  pilha: J.pilha.length, expandirDentro: [...document.querySelectorAll('#janela [data-acao="palco-expandir"], #janela [data-acao="fluxo-expandir"]')].filter(e => e.checkVisibility()).length })"""
+
+
+def abrir_janela(pg, chave):
+    # no modo largo o Homologar abre a faixa na página e o Caminho já está à vista
+    if chave in ('homologar', 'caminho') and pg.evaluate("L.modo !== 'estreito'"):
+        return False
+    pg.evaluate(ABRIR_JANELAS[chave])
+    parado(pg)
+    return janela_aberta(pg)
+
+
+def janelas(b, con, filtro):
+    pv = Prova('janelas')
+    for (w, h) in [(390, 844), (1366, 768)]:
+        if filtro and str(w) != filtro:
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        abrir(pg, 'tela-20')
+        cont = {'tipos': 0, 'cliques': 0}
+
+        def limpar():
+            for _ in range(3):
+                if janela_aberta(pg):
+                    pg.keyboard.press('Escape')
+                    aguardar(pg, "!document.getElementById('janela').open")
+            pg.wait_for_timeout(60)
+            if pg.evaluate("location.hash !== '#tela-20' || S.perfil !== TODOS || S.tema !== 'claro'"):
+                pg.evaluate("S.perfil = TODOS; if (S.tema !== 'claro') { S.tema = 'claro'; } location.hash = '#tela-20'")
+                aguardar(pg, 'telaDaRota() === 20')
+        for chave in ABRIR_JANELAS:
+            con.onde = f'janelas {w} {chave}'
+            limpar()
+            if not abrir_janela(pg, chave):
+                continue
+            cont['tipos'] += 1
+            if chave == 'expandir':
+                esperar_tela(pg)
+            c = pg.evaluate("(() => { const j = document.querySelector('.janela-caixa').getBoundingClientRect(); const k = document.getElementById('janela-corpo'); return { dentro: j.left >= 0 && j.top >= 0 && j.right <= innerWidth && j.bottom <= innerHeight, lado: k.scrollWidth > k.clientWidth + 1 }; })()")
+            pv.conferir(c['dentro'] and not c['lado'], f'{con.onde}: a janela sai da tela ou rola para o lado {c}')
+            foto(pg, f'janela-{w}-{chave}')
+            n = pg.locator(CLICAVEIS).count()
+            for i in range(min(n, 40)):
+                limpar()
+                if not abrir_janela(pg, chave):
+                    break
+                el = pg.locator(CLICAVEIS).nth(i)
+                if el.count() == 0 or not el.is_visible():
+                    continue
+                con.onde = f'janelas {w} {chave} clique {i}'
+                try:
+                    el.click(timeout=1500)
+                except Exception:  # item coberto pela área do mapa: o clique é do vizinho
+                    continue
+                pg.wait_for_timeout(60)
+                e = pg.evaluate(ESTADO_JANELAS)
+                cont['cliques'] += 1
+                pv.conferir(e['abertas'] <= 1 and e['pilha'] <= 2 and e['expandirDentro'] == 0 and e['sobrepostas'] == 0, f'{con.onde}: {e}')
+        pv.dados[str(w)] = cont
+        print('  ', w, cont)
+        # 4 formas de fechar: voltam ao mesmo passo, com a mesma moldura e o foco no botão de origem
+        for forma in ['fechar', 'esc', 'fora', 'voltar-do-navegador']:
+            con.onde = f'janelas {w} fechar {forma}'
+            abrir(pg, 'tela-28', {'plataforma': 'ios'})
+            antes = pg.evaluate("({ hash: location.hash, plat: S.plataforma, vez: S.quadro.vez })")
+            pg.locator('#portras [data-acao="portras"]').first.focus()
+            pg.keyboard.press('Enter')
+            aguardar(pg, "document.getElementById('janela').open")
+            if forma == 'fechar':
+                pg.click('#janela-fechar')
+            elif forma == 'esc':
+                pg.keyboard.press('Escape')
+            elif forma == 'fora':
+                cx = pg.locator('#janela .janela-caixa').bounding_box()
+                pg.mouse.click(2, h - 2) if cx['y'] < 6 else pg.mouse.click(max(2, cx['x'] / 2), max(2, cx['y'] / 2))
+            else:
+                pg.go_back()
+            pg.wait_for_timeout(250)
+            depois = pg.evaluate("({ hash: location.hash, plat: S.plataforma, vez: S.quadro.vez, foco: document.activeElement && document.activeElement.dataset.acao, janela: document.getElementById('janela').open, estado: history.state })")
+            pv.conferir(not depois['janela'] and all(depois[k] == antes[k] for k in antes) and depois['foco'] == 'portras' and not (depois['estado'] or {}).get('janela'), f'{con.onde}: {antes} {depois}')
+        # selecionar texto e soltar fora não fecha; o foco fica preso na janela
+        con.onde = f'janelas {w} arrasto'
+        pg.evaluate('ACOES.guia()')
+        parado(pg)
+        p = pg.locator('#janela .janela-corpo p').first.bounding_box()
+        pg.mouse.move(p['x'] + 4, p['y'] + p['height'] / 2)
+        pg.mouse.down()
+        pg.mouse.move(p['x'] + 40, p['y'] + p['height'] / 2, steps=3)
+        pg.mouse.move(2, h - 2, steps=5)
+        pg.mouse.up()
+        for _ in range(25):
+            pg.keyboard.press('Tab')
+        pv.conferir(janela_aberta(pg) and pg.evaluate("!!document.activeElement.closest('#janela')"), f'{w}: arrasto fechou ou o foco saiu da janela')
+        # nível 2 com "Voltar" e o nome da origem
+        con.onde = f'janelas {w} voltar'
+        limpar()
+        pg.evaluate("ACOES.portras('banco')")
+        parado(pg)
+        pg.locator('#janela [data-acao="tabela-abrir"]').first.click()
+        parado(pg)
+        texto, pilha = pg.inner_text('#janela-voltar'), pg.evaluate('J.pilha.length')
+        pg.click('#janela-voltar')
+        parado(pg)
+        pv.conferir(texto.startswith('Voltar: Por trás de') and pilha == 2 and pg.inner_text('#janela-titulo').startswith('Por trás de'), f'{w} voltar: {texto} {pilha}')
+        ctx.close()
+    return pv
+
+
+# ---------------------------------------------------------------------- Homologar recolhida e aberta
+def homologar(b, con, filtro):
+    pv = Prova('homologar')
+    for (w, h) in [(390, 844), (1366, 768), (1920, 1080)]:
+        ctx, pg = contexto(b, con, w, h)
+        for tema in TEMAS:
+            for aberto in [False, True]:
+                con.onde = f'homologar {w} {tema} {aberto}'
+                abrir(pg, 'tela-20', {'tema': tema, 'homologarAberto': aberto}, consulta='?sem-guia&r=vinicius')
+                if aberto and w < 900:
+                    pg.click('#mesa-controles [data-acao="homologar"]')
+                    parado(pg)
+                    pv.conferir(janela_aberta(pg), f'{w}: Homologar não abriu janela')
+                else:
+                    m = pg.evaluate(MEDIR)
+                    pv.conferir(ok_medida(m) and pg.locator('#homologar').is_visible() == aberto, f'{con.onde}: {m}')
+                foto(pg, f'homologar-{tema}-{w}-{"aberta" if aberto else "recolhida"}')
+        if w == 1366:
+            abrir(pg, 'tela-20')
+            pg.click('#mesa-controles [data-acao="homologar"]')
+            pg.reload()
+            pg.wait_for_selector('html[data-pronto="1"]')
+            pg.wait_for_timeout(200)
+            pv.conferir(pg.locator('#homologar').is_visible(), 'aberta não ficou guardada')
+        ctx.close()
+    return pv
+
+
+# ---------------------------------------------------------------------- comentários: envio simulado, fila, projeto sem cadastro
+def comentarios(b, con, filtro):
+    pv = Prova('comentarios')
+    con.onde = 'comentarios simulado'
+    ctx, pg = contexto(b, con, 1366, 768, permissions=['clipboard-read', 'clipboard-write'])
+    modo = {}
+
+    def reset(v):
+        modo.update({'v': v, 'n': 0, 'horas': [], 'corpos': []})
+
+    def responder(route):
+        modo['horas'].append(time.time())
+        modo['corpos'].append(json.loads(route.request.post_data or '{}'))
+        modo['n'] += 1
+        if 'apikey' not in route.request.headers:
+            route.fulfill(status=401, body='{}')
+        elif modo['v'] == 'offline':
+            route.abort('internetdisconnected')
+        elif modo['v'] == '54000' and modo['n'] == 1:
+            route.fulfill(status=400, content_type='application/json', body='{"code":"54000","message":"muitos pedidos"}')
+        elif modo['v'] == 'sem-cadastro':
+            route.fulfill(status=400, content_type='application/json', body='{"code":"P0001","message":"projeto não cadastrado"}')
+        else:
+            route.fulfill(status=200, content_type='application/json', body=str(4200 + modo['n']))
+    pg.route(URL_COM, responder)
+
+    def enviar(tipo, texto):
+        pg.click(f'#homologar [data-acao="comentar"][data-arg="{tipo}"]')
+        aguardar(pg, "document.getElementById('janela').open")
+        sobre = pg.locator('#com-sobre').input_value()
+        pg.fill('#com-texto', texto)
+        pg.click('#janela [type="submit"]')
+        pg.wait_for_selector('#janela .alerta', timeout=10000)
+        return sobre, pg.locator('#janela .alerta').inner_text()
+
+    abrir(pg, 'tela-20', {'homologarAberto': True}, consulta='?sem-guia&r=priscilla')
+    d = pv.dados
+    reset('200')
+    d['sobre'], d['recebido'] = enviar('comentario', 'Teste simulado 1.')
+    d['corpo'] = modo['corpos'][0]
+    pg.click('#janela-fechar')
+    pv.conferir('Número 4201' in d['recebido'], d['recebido'])
+    pv.conferir(d['corpo'] == {'p_projeto': 'multiplica', 'p_revisor': 'priscilla', 'p_alvo_tipo': 'tela', 'p_alvo_id': '20', 'p_plataforma': 'web', 'p_tipo': 'comentario', 'p_texto': 'Teste simulado 1.', 'p_versao': '1.0'}, f"corpo {d['corpo']}")
+    pv.conferir(pg.locator('#caminho .caminho-passo.atual .marca').count() == 1, 'sem marca no Caminho')
+    reset('54000')
+    pg.click('#mesa-controles [data-acao="moldura"][data-arg="ios"]')
+    d['sobre_iphone'], _ = enviar('ajuste', 'Teste simulado 2.')
+    d['espera_54000_s'] = round(modo['horas'][1] - modo['horas'][0], 2)
+    pv.conferir(d['sobre'] == 'web' and d['sobre_iphone'] == 'ios' and d['espera_54000_s'] >= 1.9, f'aparelho ou espera: {d}')
+    pg.click('#janela-fechar')
+    # projeto sem cadastro e sem conexão: guarda, não mostra erro e oferece a cópia
+    for v in ['sem-cadastro', 'offline']:
+        reset(v)
+        _, texto = enviar('comentario', f'Guardado, {v}.')
+        d[v] = texto
+        pv.conferir(texto.startswith('Guardado neste navegador') and pg.locator('#janela .alerta-erro').count() == 0, f'{v}: {texto}')
+        foto(pg, f'comentario-{v}')
+        pg.click('#janela [data-acao="copiar-comentarios"]')
+        pg.wait_for_timeout(150)
+        copia = pg.evaluate('navigator.clipboard.readText()')
+        pv.conferir(f'Guardado, {v}.' in copia and 'Revisor: Priscilla.' in copia, f'cópia: {copia[:200]}')
+        pg.click('#janela-fechar')
+    pv.conferir(pg.evaluate("C.lista.filter(c => c.situacao === 'fila').length") == 2, 'fila')
+    reset('200')
+    pg.evaluate('reenviarFila()')
+    aguardar(pg, "C.lista.filter(c => c.situacao === 'fila').length === 0")
+    d['intervalo_s'] = round(modo['horas'][1] - modo['horas'][0], 2)
+    pv.conferir(modo['n'] == 2 and d['intervalo_s'] >= 0.95 and {c['p_revisor'] for c in modo['corpos']} == {'priscilla'}, f"reenvio: {modo['n']} {d['intervalo_s']}")
+    pg.click('#homologar [data-acao="comentar"][data-arg="comentario"]')
+    pg.fill('#com-texto', 'x' * 2100)
+    pv.conferir(len(pg.locator('#com-texto').input_value()) == 2000, 'limite de 2.000 caracteres')
+    pg.click('#janela-fechar')
+    pg.evaluate("ACOES['meus-comentarios']()")
+    foto(pg, 'comentarios-meus')
+    ctx.close()
+    print('  ', d)
+    return pv
+
+
+# ---------------------------------------------------------------------- a página segue a tela, e a tela segue a página
+def navegacao(b, con, filtro):
+    pv = Prova('navegacao')
+    d = pv.dados
+    ctx, pg = contexto(b, con, 1366, 768)
+    con.onde = 'navegacao'
+    abrir(pg, 'tela-20', {'homologarAberto': False})
+    quadro = lambda sel='#palco': pg.frame_locator(f'{sel} .moldura-caixa iframe').first
+    vez = pg.evaluate('S.quadro.vez')
+    hist = pg.evaluate('history.length')
+    quadro().get_by_role('link', name='Rede', exact=True).first.click()
+    aguardar(pg, 'telaDaRota() === 21')
+    pv.conferir(pg.evaluate('S.quadro.vez') == vez and pg.evaluate('location.hash') == '#tela-21', 'andar na tela recarregou o quadro ou não mudou o endereço')
+    pv.conferir(pg.evaluate("passoPorId.get(S.passoAtual).tela") == 21, 'o Caminho não acompanhou')
+    quadro().get_by_role('link', name='Gestão', exact=True).first.click()
+    aguardar(pg, 'telaDaRota() === 25')
+    pv.conferir(pg.evaluate('history.length') == hist, 'andar na tela criou entrada no Voltar do navegador')
+    # tela ampliada: anda lá dentro, fecha e fica na tela nova
+    pg.click('[data-acao="palco-expandir"]')
+    esperar_tela(pg)
+    pg.wait_for_timeout(300)
+    foto(pg, 'ampliada-1366')
+    quadro('#expansao-palco').get_by_role('link', name='Convites', exact=True).first.click()
+    aguardar(pg, 'telaDaRota() === 24')
+    pg.keyboard.press('Escape')
+    pg.wait_for_timeout(500)
+    esperar_tela(pg)
+    pv.conferir(not janela_aberta(pg) and pg.evaluate('[telaDaRota(), location.hash]') == [24, '#tela-24'], f"depois de ampliar: {pg.evaluate('[telaDaRota(), location.hash]')}")
+    pv.conferir('Convites' in pg.evaluate(MEDIR_TELA)[0]['texto'], 'a tela pequena não voltou em Convites')
+    # Esc dentro da tela ampliada também fecha
+    pg.click('[data-acao="palco-expandir"]')
+    esperar_tela(pg)
+    quadro('#expansao-palco').locator('body').press('Escape')
+    aguardar(pg, "!document.getElementById('janela').open")
+    # tema passa para a tela sem recarregar
+    vez = pg.evaluate('S.quadro.vez')
+    pg.evaluate('ACOES.tema()')
+    pg.wait_for_timeout(500)
+    esperar_tela(pg)
+    pv.conferir(pg.evaluate("document.querySelector('.moldura iframe').contentDocument.documentElement.dataset.tema") == 'escuro' and pg.evaluate('S.quadro.vez') == vez, 'o tema não passou para a tela')
+    # sair e entrar com outra conta, pela própria tela
+    con.onde = 'navegacao entrar'
+    ir(pg, 'tela-1')
+    entradas = quadro().locator('form input')
+    d['campos_de_entrar'] = entradas.count()
+    quadro().get_by_role('button', name=re.compile('^Liderança')).first.click()
+    quadro().locator('form [type="submit"]').first.click()
+    aguardar(pg, 'telaDaRota() === 20')
+    pg.wait_for_timeout(600)
+    d['depois_de_entrar'] = pg.evaluate('[telaDaRota(), S.quadro.perfil]')
+    d['texto_depois_de_entrar'] = pg.evaluate(MEDIR_TELA)[0]['texto'][:160]
+    pv.conferir(d['depois_de_entrar'] == [20, 'lideranca'] and 'Sem permissão' not in d['texto_depois_de_entrar'], f'entrar pela tela: {d}')
+    # perfil escolhido: só as telas dele; link de tela de outro perfil volta para a jornada completa com aviso
+    pg.select_option('#sel-perfil', 'plataforma')
+    aguardar(pg, 'telaDaRota() === 3')
+    pg.wait_for_timeout(100)
+    parado(pg)
+    pv.conferir(pg.locator('#caminho .caminho-cap').count() < 10, 'o Caminho não encolheu para o perfil')
+    pg.evaluate("location.hash = '#tela-23'")
+    aguardar(pg, 'telaDaRota() === 23')
+    pv.conferir(pg.evaluate('S.perfil') == 'todos' and 'outro perfil' in pg.inner_text('#aviso'), 'link de outro perfil')
+    ctx.close()
+    # lado a lado: as 3 molduras andam juntas
+    con.onde = 'navegacao lado a lado'
+    ctx, pg = contexto(b, con, 2560, 1440)
+    abrir(pg, 'tela-20', {'lado': True})
+    pv.conferir(pg.locator('#palco .moldura-caixa').count() == 3, 'lado a lado sem as 3 molduras')
+    pg.frame_locator('#palco [data-plat="web"] iframe').get_by_role('link', name='Rede', exact=True).first.click()
+    aguardar(pg, 'telaDaRota() === 21')
+    pg.wait_for_timeout(700)
+    d['lado_a_lado'] = pg.evaluate("[...document.querySelectorAll('.moldura iframe')].map((f) => f.contentWindow.location.hash)")
+    pv.conferir(len(d['lado_a_lado']) == 3 and all(x.startswith('#/rede') for x in d['lado_a_lado']), f"lado a lado: {d['lado_a_lado']}")
+    conferir_tela(pv, pg, con.onde)
+    foto(pg, 'lado-a-lado-2560')
+    ctx.close()
+    print('  ', d)
+    return pv
+
+
+# ---------------------------------------------------------------------- o Caminho cabe sem rolar em cada passo
+def caminho(b, con, filtro):
+    pv = Prova('caminho')
+    n = 0
+    for (w, h) in tamanhos(filtro):
+        ctx, pg = contexto(b, con, w, h)
+        abrir(pg, f'passo-{passo_sem_tela_fixo()}')
+        for pid in pg.evaluate('ORDEM_PASSOS'):
+            con.onde = f'caminho {w}x{h} {pid}'
+            # só o Caminho: o quadro da tela não precisa carregar
+            pg.evaluate(f"prepararQuadro = () => {{}}; S.quadro = S.quadro || {{ perfil: 'coordenacao' }}; desenharMolduras = () => {{}}; aplicarRota({{ tipo: 'passo', id: '{pid}' }})")
+            parado(pg)
+            d = pg.evaluate("""() => { const l = document.getElementById('caminho-lista'); const v = l.checkVisibility(); const atual = document.querySelector('#caminho .caminho-passo.atual');
+              const barra = document.querySelector('#caminho-barra .cb-texto');
+              return v ? { rola: l.scrollHeight > l.clientHeight + 1, atual: !!atual && atual.getBoundingClientRect().bottom <= l.getBoundingClientRect().bottom + 1 }
+                : { barra: barra.textContent, inteira: barra.offsetHeight <= parseFloat(getComputedStyle(barra).lineHeight) * 1.5 }; }""")
+            pv.conferir((not d['rola'] and d['atual']) if 'rola' in d else d['inteira'], f'{con.onde}: {d}')
+            n += 1
+        ctx.close()
+    pv.dados = {'combinacoes': n}
+    print('   combinações:', n)
+    return pv
+
+
+def passo_sem_tela_fixo():
+    return next(p['id'] for p in json.loads((RAIZ / 'modelo' / 'fluxo.json').read_text(encoding='utf-8'))['passos'] if not p['tela'])
+
+
+# ---------------------------------------------------------------------- aplicativo instalável: cache, sem rede e versão nova
+def aplicativo(b, con, filtro):
+    pv = Prova('aplicativo')
+    d = pv.dados
+    import shutil
+    import tempfile
+    pasta = Path(tempfile.mkdtemp(prefix='homologacao-pwa-'))
+    for a in ['index.html', 'manifest.webmanifest', 'sw.js']:
+        shutil.copy(RAIZ / a, pasta / a)
+    shutil.copytree(RAIZ / 'icones', pasta / 'icones')
+    url = abrir_servidor(pasta)
+    ctx = b.new_context(viewport={'width': 390, 'height': 844})
+    pg = ctx.new_page()
+    con.onde = 'aplicativo'
+    con.ligar(pg)
+    # o serviço de comentários é simulado também aqui
+    ctx.route(URL_COM, lambda r: r.fulfill(status=200, content_type='application/json', body='1'))
+    t0 = time.time()
+    pg.goto(f'{url}?sem-guia&r=bruno#tela-20')
+    pg.wait_for_selector('html[data-pronto="1"]')
+    d['primeira_abertura_ms'] = round((time.time() - t0) * 1000)
+    pg.evaluate('navigator.serviceWorker.ready.then(() => true)')
+    esperar_tela(pg)
+    # o manifesto, como o navegador lê
+    cdp = ctx.new_cdp_session(pg)
+    man = cdp.send('Page.getAppManifest')
+    d['erros_do_manifesto'] = man.get('errors', [])
+    d['impede_instalar'] = [x for x in cdp.send('Page.getInstallabilityErrors')['installabilityErrors']]
+    pv.conferir(not d['erros_do_manifesto'] and not d['impede_instalar'], f'manifesto: {d}')
+    pg.evaluate("enviarComentario({ alvo_tipo: 'tela', alvo_id: '1', plataforma: 'todas', tipo: 'comentario', texto: 'simulado', revisor: 'bruno', versao: '1.0' })")
+    pg.reload()
+    aguardar(pg, '!!navigator.serviceWorker.controller')
+    esperar_tela(pg)
+    guardado = pg.evaluate("caches.keys().then((ks) => Promise.all(ks.map((k) => caches.open(k).then((c) => c.keys()).then((rs) => [k, rs.map((r) => r.url)]))))")
+    d['cache'] = [[k, [urlparse(u).path.split('/multiplica-homologacao/')[1] + urlparse(u).query for u in us]] for k, us in guardado]
+    todos = [u for _, us in guardado for u in us]
+    pv.conferir(len(guardado) == 1 and len(todos) == 6 and all(u.startswith(url) and '?' not in u for u in todos), f"cache: {d['cache']}")
+    # sem rede: abre, a tela dentro da moldura também, e o comentário fica guardado
+    ctx.unroute(URL_COM)
+    ctx.set_offline(True)
+    con.onde = 'aplicativo sem rede simulado'
+    t0 = time.time()
+    pg.goto(f'{url}?sem-guia&r=bruno#tela-24')
+    pg.wait_for_selector('html[data-pronto="1"]')
+    d['abertura_sem_rede_ms'] = round((time.time() - t0) * 1000)
+    esperar_tela(pg)
+    pv.conferir('Convites' in pg.evaluate(MEDIR_TELA)[0]['texto'], 'a tela não abriu sem rede')
+    pv.conferir(pg.evaluate("enviarComentario({ alvo_tipo: 'tela', alvo_id: '1', plataforma: 'todas', tipo: 'comentario', texto: 'x', revisor: 'bruno', versao: '1.0' })") == 'fila', 'comentário sem rede não foi para a fila')
+    foto(pg, 'aplicativo-sem-rede')
+    ctx.set_offline(False)
+    # versão nova: a página oferece "Atualizar" e só troca quando a pessoa toca
+    con.onde = 'aplicativo versão nova simulado'
+    ctx.route(URL_COM, lambda r: r.fulfill(status=200, content_type='application/json', body='1'))
+    (pasta / 'index.html').write_text((pasta / 'index.html').read_text(encoding='utf-8').replace('versão 1.0,', 'versão 1.1,'), encoding='utf-8', newline='\n')
+    (pasta / 'sw.js').write_text(re.sub(r"PREFIXO \+ '\w+'", "PREFIXO + 'versaonova'", (pasta / 'sw.js').read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
+    pg.reload()
+    pg.wait_for_selector('#topo-atualizar:not([hidden])', timeout=15000)
+    pg.wait_for_timeout(200)
+    foto(pg, 'aplicativo-atualizar')
+    m = pg.evaluate(MEDIR)
+    pv.conferir(ok_medida(m), f'botão Atualizar: {m}')
+    pv.conferir('versão 1.0' in pg.evaluate("document.querySelector('.topo-versao').textContent"), 'a versão trocou sozinha')
+    pg.click('#topo-atualizar')
+    aguardar(pg, "(document.querySelector('.topo-versao') || {}).textContent?.includes('versão 1.1')")
+    pg.wait_for_selector('html[data-pronto="1"]')
+    d['caches_depois_de_atualizar'] = pg.evaluate('caches.keys()')
+    pv.conferir(d['caches_depois_de_atualizar'] == ['homologacao-multiplica-versaonova'], f"caches: {d['caches_depois_de_atualizar']}")
+    ctx.close()
+    print('  ', json.dumps(d, ensure_ascii=False))
+    return pv
+
+
+PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo}
+
+
+def main():
+    pedidas = sys.argv[1:] or list(PARTES)
+    CAPTURAS.mkdir(exist_ok=True)
+    arq = CAPTURAS / 'conferencia.json'
+    saida = json.loads(arq.read_text(encoding='utf-8')) if arq.exists() else {}
+    con = Console()
+    falhas = 0
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        try:
+            for pedida in pedidas:
+                k, _, filtro = pedida.partition(':')
+                t0 = time.time()
+                pv = PARTES[k](b, con, filtro)
+                saida[pedida] = {'falhas': pv.falhas, 'dados': pv.dados}
+                falhas += len(pv.falhas)
+                print(f'{pedida}: {len(pv.falhas)} falhas em {time.time() - t0:.0f} s', flush=True)
+                for f in pv.falhas[:12]:
+                    print('   FALHA', f[:500])
+        finally:
+            b.close()
+            arq.write_text(json.dumps(saida, ensure_ascii=False, indent=1), encoding='utf-8')
+    print(f'console: {len(con.itens)} erros')
+    for c in con.itens[:12]:
+        print('   ', c[:400])
+    return 1 if falhas or con.itens else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

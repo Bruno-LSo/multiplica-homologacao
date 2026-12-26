@@ -241,7 +241,8 @@ function aplicarRota(rota, opcoes = {}) {
   // a tela sai e a nova entra na direção do avanço; sem a API, ou com movimento reduzido, a troca é imediata
   if (mudou && passoAntes && passoAntes !== S.passoAtual && !opcoes.doQuadro && usarTransicao()) {
     document.documentElement.dataset.direcao = ORDEM_PASSOS.indexOf(S.passoAtual) < ORDEM_PASSOS.indexOf(passoAntes) ? 'volta' : 'avanca';
-    document.startViewTransition(desenhar);
+    // outra troca antes do fim interrompe esta: não é erro
+    document.startViewTransition(desenhar).ready.catch(() => {});
   } else desenhar();
   document.title = `${tituloRota()} | ${P.nome}`;
 }

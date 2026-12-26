@@ -58,7 +58,9 @@ ACOES.tema = () => {
   if (!document.startViewTransition || reduzMovimento()) { trocar(); return; }
   const html = document.documentElement;
   html.classList.add('vt-tema');
-  document.startViewTransition(trocar).finished.finally(() => html.classList.remove('vt-tema'));
+  const t = document.startViewTransition(trocar);
+  t.ready.catch(() => {});
+  t.finished.finally(() => html.classList.remove('vt-tema'));
 };
 
 // ---------- molduras: escala entre 11/12 e 2; se a escala mínima não cabe, a moldura fica menor por dentro (como um aparelho menor)

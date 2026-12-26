@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-tema="claro">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4ekMApUz8GYsDx3BdWhizm6cxyDWB4TLm5iEQLGp/o=' 'sha256-tJCyaQMXdd8XDavQRPYEvkay3zmHXuSmtUZqe2FR1RQ=' 'sha256-MzlS9V9MJWCEYuy0EOapPelnP82q3yypNUZjqOAA6QA=' 'sha256-L3TqqLvOWp84EbsKSD8V0e353NbOM6SX2PhdBq2w0JA='; style-src 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-9SfvDkgxHJSaKhSqMFKrrlbfJqpa5KLjJkMGYWTZmSU=' 'sha256-xjrC5Yrrw+L3W+VJogrSFXOHLxMkZOETO9VyN/TJhj0='; style-src-elem 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-9SfvDkgxHJSaKhSqMFKrrlbfJqpa5KLjJkMGYWTZmSU=' 'sha256-xjrC5Yrrw+L3W+VJogrSFXOHLxMkZOETO9VyN/TJhj0='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://jhfqcuabjbcxxftuqnpi.supabase.co; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4ekMApUz8GYsDx3BdWhizm6cxyDWB4TLm5iEQLGp/o=' 'sha256-tJCyaQMXdd8XDavQRPYEvkay3zmHXuSmtUZqe2FR1RQ=' 'sha256-KAtj4EmQ363KneI0xZQ2t6CGseChEKCNkvQZ/YBJjjM=' 'sha256-L3TqqLvOWp84EbsKSD8V0e353NbOM6SX2PhdBq2w0JA='; style-src 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-9SfvDkgxHJSaKhSqMFKrrlbfJqpa5KLjJkMGYWTZmSU=' 'sha256-xjrC5Yrrw+L3W+VJogrSFXOHLxMkZOETO9VyN/TJhj0='; style-src-elem 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-9SfvDkgxHJSaKhSqMFKrrlbfJqpa5KLjJkMGYWTZmSU=' 'sha256-xjrC5Yrrw+L3W+VJogrSFXOHLxMkZOETO9VyN/TJhj0='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://jhfqcuabjbcxxftuqnpi.supabase.co; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -1891,7 +1891,8 @@ function aplicarRota(rota, opcoes = {}) {
   // a tela sai e a nova entra na direção do avanço; sem a API, ou com movimento reduzido, a troca é imediata
   if (mudou && passoAntes && passoAntes !== S.passoAtual && !opcoes.doQuadro && usarTransicao()) {
     document.documentElement.dataset.direcao = ORDEM_PASSOS.indexOf(S.passoAtual) < ORDEM_PASSOS.indexOf(passoAntes) ? 'volta' : 'avanca';
-    document.startViewTransition(desenhar);
+    // outra troca antes do fim interrompe esta: não é erro
+    document.startViewTransition(desenhar).ready.catch(() => {});
   } else desenhar();
   document.title = `${tituloRota()} | ${P.nome}`;
 }
@@ -2078,7 +2079,9 @@ ACOES.tema = () => {
   if (!document.startViewTransition || reduzMovimento()) { trocar(); return; }
   const html = document.documentElement;
   html.classList.add('vt-tema');
-  document.startViewTransition(trocar).finished.finally(() => html.classList.remove('vt-tema'));
+  const t = document.startViewTransition(trocar);
+  t.ready.catch(() => {});
+  t.finished.finally(() => html.classList.remove('vt-tema'));
 };
 
 // ---------- molduras: escala entre 11/12 e 2; se a escala mínima não cabe, a moldura fica menor por dentro (como um aparelho menor)
