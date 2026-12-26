@@ -48,6 +48,7 @@ function ligarAplicativo() {
   } catch (err) {
     console.error('[homologacao] falha ao iniciar', err);
     const p = document.getElementById('palco');
+    document.documentElement.dataset.pronto = 'erro';
     if (p) p.innerHTML = '<p class="alerta alerta-erro" role="alert">A página não abriu. Recarregue. Se repetir, avise quem enviou o link.</p>';
   }
 })();

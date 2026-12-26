@@ -14,9 +14,9 @@ function renderPorTras() {
   S._animarPorTras = false;
   lista.innerHTML = M.fluxo.camadas.map((c, i) => {
     const t = p.por_tras[c.id];
-    const cab = `<span class="pt-ico" aria-hidden="true">${icone(ICONE_CAMADA[c.id])}</span><span class="pt-nome"><span class="pt-longo">${esc(c.nome)}</span><span class="pt-curto" aria-hidden="true">${esc(c.id === 'fora' ? 'Fora' : c.nome)}</span></span>`;
+    const cab = `<span class="pt-ico" aria-hidden="true">${icone(ICONE_CAMADA[c.id])}</span><span class="pt-nome"><span class="pt-longo">${esc(c.nome)}</span><span class="pt-curto">${esc(c.id === 'fora' ? 'Fora' : c.nome)}</span></span>`;
     if (!t) return `<li class="pt-caixa camada-${c.id} apagada" style="--i:${i}"><div class="pt-conteudo">${cab}<span class="pt-texto">Não participa deste passo</span></div></li>`;
-    return `<li class="pt-caixa camada-${c.id}" style="--i:${i}"><button type="button" class="pt-conteudo" data-acao="portras" data-arg="${c.id}" aria-haspopup="dialog">${cab}<span class="pt-texto">${esc(t)}</span></button></li>`;
+    return `<li class="pt-caixa camada-${c.id}" style="--i:${i}"><button type="button" class="pt-conteudo" data-acao="portras" data-arg="${c.id}" aria-haspopup="dialog" aria-label="${esc(`${c.nome}: ${t}`)}">${cab}<span class="pt-texto">${esc(t)}</span></button></li>`;
   }).join('');
 }
 

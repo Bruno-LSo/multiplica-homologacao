@@ -193,6 +193,8 @@ code { font-family: var(--fonte); font-size: .92em; background: var(--superficie
 .topo.estreito .nome-curto { display: inline; }
 .topo.minimo .topo-versao, .topo.minimo .topo-sel > span { display: none; }
 .topo-itens { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; flex: none; }
+/* nada muda de lugar na abertura: as áreas só aparecem com o layout pronto */
+html:not([data-pronto]) .topo-itens, html:not([data-pronto]) .area { visibility: hidden; }
 .topo-sel { display: flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 600; color: var(--texto-suave); white-space: nowrap; }
 .topo-sel[hidden] { display: none; }
 .topo-sel select { min-height: 32px; max-width: 220px; border-radius: var(--raio-peq); border: 1px solid var(--borda-controle); background: transparent; padding: 3px 6px; color: var(--texto); font-weight: 400; font-size: 13px; }
