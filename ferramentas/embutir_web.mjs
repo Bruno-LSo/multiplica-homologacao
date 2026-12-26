@@ -17,14 +17,18 @@ const SAIDA = path.join(RAIZ, 'produto');
 const { build } = createRequire(path.join(REPO, 'publicacao', 'package.json'))('esbuild');
 const ler = (...p) => readFileSync(path.join(WEB, ...p), 'utf8').replace(/\r\n/g, '\n');
 
-// Dado fictício com domínio "example", sem nome que lembre pessoa, entidade ou revisor real.
+// Troca de nome, 1 motivo por grupo. Se a web deixar de trazer um deles, o embutimento para: a troca saiu da validade.
 const NOMES = [
-  ['exemplo.com.br', 'multiplica.example'], ['maria@gmail.com', 'maria@multiplica.example'], ['Frente Cidade Viva', 'Frente Exemplo'], ['frente-cidade-viva', 'frente-exemplo'],
+  // domínio registrável por qualquer pessoa: o de exemplo é reservado
+  ['exemplo.com.br', 'multiplica.example'],
+  // nomes que lembram entidade, pessoa pública ou revisor real
+  ['Frente Cidade Viva', 'Frente Exemplo'], ['frente-cidade-viva', 'frente-exemplo'],
   ['Paula Souza', 'Paula Serrano'], ['paula-souza', 'paula-serrano'], ['Caio Prado', 'Caio Prata'], ['caio-prado', 'caio-prata'],
   ['João Mendes', 'João Meireles'], ['joao-mendes', 'joao-meireles'], ['Bruno', 'Breno'], ['bruno', 'breno'],
   ['Vinícius', 'Valter'], ['vinicius', 'valter'], ['Priscila', 'Patrícia'], ['priscila', 'patricia']
 ];
-const trocarNomes = (t) => NOMES.reduce((s, [a, b]) => s.replaceAll(a, b), t);
+const nomesFeitos = new Set();
+const trocarNomes = (t) => NOMES.reduce((s, [a, b]) => { if (s.includes(a)) nomesFeitos.add(a); return s.replaceAll(a, b); }, t);
 // Troca exata: se a web mudar e o trecho não existir mais, o embutimento para.
 function trocar(arquivo, texto, de, para) {
   const vezes = texto.split(de).length - 1;
@@ -32,19 +36,17 @@ function trocar(arquivo, texto, de, para) {
   return texto.replace(de, () => para);
 }
 const AJUSTES = {
+  // a página nunca chama o banco do produto: endereço de exemplo, sem chave e sempre em modo exemplo
   'config.js': (t, a) => {
     t = trocar(a, t, /https:\/\/[a-z]+\.supabase\.co/.exec(t)[0], 'https://banco.multiplica.example');
     t = trocar(a, t, /sb_publishable_\w+/.exec(t)[0], '');
     return trocar(a, t, "export const MODO = lerModo();", "export const MODO = 'exemplo';");
   },
+  // sigla de partido real não aparece na página
   'referencias.js': (t, a) => trocar(a, t, /export const PARTIDOS = \[\n[\s\S]*?\n\];/.exec(t)[0], "export const PARTIDOS = [['PEX', 'PARTIDO EXEMPLO', '98'], ['PNX', 'PARTIDO DE TESTE', '97']];"),
-  // só velocidade, com a mesma saída: criar o formatador de data a cada conta travava Hoje por quase 1 segundo
-  'exemplo/servidor.js': (t, a) => trocar(a, t, "const diaBr = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });",
-    "const formatoDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });\nconst diaBr = (ms) => formatoDia.format(new Date(ms));"),
-  // estado vazio da plataforma: sem nenhuma candidatura, os totais são 0 (o exemplo lia a primeira da lista)
-  'exemplo/gestao.js': (t, a) => trocar(a, t, 'numeros: S.numerosOrg(B().campanhas[0].id)', 'numeros: S.numerosOrg(B().campanhas[0]?.id)'),
   // o service worker é o desta página, não o do produto
   'servico.js': (t, a) => trocar(a, t, "if (!('serviceWorker' in navigator)) return;", 'return;'),
+  // o aparelho é o da moldura, não o de quem abre a página
   'componentes/instalar.js': (t, a) => trocar(a, trocar(a, t, "navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches", 'quadro.instalado'),
     "/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)", "quadro.aparelho === 'ios'")
 };
@@ -79,6 +81,8 @@ const gestao = lerJson('exemplo', 'gestao.json');
 for (const c of [...base.campanhas, ...gestao.candidaturas_extra]) Object.assign(c, { numero: null, partido_sigla: null });
 for (const o of base.organizacoes) o.partido_sigla = null;
 base.partidos = {};
+const semUso = NOMES.map(([a]) => a).filter((a) => !nomesFeitos.has(a));
+if (semUso.length) throw new Error(`nome a trocar que a web não traz mais: ${semUso.join(', ')}`);
 const slugs = base.links.map((l) => l.slug);
 if (new Set(slugs).size !== slugs.length) throw new Error('convite repetido depois da troca de nomes');
 
