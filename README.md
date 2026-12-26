@@ -4,7 +4,7 @@ Página estática para o cliente ver, testar e homologar a Multiplica. As 34 tel
 
 Todo dado da página é fictício. As contas de demonstração usam o domínio `multiplica.example`. A página não chama o banco da Multiplica.
 
-Versão 1.0, de 26/12/2026.
+Versão 1.1, de 26/12/2026.
 
 ## O que a página mostra
 
@@ -16,7 +16,8 @@ A página inteira cabe numa tela só, de 280 a 3.840 px de largura, em pé e dei
 - POR TRÁS DESTA TELA: 5 caixas, sempre na mesma ordem e cor (De fora, Regras, Banco, Avisos, Tela). A camada que não participa do passo fica apagada. Cada caixa abre a explicação, as tabelas e os passos vizinhos.
 - Mapa completo: o fluxograma inteiro, em janela. O texto de cada cartão encolhe e cresce junto com o cartão e nunca some. O máximo é 200%.
 - Janela única: nunca abre uma janela sobre outra. Ela fecha por "Fechar e voltar", pela tecla Esc, pelo clique fora e pelo Voltar do navegador.
-- Estados: o "?" da linha do passo abre "Sobre", que mostra a tela carregando, vazia, com erro e sem permissão. Quando um estado não existe na tela, a página diz o motivo.
+- Estados: o "?" da linha do passo abre "Sobre", que mostra a tela carregando, vazia, com erro e sem permissão. As telas usam o quadro padrão da Multiplica. Quando um estado não existe na tela, ou tem forma própria, a página diz o motivo.
+- Parte técnica, em 8 abas. "Campos e cálculos" diz onde cada campo dos cadastros é usado e de onde vem cada conta.
 - Guia de 3 passos na primeira visita.
 
 Cada tela tem endereço próprio (`#tela-21`) e cada passo também (`#passo-convite`).
@@ -70,7 +71,17 @@ node ferramentas/embutir_web.mjs <pasta do repositório da Multiplica>
 py -3.12 montar.py
 ```
 
-O `embutir_web.mjs` só lê o repositório da Multiplica. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. A versão 1.0 usa o commit `15347ee`, de 26/12/2026. Ele troca nomes que lembram pessoa ou entidade real, o domínio, a lista de partidos e o endereço de produção. Se um trecho a trocar não existe mais, ele para.
+O `embutir_web.mjs` só lê o repositório da Multiplica. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. A versão 1.1 usa o commit `1cf577b`, de 26/12/2026.
+
+Ele faz só estas trocas. Se um trecho ou um nome a trocar não existe mais, ele para.
+
+| Troca | Motivo |
+|---|---|
+| Nomes de pessoa e de entidade, e o domínio dos e-mails | Alguns nomes lembram pessoa ou entidade real. O domínio de exemplo é reservado |
+| Endereço e chave do banco, em `config.js` | A página nunca chama o banco do produto e roda sempre em modo de exemplo |
+| Lista de partidos, em `referencias.js` | Nenhuma sigla de partido real aparece na página |
+| Service worker, em `servico.js` | Quem instala é esta página, não o produto |
+| Aparelho, em `componentes/instalar.js` | Vale o aparelho da moldura, não o de quem abre a página |
 
 ## Como testar
 
@@ -80,7 +91,7 @@ py -3.12 -m pytest -q
 
 | Arquivo | O que prova |
 |---|---|
-| `testes/test_modelo.py` | Coerência e contagens do modelo, perfis, textos em linguagem do cliente, fornecedor só no Ecossistema, erro no modelo para a montagem |
+| `testes/test_modelo.py` | Coerência e contagens do modelo, perfis, textos em linguagem do cliente, campos e cálculos, fornecedor só no Ecossistema, erro no modelo para a montagem |
 | `testes/test_pagina.py` | 2 montagens idênticas, nenhum segredo, nenhum e-mail real, nenhum sobrenome, partido ou caminho local, CSP, manifesto, service worker e peso |
 | `testes/test_identidade.py` | Bloco do CSS igual ao json, nenhuma cor fora dele, contraste nos 2 temas, fonte única, autoria |
 | `testes/test_revisores.py` | Registros por revisor, "Não sou eu", fila e migração, no Chromium, com envio simulado |
@@ -94,7 +105,9 @@ powershell -File ferramentas/na_vez.ps1 py -3.12 -X utf8 ferramentas/conferir.py
 
 Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho` e `aplicativo`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios` e `estados:1-12`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
 
-A parte técnica é conferida contra as migrações da Multiplica:
+A prova `estados` exige o quadro padrão. Estado com forma própria está em `estado_proprio`, em `modelo/telas.json`, com o motivo e o elemento que a prova procura.
+
+A parte técnica é conferida contra as 59 migrações da Multiplica: tabelas, campos, o que cada passo lê e grava, 12 contagens de listas e a base da população.
 
 ```
 py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multiplica>
@@ -109,6 +122,7 @@ py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multipl
 | `modelo/fluxo.json` | 56 passos, 62 ligações, 10 capítulos, faixas, tipos e camadas |
 | `modelo/banco.json` | 42 tabelas: para que serve, campos, quem lê e quem grava |
 | `modelo/ecossistema.json` | Serviços com situação e custo, integrações, avisos, limites e o que falta decidir |
+| `modelo/usos.json` | Onde cada campo dos cadastros é usado e de onde vem cada conta |
 | `modelo/identidade.json` | Cores dos 2 temas, fonte, tamanhos, forma, símbolo e efeitos |
 | `produto/` | Código real das telas, gerado por `embutir_web.mjs`. Não editar |
 | `src/pagina.html`, `src/estilo.css` | Esqueleto e estilo da página. O bloco "Identidade" fica no começo do CSS |
@@ -121,4 +135,5 @@ py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multipl
 
 | Versão | Data | Mudança | Autor |
 |---|---|---|---|
+| 1.1 | 26/12/2026 | Web `1cf577b`, com o quadro único dos 4 estados. Parte técnica conferida contra as migrações 1 a 59 e com a aba "Campos e cálculos". Prova de estados sem aviso só em texto. Metas vazia de verdade no estado vazio | Bruno-LSO |
 | 1.0 | 26/12/2026 | Primeira versão: 34 telas do produto na moldura, 10 capítulos, 7 perfis, parte técnica, homologação por revisor e aplicativo instalável | Bruno-LSO |
