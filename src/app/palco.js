@@ -22,7 +22,7 @@ function prepararQuadro(forcar) {
   S.quadro = {
     vez: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tela: n, perfil, estado: S.estadoTela, ...conta,
     pagina: d.pagina, busca: vazio && d.pagina === 'convite' ? '?c=link-que-nao-existe' : d.busca || '', hash: d.hash || '', roteiro: S.estadoTela === 'normal' ? d.roteiro || '' : d.pagina === 'entrar' ? 'enviar' : '', instalado: d.instalado,
-    vazio: vazio ? { organizacao: 'organizacao', plataforma: 'plataforma', lideranca: 'rede', semnomes: 'rede' }[perfil] || '' : ''
+    vazio: vazio ? { organizacao: 'organizacao', plataforma: 'plataforma', lideranca: 'rede', semnomes: 'rede', coordenacao: 'candidatura' }[perfil] || '' : ''
   };
 }
 function enderecoQuadro(q, aparelho) {

@@ -49,9 +49,11 @@ export function contarRota() {
 
 const dados = () => (window.__dadosProduto ||= JSON.parse(document.getElementById('produto-dados').textContent));
 const json = (corpo) => new Response(typeof corpo === 'string' ? corpo : JSON.stringify(corpo), { status: 200, headers: { 'Content-Type': 'application/json' } });
-// Estado "vazio": o mesmo exemplo, sem as linhas. rede: sem pessoas; organizacao: sem candidaturas; plataforma: sem organizações.
+// Estado "vazio": o mesmo exemplo, sem as linhas. rede: sem pessoas; organizacao: sem candidaturas; plataforma: sem organizações;
+// candidatura: a conta já é a de uma candidatura nova, e sai só a meta gravada.
 function esvaziar(nome, d) {
   if (!quadro.vazio || !['base', 'gestao'].includes(nome)) return d;
+  if (quadro.vazio === 'candidatura') { const onde = nome === 'base' ? 'campanhas' : 'candidaturas_extra'; return { ...d, [onde]: d[onde].map((c) => ({ ...c, meta_pessoas: null })) }; }
   if (nome === 'gestao') {
     const g = { ...d, auditoria: [], pedidos_acesso: [] };
     if (quadro.vazio === 'rede') g.nomes_exibicao = { ...d.nomes_exibicao, pessoas: {} };

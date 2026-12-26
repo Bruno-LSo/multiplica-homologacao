@@ -34,7 +34,17 @@
     }
    ],
    "vazio": "Esta tela é um formulário. Ela não tem lista para ficar vazia.",
-   "sem_permissao": "A tela Entrar é aberta a todos."
+   "sem_permissao": "A tela Entrar é aberta a todos.",
+   "estado_proprio": {
+    "carregando": {
+     "motivo": "O botão mostra que está enviando.",
+     "mostra": "form [type=\"submit\"]:disabled .carrega"
+    },
+    "erro": {
+     "motivo": "O erro aparece no próprio formulário, acima do botão.",
+     "mostra": "form [role=\"alert\"]:not(:empty)"
+    }
+   }
   },
   {
    "numero": 2,
@@ -71,7 +81,17 @@
     }
    ],
    "vazio": "Esta tela é um formulário. Ela não tem lista para ficar vazia.",
-   "sem_permissao": "A troca de senha é da própria pessoa. Todo perfil faz a sua."
+   "sem_permissao": "A troca de senha é da própria pessoa. Todo perfil faz a sua.",
+   "estado_proprio": {
+    "carregando": {
+     "motivo": "O botão mostra que está enviando.",
+     "mostra": "form [type=\"submit\"]:disabled .carrega"
+    },
+    "erro": {
+     "motivo": "O erro aparece no próprio formulário, acima do botão.",
+     "mostra": "form [role=\"alert\"]:not(:empty)"
+    }
+   }
   },
   {
    "numero": 3,
@@ -324,7 +344,13 @@
      "id": "vinculo",
      "titulo": "Ligação com a organização"
     }
-   ]
+   ],
+   "estado_proprio": {
+    "vazio": {
+     "motivo": "Sem ligação, a tela diz isso em 1 frase e mantém o campo para ligar.",
+     "mostra": "[data-ligada=\"false\"]"
+    }
+   }
   },
   {
    "numero": 12,
@@ -617,7 +643,14 @@
      "id": "link",
      "titulo": "O seu link de convite"
     }
-   ]
+   ],
+   "estado_proprio": {
+    "vazio": {
+     "motivo": "Sem ninguém na rede, a tela mostra os números em 0 e o botão Convidar pessoas.",
+     "mostra": ".cartao-rede",
+     "texto": "Pessoas na rede 0"
+    }
+   }
   },
   {
    "numero": 21,
@@ -767,7 +800,13 @@
      }
     }
    ],
-   "vazio": "A tela mostra os assuntos do perfil. Ela nunca fica vazia."
+   "vazio": "A tela mostra os assuntos do perfil. Ela nunca fica vazia.",
+   "estado_proprio": {
+    "carregando": {
+     "motivo": "Os cartões já abrem. Só o número de cada um espera.",
+     "mostra": ".resumo[aria-busy=\"true\"]"
+    }
+   }
   },
   {
    "numero": 26,

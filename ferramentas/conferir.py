@@ -22,7 +22,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 CAPTURAS = RAIZ / 'capturas'
 FINAIS = CAPTURAS / 'finais'
 CHAVE_COM = 'multiplica-homologacao-comentarios-v1'
-URL_COM = json.loads((RAIZ / 'modelo' / 'produto.json').read_text(encoding='utf-8'))['comentarios']['url']
+PRODUTO = json.loads((RAIZ / 'modelo' / 'produto.json').read_text(encoding='utf-8'))
+URL_COM, VERSAO = PRODUTO['comentarios']['url'], PRODUTO['versao']
 TAMANHOS = [(280, 480), (360, 640), (390, 844), (844, 390), (768, 1024), (1366, 768), (1920, 1080), (2560, 1440), (3840, 2160)]
 TEMAS = ['claro', 'escuro']
 
@@ -105,6 +106,13 @@ def janela_aberta(pg):
 def foto(pg, nome):
     FINAIS.mkdir(parents=True, exist_ok=True)
     parado(pg)
+    # a contagem animada dos números termina antes da captura: o texto das telas fica igual em 3 leituras seguidas
+    ler = "() => [...document.querySelectorAll('.moldura iframe')].map((f) => f.contentDocument?.body?.innerText || '').join('|')"
+    antes, iguais, fim = pg.evaluate(ler), 0, time.time() + 6
+    while iguais < 2 and time.time() < fim:
+        pg.wait_for_timeout(120)
+        agora = pg.evaluate(ler)
+        antes, iguais = agora, iguais + 1 if agora == antes else 0
     pg.screenshot(path=str(FINAIS / f'{nome}.png'))
 
 
@@ -319,12 +327,15 @@ def perfis(b, con, filtro):
 
 
 # ---------------------------------------------------------------------- carregando, vazio, erro e sem permissão
-# O que a tela mostra de verdade: os 4 estados da web, o botão ocupado e o aviso de erro do formulário.
+# O quadro padrão de cada estado, à vista e com o texto da regra.
 VER_ESTADO = """() => {
-  const d = document.querySelector('.moldura iframe').contentDocument, tem = (s) => [...d.querySelectorAll(s)].some((e) => e.checkVisibility());
-  return Object.entries({ carregando: '[data-estado="carregando"], [aria-busy="true"], .carrega', vazio: '[data-estado="vazio"]', erro: '[data-estado="erro"], [role="alert"]:not(:empty)',
-    sem_permissao: '[data-estado="sem-permissao"]' }).filter(([, s]) => tem(s)).map(([k]) => k);
+  const d = document.querySelector('.moldura iframe').contentDocument, vis = (e) => e.checkVisibility(), todos = (s) => [...d.querySelectorAll(s)].filter(vis);
+  const q = (id) => todos(`[data-estado="${id}"]`), dito = (id, texto) => q(id).some((e) => e.querySelector('h2') && e.querySelector('p') && texto.test(e.querySelector('h2').textContent));
+  const repetir = todos('[data-estado="sem-permissao"] button').some((b) => /Tentar de novo/.test(b.textContent));
+  return { carregando: q('carregando').length > 0, vazio: dito('vazio', /./), erro: dito('erro', /^Não foi possível carregar/), sem_permissao: dito('sem-permissao', /^O seu perfil não mostra/) && !repetir };
 }"""
+# Estado com forma própria no produto, declarado em modelo/telas.json com o motivo: a prova exige o elemento e o texto escritos lá.
+PROPRIO = {t['numero']: t['estado_proprio'] for t in json.loads((RAIZ / 'modelo' / 'telas.json').read_text(encoding='utf-8'))['telas'] if 'estado_proprio' in t}
 
 
 def estados(b, con, filtro):
@@ -347,17 +358,22 @@ def estados(b, con, filtro):
             t = pg.evaluate(MEDIR_TELA)[0]
             tela = pg.evaluate('telaDaRota()')
             pv.conferir(tela == n, f'{con.onde}: foi para a tela {tela}')
-            pv.dados[f'{n} {e}'] = t['texto'][:400]
             visto = pg.evaluate(VER_ESTADO)
             pv.conferir(not re.search(r'Cannot |undefined|TypeError|is not a|\bNaN\b', t['texto']), f"{con.onde}: texto técnico na tela: {t['texto'][:160]!r}")
-            # A web avisa a recusa e o número que falhou no texto, sem o quadro do estado: vale como estado e sai na lista de achados do produto.
-            so_texto = (e == 'sem_permissao' and 'O seu perfil não faz isso' in t['texto']) or (e in ('erro', 'sem_permissao') and 'O número não carregou' in t['texto'])
-            pv.conferir('erro' not in visto if e == 'vazio' else e in visto or so_texto, f'{con.onde}: a tela mostra {visto}')
-            if so_texto and e not in visto:
-                print(f'   ACHADO do produto, tela {n}, {e}: a tela mostra {visto or "só o aviso em cada cartão"}')
+            proprio = PROPRIO.get(n, {}).get(e)
+            if proprio:
+                achou = pg.evaluate("(s) => [...document.querySelector('.moldura iframe').contentDocument.querySelectorAll(s)].some((x) => x.checkVisibility())", proprio['mostra'])
+                tem = achou and proprio.get('texto', '') in t['texto'] and not visto[e]
+            else:
+                tem = visto[e]
+            pv.conferir(tem, f"{con.onde}: sem o quadro padrão; a tela mostra {[k for k, v in visto.items() if v]}: {t['texto'][:200]!r}")
+            pv.conferir(sum(visto[k] for k in ('carregando', 'vazio', 'erro', 'sem_permissao')) <= 1, f'{con.onde}: 2 estados ao mesmo tempo: {visto}')
+            pv.dados[f'{n} {e}'] = 'forma própria: ' + proprio['motivo'] if proprio else 'quadro padrão'
             foto(pg, f'estado-{n:02d}-{e}')
             pg.evaluate("ACOES['estado-tela']('normal')")
     ctx.close()
+    from collections import Counter
+    print('  ', dict(Counter(str(v).split(':')[0] for v in pv.dados.values())))
     return pv
 
 
@@ -554,7 +570,7 @@ def comentarios(b, con, filtro):
     d['corpo'] = modo['corpos'][0]
     pg.click('#janela-fechar')
     pv.conferir('Número 4201' in d['recebido'], d['recebido'])
-    pv.conferir(d['corpo'] == {'p_projeto': 'multiplica', 'p_revisor': 'priscilla', 'p_alvo_tipo': 'tela', 'p_alvo_id': '20', 'p_plataforma': 'web', 'p_tipo': 'comentario', 'p_texto': 'Teste simulado 1.', 'p_versao': '1.0'}, f"corpo {d['corpo']}")
+    pv.conferir(d['corpo'] == {'p_projeto': 'multiplica', 'p_revisor': 'priscilla', 'p_alvo_tipo': 'tela', 'p_alvo_id': '20', 'p_plataforma': 'web', 'p_tipo': 'comentario', 'p_texto': 'Teste simulado 1.', 'p_versao': VERSAO}, f"corpo {d['corpo']}")
     pv.conferir(pg.locator('#caminho .caminho-passo.atual .marca').count() == 1, 'sem marca no Caminho')
     reset('54000')
     pg.click('#mesa-controles [data-acao="moldura"][data-arg="ios"]')
@@ -727,7 +743,7 @@ def aplicativo(b, con, filtro):
     d['erros_do_manifesto'] = man.get('errors', [])
     d['impede_instalar'] = [x for x in cdp.send('Page.getInstallabilityErrors')['installabilityErrors']]
     pv.conferir(not d['erros_do_manifesto'] and not d['impede_instalar'], f'manifesto: {d}')
-    pg.evaluate("enviarComentario({ alvo_tipo: 'tela', alvo_id: '1', plataforma: 'todas', tipo: 'comentario', texto: 'simulado', revisor: 'bruno', versao: '1.0' })")
+    pg.evaluate("enviarComentario({ alvo_tipo: 'tela', alvo_id: '1', plataforma: 'todas', tipo: 'comentario', texto: 'simulado', revisor: 'bruno', versao: P.versao })")
     pg.reload()
     aguardar(pg, '!!navigator.serviceWorker.controller')
     esperar_tela(pg)
@@ -745,7 +761,7 @@ def aplicativo(b, con, filtro):
     d['abertura_sem_rede_ms'] = round((time.time() - t0) * 1000)
     esperar_tela(pg)
     pv.conferir('Convites' in pg.evaluate(MEDIR_TELA)[0]['texto'], 'a tela não abriu sem rede')
-    pv.conferir(pg.evaluate("enviarComentario({ alvo_tipo: 'tela', alvo_id: '1', plataforma: 'todas', tipo: 'comentario', texto: 'x', revisor: 'bruno', versao: '1.0' })") == 'fila', 'comentário sem rede não foi para a fila')
+    pv.conferir(pg.evaluate("enviarComentario({ alvo_tipo: 'tela', alvo_id: '1', plataforma: 'todas', tipo: 'comentario', texto: 'x', revisor: 'bruno', versao: P.versao })") == 'fila', 'comentário sem rede não foi para a fila')
     pv.conferir(pg.locator('#topo-rede').is_visible(), 'sem rede: o topo não avisa')
     foto(pg, 'aplicativo-sem-rede')
     ctx.set_offline(False)
@@ -753,7 +769,7 @@ def aplicativo(b, con, filtro):
     # versão nova: a página oferece "Atualizar" e só troca quando a pessoa toca
     con.onde = 'aplicativo versão nova simulado'
     ctx.route(URL_COM, lambda r: r.fulfill(status=200, content_type='application/json', body='1'))
-    (pasta / 'index.html').write_text((pasta / 'index.html').read_text(encoding='utf-8').replace('versão 1.0,', 'versão 1.1,'), encoding='utf-8', newline='\n')
+    (pasta / 'index.html').write_text((pasta / 'index.html').read_text(encoding='utf-8').replace(f'versão {VERSAO},', 'versão 9.9,'), encoding='utf-8', newline='\n')
     (pasta / 'sw.js').write_text(re.sub(r"PREFIXO \+ '\w+'", "PREFIXO + 'versaonova'", (pasta / 'sw.js').read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
     pg.reload()
     pg.wait_for_selector('#topo-atualizar:not([hidden])', timeout=15000)
@@ -761,9 +777,9 @@ def aplicativo(b, con, filtro):
     foto(pg, 'aplicativo-atualizar')
     m = pg.evaluate(MEDIR)
     pv.conferir(ok_medida(m), f'botão Atualizar: {m}')
-    pv.conferir('versão 1.0' in pg.evaluate("document.querySelector('.topo-versao').textContent"), 'a versão trocou sozinha')
+    pv.conferir(f'versão {VERSAO}' in pg.evaluate("document.querySelector('.topo-versao').textContent"), 'a versão trocou sozinha')
     pg.click('#topo-atualizar')
-    aguardar(pg, "(document.querySelector('.topo-versao') || {}).textContent?.includes('versão 1.1')")
+    aguardar(pg, "(document.querySelector('.topo-versao') || {}).textContent?.includes('versão 9.9')")
     pg.wait_for_selector('html[data-pronto="1"]')
     d['caches_depois_de_atualizar'] = pg.evaluate('caches.keys()')
     pv.conferir(d['caches_depois_de_atualizar'] == ['homologacao-multiplica-versaonova'], f"caches: {d['caches_depois_de_atualizar']}")

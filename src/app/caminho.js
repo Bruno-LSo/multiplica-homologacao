@@ -172,7 +172,7 @@ function sobrePassoView() {
   const linhas = [['Onde está', textoPosicao(S.passoAtual)], ['Tipo', i.tela ? `Tela ${i.tela.numero}, ${i.tela.nome}` : `Acontece sozinho (${M.fluxo.tipos[i.p.tipo]})`],
     ['Perfis', (i.tela || i.p).perfis.map((x) => perfilPorId.get(x).nome).join(', ')]];
   const t = i.tela;
-  const motivos = t ? ESTADOS.map(([v]) => semEstado(t, v)).filter(Boolean) : [];
+  const motivos = t ? [...ESTADOS.map(([v]) => semEstado(t, v)), ...ESTADOS.filter(([v]) => t.estado_proprio?.[v]).map(([v, n]) => `${n}: ${t.estado_proprio[v][0].toLowerCase()}${t.estado_proprio[v].slice(1)}`)].filter(Boolean) : [];
   return `<p>${esc(t ? t.descricao : i.p.explicacao.o_que_faz)}</p>
     <dl class="resumo">${linhas.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     ${t ? `<h3>O que dá para fazer</h3><ul class="lista-marcada">${t.funcionalidades.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
