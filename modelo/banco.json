@@ -1,0 +1,365 @@
+{
+ "regras_gerais": [
+  "O banco confere o perfil em todo pedido. A tela só mostra o que o banco devolve.",
+  "O Histórico só aceita linha nova. Ninguém muda nem apaga.",
+  "O CPF fica cifrado. A senha e o código da sessão ficam só embaralhados.",
+  "A origem de quem abre o convite fica só em código, nunca o endereço de internet.",
+  "Cada envio leva uma chave única. Repetir o envio não grava 2 vezes."
+ ],
+ "grupos": [
+  {
+   "id": "referencia",
+   "nome": "Listas de referência"
+  },
+  {
+   "id": "acesso",
+   "nome": "Acesso e organização"
+  },
+  {
+   "id": "pessoas",
+   "nome": "Pessoas e convites"
+  },
+  {
+   "id": "operacao",
+   "nome": "Território e operação"
+  }
+ ],
+ "tabelas": [
+  {
+   "nome": "uf",
+   "grupo": "referencia",
+   "para_que": "As 27 unidades da federação.",
+   "campos": "sigla, cod_ibge, nome, regiao",
+   "le": "Todas as telas que usam a lista",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "ddd",
+   "grupo": "referencia",
+   "para_que": "Os 67 DDDs e o estado de cada um, para conferir o celular.",
+   "campos": "ddd, uf",
+   "le": "Cadastro pelo convite",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "municipio",
+   "grupo": "referencia",
+   "para_que": "Os 5.571 municípios, com código do IBGE e população.",
+   "campos": "cod_ibge, nome, uf, populacao, regiao_imediata, regiao_intermediaria",
+   "le": "Todas as telas que usam a lista",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "pais",
+   "grupo": "referencia",
+   "para_que": "33 países, com o código de telefone.",
+   "campos": "iso2, nome, ddi, ordem",
+   "le": "Cadastro pelo convite",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "partido",
+   "grupo": "referencia",
+   "para_que": "A lista oficial de partidos, usada só no cadastro da candidatura.",
+   "campos": "sigla, nome, numero",
+   "le": "Administração da plataforma e Partido",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "cargo",
+   "grupo": "referencia",
+   "para_que": "Os 9 cargos em disputa e a abrangência de cada um.",
+   "campos": "chave, nome, abrangencia, ordem",
+   "le": "Cadastro da candidatura",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "segmento",
+   "grupo": "referencia",
+   "para_que": "As 21 áreas de atuação que a pessoa pode escolher.",
+   "campos": "chave, nome, ordem",
+   "le": "Convite e ficha da pessoa",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "canal",
+   "grupo": "referencia",
+   "para_que": "Os 5 jeitos de a pessoa ter chegado.",
+   "campos": "chave, nome",
+   "le": "Ficha da pessoa",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "rede_social",
+   "grupo": "referencia",
+   "para_que": "As 9 redes sociais e a regra do nome de usuário de cada uma.",
+   "campos": "chave, nome, prefixo, padrao, dica, exemplo",
+   "le": "Convite e ficha da pessoa",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "tipo_gasto",
+   "grupo": "referencia",
+   "para_que": "Os 9 tipos de gasto.",
+   "campos": "chave, nome, ordem",
+   "le": "Gastos",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "palavra_reservada",
+   "grupo": "referencia",
+   "para_que": "42 palavras que não podem virar endereço de convite.",
+   "campos": "palavra",
+   "le": "Criação de convite",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "palavra_senha",
+   "grupo": "referencia",
+   "para_que": "1.611 palavras para sortear a senha inicial.",
+   "campos": "ordem, palavra",
+   "le": "Criação de acesso",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "metrica",
+   "grupo": "referencia",
+   "para_que": "Os 11 números das telas, com o nome e a explicação de cada um.",
+   "campos": "chave, rotulo, medida, cor, lista, descricao",
+   "le": "Todas as telas que usam a lista",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "termo",
+   "grupo": "referencia",
+   "para_que": "Os textos de autorização, com a versão de cada um.",
+   "campos": "tipo, versao, texto, situacao, vigente_desde",
+   "le": "Convite",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "conta",
+   "grupo": "acesso",
+   "para_que": "Quem entra na plataforma. A senha fica só em código.",
+   "campos": "email, nome, senha_hash, trocar_senha, ativo, ultimo_acesso",
+   "le": "A própria pessoa e quem administra o acesso",
+   "grava": "Quem inclui acesso e a própria pessoa"
+  },
+  {
+   "nome": "sessao",
+   "grupo": "acesso",
+   "para_que": "Cada entrada aberta, com o prazo. O código da sessão fica embaralhado.",
+   "campos": "conta_id, criada_em, usada_em, expira_em, encerrada_em",
+   "le": "O próprio banco, em cada pedido",
+   "grava": "Entrar, sair e trocar a senha"
+  },
+  {
+   "nome": "plataforma_admin",
+   "grupo": "acesso",
+   "para_que": "Quem administra a plataforma.",
+   "campos": "conta_id, criada_em, criada_por",
+   "le": "Administração da plataforma",
+   "grava": "Administração da plataforma"
+  },
+  {
+   "nome": "entrada_espera",
+   "grupo": "acesso",
+   "para_que": "Os erros de senha e a hora em que a espera termina.",
+   "campos": "origem_hash, email_hash, falhas, ate, quando",
+   "le": "O próprio banco, na entrada",
+   "grava": "O próprio banco, na entrada"
+  },
+  {
+   "nome": "gravacao_chave",
+   "grupo": "acesso",
+   "para_que": "A chave única de cada envio, guardada por 24 horas, para não gravar 2 vezes.",
+   "campos": "chave_hash, dono, quando",
+   "le": "O próprio banco, em cada gravação",
+   "grava": "O próprio banco, em cada gravação"
+  },
+  {
+   "nome": "tentativa",
+   "grupo": "acesso",
+   "para_que": "Quantas vezes cada origem usou o convite e a entrada.",
+   "campos": "origem_hash, funcao, janela, quantas",
+   "le": "O próprio banco",
+   "grava": "O próprio banco"
+  },
+  {
+   "nome": "organizacao",
+   "grupo": "acesso",
+   "para_que": "Frentes e Partidos, com o que aparece deles no convite.",
+   "campos": "tipo, nome, exibicao, marca_nome, responsavel_nome, slug, ativo",
+   "le": "Administração da plataforma, a organização e as candidaturas ligadas",
+   "grava": "Administração da plataforma e a organização"
+  },
+  {
+   "nome": "campanha",
+   "grupo": "acesso",
+   "para_que": "As candidaturas, com nome, cargo, lugar, meta e texto do convite.",
+   "campos": "nome, nome_urna, cargo, ufs, municipio_cod, slug, meta_pessoas, meta_ate, convite_texto, campos_cadastro, situacao",
+   "le": "A equipe, conforme o perfil",
+   "grava": "A organização e a coordenação"
+  },
+  {
+   "nome": "organizacao_campanha",
+   "grupo": "acesso",
+   "para_que": "A ligação entre a candidatura e a organização.",
+   "campos": "organizacao_id, campanha_id, desde, ate, situacao",
+   "le": "A organização e a coordenação",
+   "grava": "A organização e a coordenação"
+  },
+  {
+   "nome": "perfil",
+   "grupo": "acesso",
+   "para_que": "O que cada perfil abre e pode fazer.",
+   "campos": "nome, tipo, destinos, ver_dados_pessoais, editar, financeiro, so_propria_rede, preso_a_regiao, fixo",
+   "le": "A equipe e o próprio banco, em cada pedido",
+   "grava": "Quem cuida da equipe"
+  },
+  {
+   "nome": "membro",
+   "grupo": "acesso",
+   "para_que": "O acesso de cada pessoa: conta, lugar, perfil e região.",
+   "campos": "usuario, campanha_id, organizacao_id, perfil_id, regiao_id, pessoa_id, ativo",
+   "le": "Quem cuida da equipe e o próprio banco",
+   "grava": "Quem cuida da equipe"
+  },
+  {
+   "nome": "pedido_acesso",
+   "grupo": "acesso",
+   "para_que": "Os pedidos de acesso feitos pelo convite da equipe.",
+   "campos": "pessoa_id, link_slug, perfil_id, email, pedido_em, situacao, decidido_em, decidido_por",
+   "le": "Quem cuida da equipe",
+   "grava": "O convite da equipe e quem decide"
+  },
+  {
+   "nome": "auditoria",
+   "grupo": "acesso",
+   "para_que": "Quem fez o quê e quando. Só aceita linha nova.",
+   "campos": "quando, conta_id, membro, campanha_id, organizacao_id, acao, alvo_tipo, detalhe",
+   "le": "Quem abre o Histórico",
+   "grava": "O próprio banco, em cada gravação"
+  },
+  {
+   "nome": "pessoa",
+   "grupo": "pessoas",
+   "para_que": "As pessoas da rede e quem trouxe cada uma. O CPF fica cifrado.",
+   "campos": "nome, nome_exibicao, celular_e164, celular_confirmado_em, email, cpf_cifrado, nascimento, segmento, municipio_cod, papel, indicado_por, nivel, fonte_inicial, entrada_em",
+   "le": "A equipe, conforme o perfil. Sem dado pessoal, o nome não sai do banco",
+   "grava": "O convite e a equipe"
+  },
+  {
+   "nome": "pessoa_rede",
+   "grupo": "pessoas",
+   "para_que": "As redes sociais de cada pessoa.",
+   "campos": "pessoa_id, rede, identificador, criado_em",
+   "le": "Quem vê dado pessoal",
+   "grava": "O convite e a equipe"
+  },
+  {
+   "nome": "consentimento",
+   "grupo": "pessoas",
+   "para_que": "Cada autorização dada, com a versão do texto e a data.",
+   "campos": "pessoa_id, tipo, termo_versao, aceito_em, link_slug, revogado_em",
+   "le": "Quem vê a ficha da pessoa",
+   "grava": "O convite e Meus dados"
+  },
+  {
+   "nome": "contato_feito",
+   "grupo": "pessoas",
+   "para_que": "Os contatos registrados pela equipe.",
+   "campos": "pessoa_id, por_membro, tipo, resultado, quando",
+   "le": "A equipe, conforme o perfil",
+   "grava": "A equipe"
+  },
+  {
+   "nome": "pedido_titular",
+   "grupo": "pessoas",
+   "para_que": "Os pedidos de exclusão, com o prazo de 48 horas.",
+   "campos": "pessoa_id, tipo, pedido_em, prazo_em, atendido_em, atendido_por",
+   "le": "Coordenação",
+   "grava": "Meus dados e a coordenação"
+  },
+  {
+   "nome": "link",
+   "grupo": "pessoas",
+   "para_que": "Os convites, cada um com endereço próprio.",
+   "campos": "slug, tipo, rotulo, dono_pessoa, campanha_id, organizacao_id, perfil_id, validade, ativo",
+   "le": "O convite e a equipe",
+   "grava": "O cadastro e a equipe"
+  },
+  {
+   "nome": "link_dia",
+   "grupo": "pessoas",
+   "para_que": "Visitas e cadastros de cada convite, por dia.",
+   "campos": "slug, dia, visitas, cadastros",
+   "le": "Quem abre Convites",
+   "grava": "O próprio banco, em cada visita e cadastro"
+  },
+  {
+   "nome": "regiao",
+   "grupo": "operacao",
+   "para_que": "As regiões criadas pela candidatura.",
+   "campos": "nome, nivel, pai, cor",
+   "le": "A equipe, conforme o perfil",
+   "grava": "Coordenação"
+  },
+  {
+   "nome": "regiao_municipio",
+   "grupo": "operacao",
+   "para_que": "Os municípios de cada região.",
+   "campos": "regiao_id, municipio_cod, excecao",
+   "le": "A equipe, conforme o perfil",
+   "grava": "Coordenação"
+  },
+  {
+   "nome": "meta",
+   "grupo": "operacao",
+   "para_que": "As metas de pessoas, com o prazo.",
+   "campos": "alvo_tipo, alvo_id, pessoas, ate, criado_por",
+   "le": "Quem abre Metas",
+   "grava": "Coordenação"
+  },
+  {
+   "nome": "gasto",
+   "grupo": "operacao",
+   "para_que": "Cada gasto combinado e quem aprovou.",
+   "campos": "pessoa_id, tipo_gasto, valor_combinado, registrado_por, aprovado_por, aprovado_em",
+   "le": "Quem vê dinheiro",
+   "grava": "Quem vê dinheiro"
+  },
+  {
+   "nome": "pagamento",
+   "grupo": "operacao",
+   "para_que": "Cada pagamento de um gasto.",
+   "campos": "gasto_id, data, valor, forma, registrado_por",
+   "le": "Quem vê dinheiro",
+   "grava": "Quem vê dinheiro"
+  },
+  {
+   "nome": "aliado",
+   "grupo": "operacao",
+   "para_que": "Quem apoia a candidatura e a base de votos.",
+   "campos": "nome, cargo, municipio_cod, base, forca, relacao",
+   "le": "Quem abre Aliados e Cenários",
+   "grava": "Coordenação"
+  },
+  {
+   "nome": "cenario",
+   "grupo": "operacao",
+   "para_que": "As contas de votos guardadas.",
+   "campos": "tipo, nome, parametros, criado_por, mudado_em",
+   "le": "Quem abre Cenários",
+   "grava": "Coordenação"
+  },
+  {
+   "nome": "resumo_dia",
+   "grupo": "operacao",
+   "para_que": "Soma antiga por dia. Não é mais usada: os números são contados na hora.",
+   "campos": "campanha_id, dia, municipio_cod, entradas, confirmados",
+   "le": "Ninguém",
+   "grava": "Ninguém"
+  }
+ ]
+}

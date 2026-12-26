@@ -1,0 +1,1043 @@
+{
+ "telas": [
+  {
+   "numero": 1,
+   "nome": "Entrar",
+   "nome_curto": "Entrar",
+   "endereco": "app/entrar.html",
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "A pessoa da equipe entra com o e-mail e a senha dela. Aqui há perfis de teste, com dados fictícios.",
+   "funcionalidades": [
+    "Entrar com e-mail e senha",
+    "Escolher a candidatura ou a organização, quando a conta tem mais de uma",
+    "Ver quanto falta esperar depois de 5 erros de senha"
+   ],
+   "quadro": {
+    "pagina": "entrar",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "entrar",
+     "titulo": "Entrar",
+     "ajuda": {
+      "o_que_e": "A porta de quem trabalha na plataforma, na organização ou na candidatura.",
+      "como_preencher": "Digite o e-mail e a senha. Aqui na homologação, toque num perfil de teste: ele preenche os 2 campos.",
+      "exemplo": "Toque em Acesso total e depois em Entrar."
+     }
+    }
+   ],
+   "vazio": "Esta tela é um formulário. Ela não tem lista para ficar vazia.",
+   "sem_permissao": "A tela Entrar é aberta a todos."
+  },
+  {
+   "numero": 2,
+   "nome": "Criar a sua senha",
+   "nome_curto": "Senha",
+   "endereco": "app/entrar.html?trocar=1",
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "No primeiro acesso, a pessoa troca a senha inicial por uma senha só dela.",
+   "funcionalidades": [
+    "Trocar a senha inicial antes de abrir qualquer tela",
+    "Ver a regra da senha: de 10 a 72 caracteres, com letra e número",
+    "Mostrar e esconder o que foi digitado"
+   ],
+   "quadro": {
+    "pagina": "entrar",
+    "busca": "?trocar=1",
+    "instalado": true,
+    "conta": "novo@multiplica.example"
+   },
+   "secoes": [
+    {
+     "id": "senha",
+     "titulo": "Crie a sua senha",
+     "ajuda": {
+      "o_que_e": "A troca da senha inicial, pedida 1 vez.",
+      "como_preencher": "Digite a senha recebida, depois a senha nova, 2 vezes.",
+      "exemplo": "A senha recebida vale só para este primeiro acesso."
+     }
+    }
+   ],
+   "vazio": "Esta tela é um formulário. Ela não tem lista para ficar vazia.",
+   "sem_permissao": "A troca de senha é da própria pessoa. Todo perfil faz a sua."
+  },
+  {
+   "numero": 3,
+   "nome": "Organizações",
+   "nome_curto": "Organizações",
+   "endereco": "app/#/organizacoes",
+   "perfis": [
+    "plataforma"
+   ],
+   "descricao": "A administração cria Frentes e Partidos, vê os números somados e muda a situação de cada um.",
+   "funcionalidades": [
+    "Criar Frente ou Partido, com o primeiro acesso",
+    "Ver os números de todas as candidaturas, sem somar a mesma cidade 2 vezes",
+    "Mudar dados, desativar e suspender, com Desfazer"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/organizacoes",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "plataformaNumeros",
+     "titulo": "Números da plataforma"
+    },
+    {
+     "id": "organizacoes",
+     "titulo": "Frentes e Partidos"
+    },
+    {
+     "id": "avulsas",
+     "titulo": "Candidaturas sem organização"
+    },
+    {
+     "id": "exibicaoFrente",
+     "titulo": "O que aparece da Frente"
+    },
+    {
+     "id": "exibicaoPartido",
+     "titulo": "O que aparece do Partido"
+    }
+   ]
+  },
+  {
+   "numero": 4,
+   "nome": "Administradores da plataforma",
+   "nome_curto": "Administradores",
+   "endereco": "app/#/plataforma_admins",
+   "perfis": [
+    "plataforma"
+   ],
+   "descricao": "Quem administra a plataforma. Sempre existe pelo menos 1 administrador.",
+   "funcionalidades": [
+    "Incluir administrador, com senha inicial mostrada 1 vez",
+    "Tirar administrador; o último não sai",
+    "Baixar a planilha"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/plataforma_admins",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "administradores",
+     "titulo": "Administradores"
+    }
+   ],
+   "vazio": "Sempre existe pelo menos 1 administrador. A lista nunca fica vazia."
+  },
+  {
+   "numero": 5,
+   "nome": "Acessos por organização",
+   "nome_curto": "Acessos",
+   "endereco": "app/#/plataforma_acessos",
+   "perfis": [
+    "plataforma"
+   ],
+   "descricao": "Quem entra em cada organização e em cada candidatura.",
+   "funcionalidades": [
+    "Abrir a organização ou a candidatura e ver as pessoas",
+    "Gerar senha nova",
+    "Tirar o acesso de uma pessoa"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/plataforma_acessos",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "acessosPlataforma",
+     "titulo": "Acessos"
+    }
+   ]
+  },
+  {
+   "numero": 6,
+   "nome": "Histórico da plataforma",
+   "nome_curto": "Histórico",
+   "endereco": "app/#/plataforma_historico",
+   "perfis": [
+    "plataforma"
+   ],
+   "descricao": "O que aconteceu em toda a plataforma, do mais novo ao mais antigo.",
+   "funcionalidades": [
+    "Filtrar por organização, candidatura, ação, tipo e período",
+    "Ver só a ação, sem o detalhe, onde o administrador não é membro",
+    "Baixar a planilha"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/plataforma_historico",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "historicoPlataforma",
+     "titulo": "Histórico"
+    }
+   ]
+  },
+  {
+   "numero": 7,
+   "nome": "Candidaturas",
+   "nome_curto": "Candidaturas",
+   "endereco": "app/#/candidaturas",
+   "perfis": [
+    "organizacao"
+   ],
+   "descricao": "As candidaturas da organização, com os mesmos números que cada candidatura vê.",
+   "funcionalidades": [
+    "Criar candidatura, com o primeiro acesso",
+    "Abrir a candidatura e voltar para a organização",
+    "Mudar cargo, estado e cidade"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/candidaturas",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "candidaturas",
+     "titulo": "Números por candidatura"
+    }
+   ]
+  },
+  {
+   "numero": 8,
+   "nome": "Marca da organização",
+   "nome_curto": "Marca",
+   "endereco": "app/#/marca",
+   "perfis": [
+    "organizacao"
+   ],
+   "descricao": "A organização escolhe o que os candidatos e o convite mostram dela: a marca, o nome do responsável ou nada.",
+   "funcionalidades": [
+    "Escolher o que aparece",
+    "Ver a prévia mudar na hora",
+    "Gravar a marca"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/marca",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "marca",
+     "titulo": "O que aparece"
+    }
+   ],
+   "vazio": "A organização sempre tem uma escolha gravada. A tela nunca fica vazia."
+  },
+  {
+   "numero": 9,
+   "nome": "Acessos da organização",
+   "nome_curto": "Acessos",
+   "endereco": "app/#/acessos",
+   "perfis": [
+    "organizacao"
+   ],
+   "descricao": "Quem entra na organização e com qual perfil.",
+   "funcionalidades": [
+    "Incluir pessoa, com senha inicial mostrada 1 vez",
+    "Mudar o perfil, gerar senha nova ou desativar",
+    "Baixar a planilha"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/acessos",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "equipe",
+     "titulo": "Acessos"
+    }
+   ],
+   "vazio": "Quem abre a tela já está na lista. Ela nunca fica vazia."
+  },
+  {
+   "numero": 10,
+   "nome": "Convite de candidatura",
+   "nome_curto": "Convites",
+   "endereco": "app/#/convites",
+   "perfis": [
+    "organizacao"
+   ],
+   "descricao": "O convite que liga à organização uma candidatura que já existe.",
+   "funcionalidades": [
+    "Copiar o link, mandar no WhatsApp ou mostrar o QR",
+    "Pausar e religar",
+    "Ver as visitas"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/convites",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "convitesOrg",
+     "titulo": "Convites da organização"
+    }
+   ]
+  },
+  {
+   "numero": 11,
+   "nome": "Ligação com a Frente",
+   "nome_curto": "Frente",
+   "endereco": "app/#/frente",
+   "perfis": [
+    "coordenacao"
+   ],
+   "descricao": "A coordenação liga a candidatura a uma Frente ou a um Partido, pelo convite da organização.",
+   "funcionalidades": [
+    "Ver as ligações de hoje, com a data",
+    "Colar o endereço do convite e confirmar",
+    "Sair de uma organização"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/frente",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "vinculo",
+     "titulo": "Ligação com a organização"
+    }
+   ]
+  },
+  {
+   "numero": 12,
+   "nome": "Ajustes da candidatura",
+   "nome_curto": "Ajustes",
+   "endereco": "app/#/ajustes",
+   "perfis": [
+    "coordenacao"
+   ],
+   "descricao": "Nome que aparece, texto do convite, campos a mais e situação, com a prévia do convite ao lado.",
+   "funcionalidades": [
+    "Mudar o nome que aparece e a situação",
+    "Escrever o texto do convite",
+    "Escolher os campos opcionais do cadastro"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/ajustes",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "ajustes",
+     "titulo": "Ajustes"
+    }
+   ],
+   "vazio": "A candidatura já nasce com nome e texto. A tela nunca fica vazia."
+  },
+  {
+   "numero": 13,
+   "nome": "Regiões",
+   "nome_curto": "Regiões",
+   "endereco": "app/#/rede?visao=mapa&regioes=1",
+   "perfis": [
+    "coordenacao"
+   ],
+   "descricao": "A coordenação junta municípios em regiões com nome próprio, para filtrar a rede.",
+   "funcionalidades": [
+    "Criar região e dar um nome",
+    "Incluir e tirar municípios pela busca",
+    "Pôr uma região dentro de outra"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/rede?visao=mapa&regioes=1",
+    "hash_aberto": "#/rede?visao=mapa",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "regioes",
+     "titulo": "Regiões"
+    }
+   ]
+  },
+  {
+   "numero": 14,
+   "nome": "Metas",
+   "nome_curto": "Metas",
+   "endereco": "app/#/metas",
+   "perfis": [
+    "coordenacao"
+   ],
+   "descricao": "Quantas pessoas a rede precisa ter até uma data.",
+   "funcionalidades": [
+    "Criar meta para a candidatura, a região, a cidade ou a rede de uma pessoa",
+    "Ver quanto já foi feito",
+    "Abrir a lista que dá o mesmo total"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/metas",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "metas",
+     "titulo": "Metas"
+    }
+   ]
+  },
+  {
+   "numero": 15,
+   "nome": "Equipe",
+   "nome_curto": "Equipe",
+   "endereco": "app/#/equipe",
+   "perfis": [
+    "coordenacao",
+    "semnomes"
+   ],
+   "descricao": "Quem entra na candidatura, com o perfil de cada pessoa. O pedido de acesso é aprovado aqui.",
+   "funcionalidades": [
+    "Incluir pessoa, com senha inicial mostrada 1 vez",
+    "Aprovar ou recusar pedido de acesso",
+    "Mudar o perfil, gerar senha nova ou desativar"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/equipe",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "equipe",
+     "titulo": "Equipe"
+    },
+    {
+     "id": "pedidosDeAcesso",
+     "titulo": "Pedidos de acesso"
+    }
+   ],
+   "vazio": "Quem abre a tela já está na lista. Ela nunca fica vazia."
+  },
+  {
+   "numero": 16,
+   "nome": "Perfis de acesso",
+   "nome_curto": "Perfis",
+   "endereco": "app/#/perfis",
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "semnomes"
+   ],
+   "descricao": "O que cada perfil abre e o que pode fazer.",
+   "funcionalidades": [
+    "Criar perfil marcando as telas e as permissões",
+    "Ler no ? o que cada permissão libera",
+    "Ninguém cria perfil com mais do que o próprio"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/perfis",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "perfis",
+     "titulo": "Perfis"
+    }
+   ],
+   "vazio": "Os perfis Acesso total e Liderança já vêm prontos. A lista nunca fica vazia."
+  },
+  {
+   "numero": 17,
+   "nome": "Convite",
+   "nome_curto": "Convite",
+   "endereco": "bairro-cambui",
+   "perfis": [
+    "convidado"
+   ],
+   "descricao": "A pessoa abre o link, vê quem chamou e entra na rede com nome, celular e cidade.",
+   "funcionalidades": [
+    "Ver quem chamou e a candidatura",
+    "Preencher 3 campos, com a cidade escolhida na lista",
+    "Ler e dar cada autorização em separado"
+   ],
+   "quadro": {
+    "pagina": "convite",
+    "busca": "?c=bairro-cambui",
+    "instalado": false
+   },
+   "secoes": [
+    {
+     "id": "cadastro",
+     "titulo": "Entre na rede em 1 minuto",
+     "ajuda": {
+      "o_que_e": "O cadastro de quem recebeu o convite.",
+      "como_preencher": "Preencha nome, celular e cidade. Os outros campos são opcionais. Marque a autorização de cadastro.",
+      "exemplo": "Lívia Moraes, (19) 9 9999-0101, Campinas."
+     }
+    }
+   ],
+   "sem_permissao": "O convite é aberto a todos. Ele não pede senha."
+  },
+  {
+   "numero": 18,
+   "nome": "Você entrou na rede",
+   "nome_curto": "Pronto",
+   "endereco": "bairro-cambui",
+   "perfis": [
+    "convidado",
+    "apoiador"
+   ],
+   "descricao": "No fim do cadastro, a pessoa recebe o próprio link para chamar mais gente.",
+   "funcionalidades": [
+    "Mandar o link no WhatsApp",
+    "Copiar o link ou mostrar o QR",
+    "Abrir Meus dados"
+   ],
+   "quadro": {
+    "pagina": "convite",
+    "busca": "?c=bairro-cambui",
+    "roteiro": "pronto",
+    "instalado": false
+   },
+   "secoes": [
+    {
+     "id": "meulink",
+     "titulo": "O seu link",
+     "ajuda": {
+      "o_que_e": "O convite pessoal de quem acabou de entrar.",
+      "como_preencher": "Mande no WhatsApp, copie ou mostre o QR para quem está perto.",
+      "exemplo": "Quem entra pelo link da Lívia fica na rede da Lívia."
+     }
+    }
+   ],
+   "vazio": "A tela só existe depois do cadastro. Ela nunca fica vazia.",
+   "sem_permissao": "O convite é aberto a todos. Ele não pede senha."
+  },
+  {
+   "numero": 19,
+   "nome": "Meus dados",
+   "nome_curto": "Meus dados",
+   "endereco": "joao-meireles?meus-dados",
+   "perfis": [
+    "apoiador"
+   ],
+   "descricao": "Quem se cadastrou pede para parar as mensagens ou para apagar o cadastro.",
+   "funcionalidades": [
+    "Confirmar o celular do cadastro",
+    "Pedir para parar as mensagens",
+    "Pedir para apagar o cadastro, com prazo de 48 horas"
+   ],
+   "quadro": {
+    "pagina": "convite",
+    "busca": "?c=joao-meireles&meus-dados",
+    "instalado": false
+   },
+   "secoes": [
+    {
+     "id": "titular",
+     "titulo": "Meus dados",
+     "ajuda": {
+      "o_que_e": "O lugar onde a pessoa cuida dos próprios dados, sem precisar falar com a campanha.",
+      "como_preencher": "Digite o celular do cadastro, escolha o pedido e toque em Enviar o pedido.",
+      "exemplo": "Apagar o meu cadastro: a candidatura atende em até 48 horas."
+     }
+    }
+   ],
+   "vazio": "Esta tela é um formulário. Ela não tem lista para ficar vazia.",
+   "sem_permissao": "Meus dados é aberto a quem tem o link. A tela não mostra dado de ninguém."
+  },
+  {
+   "numero": 20,
+   "nome": "Hoje",
+   "nome_curto": "Hoje",
+   "endereco": "app/#/hoje",
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "A primeira tela de cada dia: a rede, a meta e até 3 tarefas em Fazer agora.",
+   "funcionalidades": [
+    "Ver a meta e a previsão",
+    "Resolver a tarefa pelo botão",
+    "Tocar num número e abrir a lista que dá o mesmo total"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/hoje",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "fazer",
+     "titulo": "Fazer agora"
+    },
+    {
+     "id": "rede",
+     "titulo": "Números da rede"
+    },
+    {
+     "id": "minhaRede",
+     "titulo": "A sua rede, na liderança"
+    },
+    {
+     "id": "crescimento",
+     "titulo": "Crescimento em 30 dias"
+    },
+    {
+     "id": "ultimas",
+     "titulo": "Últimas entradas"
+    },
+    {
+     "id": "fontes",
+     "titulo": "Fontes iniciais"
+    },
+    {
+     "id": "link",
+     "titulo": "O seu link de convite"
+    }
+   ]
+  },
+  {
+   "numero": 21,
+   "nome": "Rede em lista",
+   "nome_curto": "Lista",
+   "endereco": "app/#/rede?visao=lista",
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "Todas as pessoas que o perfil vê, com busca, filtros e ações em volume.",
+   "funcionalidades": [
+    "Buscar e filtrar, com a contagem à vista",
+    "Marcar várias pessoas e agir 1 vez",
+    "Abrir a ficha da pessoa"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/rede?visao=lista",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "lista",
+     "titulo": "Lista"
+    },
+    {
+     "id": "liderancas",
+     "titulo": "Lideranças"
+    }
+   ]
+  },
+  {
+   "numero": 22,
+   "nome": "Quem trouxe quem",
+   "nome_curto": "Árvore",
+   "endereco": "app/#/rede?visao=rede",
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "A árvore da rede, da fonte inicial até cada pessoa.",
+   "funcionalidades": [
+    "Abrir e fechar cada ramo",
+    "Ver quantas pessoas cada um trouxe",
+    "Usar os mesmos filtros da Lista"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/rede?visao=rede",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "quemTrouxe",
+     "titulo": "Quem trouxe quem"
+    }
+   ]
+  },
+  {
+   "numero": 23,
+   "nome": "Mapa",
+   "nome_curto": "Mapa",
+   "endereco": "app/#/rede?visao=mapa",
+   "perfis": [
+    "coordenacao",
+    "semnomes"
+   ],
+   "descricao": "Quantas pessoas a rede tem em cada município, em 4 medidas.",
+   "funcionalidades": [
+    "Escolher a medida",
+    "Tocar num município e ligar o filtro Cidade",
+    "Ver a lista de municípios com a soma"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/rede?visao=mapa",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "mapa",
+     "titulo": "Mapa"
+    }
+   ]
+  },
+  {
+   "numero": 24,
+   "nome": "Convites",
+   "nome_curto": "Convites",
+   "endereco": "app/#/convites",
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "Cria e acompanha os convites: o da campanha, os nomeados e o da equipe.",
+   "funcionalidades": [
+    "Criar convite com nome, dono e prazo",
+    "Ver visitas e cadastros por dia",
+    "Pausar e religar, com Desfazer"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/convites",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "links",
+     "titulo": "Convites"
+    }
+   ],
+   "vazio": "A candidatura já nasce com o link da campanha. A lista nunca fica vazia."
+  },
+  {
+   "numero": 25,
+   "nome": "Gestão",
+   "nome_curto": "Gestão",
+   "endereco": "app/#/gestao",
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "semnomes"
+   ],
+   "descricao": "Um cartão por assunto, com 1 número ou 1 situação. Cada perfil vê só os próprios cartões.",
+   "funcionalidades": [
+    "Abrir cada assunto pelo cartão",
+    "Ver o que espera decisão"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/gestao",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "gestao",
+     "titulo": "Gestão",
+     "ajuda": {
+      "o_que_e": "O índice do que a equipe administra.",
+      "como_preencher": "Toque no cartão do assunto.",
+      "exemplo": "Equipe: 5 acessos ativos e 1 pedido de acesso."
+     }
+    }
+   ],
+   "vazio": "A tela mostra os assuntos do perfil. Ela nunca fica vazia."
+  },
+  {
+   "numero": 26,
+   "nome": "Convite da equipe",
+   "nome_curto": "Equipe",
+   "endereco": "equipe-renata",
+   "perfis": [
+    "convidado"
+   ],
+   "descricao": "Quem vai trabalhar na campanha se cadastra por este convite e pede o acesso.",
+   "funcionalidades": [
+    "Ver que o convite é de equipe",
+    "Preencher o cadastro e o e-mail",
+    "Saber que o acesso espera a confirmação da coordenação"
+   ],
+   "quadro": {
+    "pagina": "convite",
+    "busca": "?c=equipe-renata",
+    "instalado": false
+   },
+   "secoes": [
+    {
+     "id": "cadastroEquipe",
+     "titulo": "Cadastro da equipe",
+     "ajuda": {
+      "o_que_e": "O convite para quem vai trabalhar na campanha.",
+      "como_preencher": "Preencha o cadastro com e-mail. O acesso só nasce depois da aprovação.",
+      "exemplo": "A coordenação aprova em Gestão, Equipe."
+     }
+    }
+   ],
+   "sem_permissao": "O convite é aberto a todos. Ele não pede senha."
+  },
+  {
+   "numero": 27,
+   "nome": "Pedidos de exclusão",
+   "nome_curto": "Exclusão",
+   "endereco": "app/#/rede?visao=lista&pedidos=1",
+   "perfis": [
+    "coordenacao"
+   ],
+   "descricao": "Os pedidos feitos pelo próprio titular, com o prazo de 48 horas à vista.",
+   "funcionalidades": [
+    "Ver o prazo de cada pedido",
+    "Ler o que é apagado antes de confirmar",
+    "Atender o pedido"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/rede?visao=lista&pedidos=1",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "pedidos",
+     "titulo": "Pedidos de exclusão"
+    }
+   ]
+  },
+  {
+   "numero": 28,
+   "nome": "Aliados",
+   "nome_curto": "Aliados",
+   "endereco": "app/#/aliados",
+   "perfis": [
+    "coordenacao"
+   ],
+   "descricao": "Quem apoia a candidatura e quantos votos essa pessoa pode trazer.",
+   "funcionalidades": [
+    "Incluir aliado, com votos e força do apoio",
+    "Filtrar pela força e pela relação",
+    "Usar a lista no cenário de alianças"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/aliados",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "aliados",
+     "titulo": "Aliados"
+    }
+   ]
+  },
+  {
+   "numero": 29,
+   "nome": "Cenários",
+   "nome_curto": "Cenários",
+   "endereco": "app/#/simular",
+   "perfis": [
+    "coordenacao"
+   ],
+   "descricao": "Contas de votos, para comparar de 2 em 2.",
+   "funcionalidades": [
+    "Criar cenário de quociente, alianças, dobradinha ou meta de votos",
+    "Comparar 2 cenários lado a lado",
+    "Ler as contas passo a passo"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/simular",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "cenarios",
+     "titulo": "Cenários"
+    }
+   ]
+  },
+  {
+   "numero": 30,
+   "nome": "Gastos",
+   "nome_curto": "Gastos",
+   "endereco": "app/#/gastos",
+   "perfis": [
+    "coordenacao"
+   ],
+   "descricao": "Quanto foi combinado, pago e quanto falta pagar, em reais.",
+   "funcionalidades": [
+    "Incluir gasto e registrar pagamento",
+    "Aprovar gasto; quem registra não aprova",
+    "Somar por pessoa"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/gastos",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "gastos",
+     "titulo": "Cada gasto"
+    },
+    {
+     "id": "gastosPessoa",
+     "titulo": "Por pessoa"
+    }
+   ]
+  },
+  {
+   "numero": 31,
+   "nome": "Planilhas",
+   "nome_curto": "Planilhas",
+   "endereco": "app/#/planilhas",
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "As listas que o perfil pode baixar, para abrir no Excel.",
+   "funcionalidades": [
+    "Ver o que cada planilha traz e quantas linhas tem",
+    "Baixar com acento e com o zero à esquerda",
+    "Cancelar um arquivo grande"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/planilhas",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "planilhas",
+     "titulo": "Planilhas"
+    }
+   ],
+   "vazio": "As planilhas do perfil aparecem sempre, mesmo com 0 linhas. A tela nunca fica vazia."
+  },
+  {
+   "numero": 32,
+   "nome": "Histórico",
+   "nome_curto": "Histórico",
+   "endereco": "app/#/historico",
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "semnomes"
+   ],
+   "descricao": "Quem fez o quê e quando, do mais novo ao mais antigo.",
+   "funcionalidades": [
+    "Filtrar por ação, tipo e período",
+    "Ver que a senha nunca aparece",
+    "Baixar a planilha"
+   ],
+   "quadro": {
+    "pagina": "app",
+    "hash": "#/historico",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "historico",
+     "titulo": "Histórico"
+    }
+   ]
+  },
+  {
+   "numero": 33,
+   "nome": "Instalar o aplicativo",
+   "nome_curto": "Instalar",
+   "endereco": "app/entrar.html",
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "O navegador instala a Multiplica no computador, no iPhone e no Android. Ela abre em janela própria.",
+   "funcionalidades": [
+    "Instalar pelo botão no computador e no Android",
+    "Ver os 4 passos do iPhone",
+    "Abrir pelo ícone, sem a barra do navegador"
+   ],
+   "quadro": {
+    "pagina": "entrar",
+    "roteiro": "instalar",
+    "instalado": false
+   },
+   "secoes": [
+    {
+     "id": "instalar",
+     "titulo": "Instalar o aplicativo",
+     "ajuda": {
+      "o_que_e": "O jeito de ter a Multiplica como aplicativo, sem loja.",
+      "como_preencher": "No computador e no Android, toque em Instalar. No iPhone, siga os 4 passos da janela.",
+      "exemplo": "No iPhone: Compartilhar, Adicionar à Tela de Início, Adicionar."
+     }
+    }
+   ],
+   "vazio": "Esta tela não tem lista para ficar vazia.",
+   "sem_permissao": "Instalar é aberto a todos."
+  },
+  {
+   "numero": 34,
+   "nome": "Sem conexão",
+   "nome_curto": "Sem conexão",
+   "endereco": "app/sem-conexao.html",
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "Sem internet, o aplicativo abre e diz o que fazer. Nenhum número antigo aparece como se fosse atual.",
+   "funcionalidades": [
+    "Saber que o aparelho está sem internet",
+    "Tentar de novo",
+    "Voltar sozinho quando a internet volta"
+   ],
+   "quadro": {
+    "pagina": "sem-conexao",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "semconexao",
+     "titulo": "Sem conexão",
+     "ajuda": {
+      "o_que_e": "A tela que aparece quando o aparelho perde a internet.",
+      "como_preencher": "Confira a internet e toque em Tentar de novo.",
+      "exemplo": "No elevador, o aplicativo abre nesta tela e volta sozinho depois."
+     }
+    }
+   ],
+   "vazio": "Esta tela não tem lista para ficar vazia.",
+   "sem_permissao": "A tela Sem conexão é aberta a todos."
+  }
+ ]
+}

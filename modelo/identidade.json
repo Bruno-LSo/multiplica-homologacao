@@ -1,0 +1,342 @@
+{
+ "carater": "Vidro claro sobre luz turquesa e coral: leve, direto e com muito espaço. A cor da marca aparece só como destaque.",
+ "origem": "Cores, fonte e símbolo tirados dos tokens da Multiplica, versão 10.",
+ "cores": [
+  {
+   "var": "--fundo",
+   "papel": "Fundo da página",
+   "claro": "#e9f0f3",
+   "escuro": "#0a1524"
+  },
+  {
+   "var": "--luz-a",
+   "papel": "Luz turquesa do fundo",
+   "claro": "rgb(45 212 191 / .30)",
+   "escuro": "rgb(45 212 191 / .13)"
+  },
+  {
+   "var": "--luz-b",
+   "papel": "Luz coral do fundo",
+   "claro": "rgb(255 122 89 / .20)",
+   "escuro": "rgb(255 122 89 / .10)"
+  },
+  {
+   "var": "--vidro",
+   "papel": "Vidro: topo, Caminho e Por trás",
+   "claro": "rgb(255 255 255 / .74)",
+   "escuro": "rgb(22 38 61 / .74)"
+  },
+  {
+   "var": "--superficie",
+   "papel": "Superfície: cartão e janela",
+   "claro": "#ffffff",
+   "escuro": "#16263d"
+  },
+  {
+   "var": "--superficie-2",
+   "papel": "Superfície 2: campo, item de lista, faixa",
+   "claro": "#eef4f6",
+   "escuro": "#101d31"
+  },
+  {
+   "var": "--mesa",
+   "papel": "Mesa da tela do produto",
+   "claro": "rgb(13 31 36 / .06)",
+   "escuro": "rgb(4 9 18 / .38)"
+  },
+  {
+   "var": "--borda",
+   "papel": "Borda fina",
+   "claro": "#d3dee2",
+   "escuro": "#24374f"
+  },
+  {
+   "var": "--borda-forte",
+   "papel": "Borda forte",
+   "claro": "#a9bac0",
+   "escuro": "#3c526d"
+  },
+  {
+   "var": "--borda-controle",
+   "papel": "Borda de controle: campo, botão de contorno, seletor (3:1 sobre a superfície)",
+   "claro": "#586f76",
+   "escuro": "#90a5b8"
+  },
+  {
+   "var": "--texto",
+   "papel": "Texto",
+   "claro": "#0d1f24",
+   "escuro": "#eef5f6"
+  },
+  {
+   "var": "--texto-suave",
+   "papel": "Texto suave",
+   "claro": "#3a5055",
+   "escuro": "#c3d1d8"
+  },
+  {
+   "var": "--primario",
+   "papel": "Botão principal (fundo)",
+   "claro": "#0d1f24",
+   "escuro": "#eef5f6"
+  },
+  {
+   "var": "--primario-hover",
+   "papel": "Botão principal ao passar o ponteiro",
+   "claro": "#1e3a42",
+   "escuro": "#ffffff"
+  },
+  {
+   "var": "--primario-texto",
+   "papel": "Botão principal (texto)",
+   "claro": "#ffffff",
+   "escuro": "#0a1524"
+  },
+  {
+   "var": "--acento",
+   "papel": "Turquesa da marca: passo atual, link, foco, linha ativa",
+   "claro": "#075c53",
+   "escuro": "#7df0df"
+  },
+  {
+   "var": "--acento-suave",
+   "papel": "Turquesa suave: fundo de item ativo",
+   "claro": "rgb(20 184 166 / .16)",
+   "escuro": "rgb(45 212 191 / .16)"
+  },
+  {
+   "var": "--moldura",
+   "papel": "Moldura do aparelho (neutra)",
+   "claro": "#17252b",
+   "escuro": "#04090f"
+  },
+  {
+   "var": "--veu",
+   "papel": "Fundo escurecido atrás da janela",
+   "claro": "rgb(13 31 36 / .42)",
+   "escuro": "rgb(4 9 18 / .62)"
+  },
+  {
+   "var": "--veu-solido",
+   "papel": "Fundo atrás da janela onde o desfoque não existe",
+   "claro": "rgb(13 31 36 / .72)",
+   "escuro": "rgb(4 9 18 / .85)"
+  },
+  {
+   "var": "--sombra-janela",
+   "papel": "Sombra da janela",
+   "claro": "0 18px 48px rgb(13 31 36 / .22)",
+   "escuro": "0 18px 48px rgb(0 0 0 / .5)"
+  },
+  {
+   "var": "--sombra-moldura",
+   "papel": "Sombra da moldura do aparelho",
+   "claro": "0 8px 24px rgb(13 31 36 / .16)",
+   "escuro": "0 8px 24px rgb(0 0 0 / .45)"
+  },
+  {
+   "var": "--info",
+   "papel": "Estado: em andamento; comentado",
+   "claro": "#2a54b8",
+   "escuro": "#a8c4ff"
+  },
+  {
+   "var": "--info-fundo",
+   "papel": "Estado: em andamento (fundo)",
+   "claro": "#e6edfb",
+   "escuro": "#182c50"
+  },
+  {
+   "var": "--alerta",
+   "papel": "Estado: atenção; ajuste pedido",
+   "claro": "#7d4200",
+   "escuro": "#ffd08a"
+  },
+  {
+   "var": "--alerta-fundo",
+   "papel": "Estado: atenção (fundo)",
+   "claro": "#fbeedb",
+   "escuro": "#33291a"
+  },
+  {
+   "var": "--erro",
+   "papel": "Estado: erro",
+   "claro": "#a01c19",
+   "escuro": "#ffb9b5"
+  },
+  {
+   "var": "--erro-fundo",
+   "papel": "Estado: erro (fundo)",
+   "claro": "#fbe7e5",
+   "escuro": "#3a2028"
+  },
+  {
+   "var": "--bom",
+   "papel": "Estado: concluído; aprovado",
+   "claro": "#0f5e2a",
+   "escuro": "#8ff0b0"
+  },
+  {
+   "var": "--bom-fundo",
+   "papel": "Estado: concluído (fundo)",
+   "claro": "#e0f3e6",
+   "escuro": "#12342c"
+  },
+  {
+   "var": "--cam-fora",
+   "papel": "Camada De fora",
+   "claro": "#5a43ae",
+   "escuro": "#c3b5ff"
+  },
+  {
+   "var": "--cam-fora-f",
+   "papel": "Camada De fora (fundo)",
+   "claro": "#eeeafa",
+   "escuro": "#2a2550"
+  },
+  {
+   "var": "--cam-regras",
+   "papel": "Camada Regras, no coral da marca",
+   "claro": "#96351f",
+   "escuro": "#ffc0ae"
+  },
+  {
+   "var": "--cam-regras-f",
+   "papel": "Camada Regras (fundo)",
+   "claro": "#fdebe5",
+   "escuro": "#3a2428"
+  },
+  {
+   "var": "--cam-banco",
+   "papel": "Camada Banco, no turquesa da marca",
+   "claro": "#075c53",
+   "escuro": "#7df0df"
+  },
+  {
+   "var": "--cam-banco-f",
+   "papel": "Camada Banco (fundo)",
+   "claro": "#dcf4f0",
+   "escuro": "#0f3a3c"
+  },
+  {
+   "var": "--cam-avisos",
+   "papel": "Camada Avisos",
+   "claro": "#7d4200",
+   "escuro": "#ffd08a"
+  },
+  {
+   "var": "--cam-avisos-f",
+   "papel": "Camada Avisos (fundo)",
+   "claro": "#fbeedb",
+   "escuro": "#33291a"
+  },
+  {
+   "var": "--cam-tela",
+   "papel": "Camada Tela",
+   "claro": "#0d1f24",
+   "escuro": "#eef5f6"
+  },
+  {
+   "var": "--cam-tela-f",
+   "papel": "Camada Tela (fundo)",
+   "claro": "#e3ebee",
+   "escuro": "#1f3149"
+  }
+ ],
+ "comuns": [
+  {
+   "var": "--fonte",
+   "papel": "Família de fonte",
+   "valor": "\"Geist\", \"Segoe UI\", system-ui, sans-serif"
+  },
+  {
+   "var": "--raio",
+   "papel": "Raio de canto",
+   "valor": "14px"
+  },
+  {
+   "var": "--raio-peq",
+   "papel": "Raio de canto pequeno",
+   "valor": "8px"
+  },
+  {
+   "var": "--traco-icone",
+   "papel": "Traço dos ícones",
+   "valor": "1.75"
+  },
+  {
+   "var": "--t-rapido",
+   "papel": "Movimento rápido: realce, item de lista, saída da janela",
+   "valor": "120ms"
+  },
+  {
+   "var": "--t-tema",
+   "papel": "Troca de tema",
+   "valor": "160ms"
+  },
+  {
+   "var": "--t-medio",
+   "papel": "Movimento médio: entrada da janela, marcador do Caminho",
+   "valor": "200ms"
+  },
+  {
+   "var": "--t-lento",
+   "papel": "Movimento lento: troca de passo, linha do Por trás",
+   "valor": "240ms"
+  },
+  {
+   "var": "--curva",
+   "papel": "Curva do movimento",
+   "valor": "cubic-bezier(.2, 0, 0, 1)"
+  }
+ ],
+ "fonte": {
+  "familia": "Geist",
+  "licenca": "SIL Open Font License 1.1",
+  "pesos": [
+   400,
+   500,
+   600
+  ],
+  "numeros": "Algarismos de largura igual em contagem e data."
+ },
+ "tamanhos": [
+  {
+   "uso": "Rótulo de área e etiqueta",
+   "px": 11
+  },
+  {
+   "uso": "Texto suave e nota",
+   "px": 12
+  },
+  {
+   "uso": "Texto da página",
+   "px": 14
+  },
+  {
+   "uso": "Nome do passo",
+   "px": 17
+  },
+  {
+   "uso": "Título de janela",
+   "px": 17
+  },
+  {
+   "uso": "Título do cartão sem tela",
+   "px": "22 a 45"
+  }
+ ],
+ "forma": "Raio de 14 px (8 px no pequeno), borda de 1 px, sombra só na janela e na moldura do aparelho. Ícones de traço de 1,75 px, um conjunto só.",
+ "simbolo": "Duas barras que se cruzam num X, a turquesa e a coral, sobre um quadrado azul-marinho: o sinal de multiplicar. A sombra de cada barra separa as 2 cores.",
+ "nome": "Multiplica",
+ "rodape": "A linha de autoria fica em produto.json (assinatura) e aparece só no fim de Mais.",
+ "efeitos": [
+  "Troca de passo: a tela sai e a nova entra com desvanecer e deslize de 8 px na direção do avanço.",
+  "Por trás desta tela: a linha que liga as caixas se desenha da esquerda para a direita, e cada caixa ativa acende na ordem, com 60 ms entre elas.",
+  "Janela: entra com escala de 0,98 para 1; o fundo atrás escurece e desfoca de leve; sai mais rápido do que entra.",
+  "Caminho: o marcador do passo atual desliza até o novo passo.",
+  "Controles: realce de foco que cresce de 0 a 2 px; botão que afunda 1 px; item de lista com fundo que aparece em 120 ms; faixa Homologar que abre com altura animada.",
+  "Tema: as cores trocam em 160 ms.",
+  "Com movimento reduzido no aparelho, tudo vira troca imediata."
+ ]
+}

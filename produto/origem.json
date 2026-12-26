@@ -1,0 +1,10 @@
+{
+ "repositorio": "multiplica",
+ "commit": "6544e5e",
+ "arquivos": {
+  "tela.js": "ff46f8501a622376e94cacfea129f6c01b23bcd1b7d1316417e86bb850a3f6dc",
+  "tela.css": "80aad9f0bc286d8648d9eee40b6e3bb8eb490aed65bb7e95bf4be2a534a6ba13",
+  "dados.json": "b52fcc70f928be19fb623293fe329f837b6b30f4c89a92ce4696d81c1695d457",
+  "ajudas.json": "7689c027f0e5139a5283a193546ac5fdcc06d0a915b3458c8dbb9b7522269446"
+ }
+}

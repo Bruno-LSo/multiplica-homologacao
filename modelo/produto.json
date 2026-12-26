@@ -1,0 +1,135 @@
+{
+ "nome": "Multiplica",
+ "nome_curto": "Multiplica",
+ "assinatura": "Desenvolvido pela HoldUp",
+ "versao": "1.0",
+ "data": "26/12/2026",
+ "dominio": "multiplica.example",
+ "aviso_ficticio": "Todos os nomes, números e datas das telas são fictícios.",
+ "comentarios": {
+  "url": "https://jhfqcuabjbcxxftuqnpi.supabase.co/rest/v1/rpc/homologacao_registrar_comentario",
+  "chave_publica": "sb_publishable_dMmZhOFIXPisrk3ZR1Oe8Q_8keefwSW",
+  "projeto": "multiplica",
+  "limite_caracteres": 2000,
+  "intervalo_envio_ms": 1000,
+  "reenvio_ms": 60000,
+  "reenvio_max_ms": 900000,
+  "espera_frequencia_ms": 2000,
+  "revisores": {
+   "bruno": "Bruno",
+   "vinicius": "Vinicius",
+   "priscilla": "Priscilla"
+  }
+ },
+ "jornada": "Jornada completa",
+ "perfis": [
+  {
+   "id": "plataforma",
+   "nome": "Administração da plataforma",
+   "quem": "Quem cuida da plataforma inteira",
+   "tela_inicial": 3,
+   "ve": "Organizações, acessos, administradores e histórico geral",
+   "nao_ve": "Nome, celular e e-mail das pessoas da rede",
+   "conta": "plataforma@multiplica.example",
+   "acesso": "plataforma"
+  },
+  {
+   "id": "organizacao",
+   "nome": "Frente ou Partido",
+   "quem": "Quem cuida de várias candidaturas",
+   "tela_inicial": 7,
+   "ve": "Candidaturas ligadas, com os números de cada uma",
+   "nao_ve": "As outras organizações",
+   "conta": "frente@multiplica.example",
+   "acesso": "m-frente"
+  },
+  {
+   "id": "coordenacao",
+   "nome": "Coordenação da candidatura",
+   "quem": "Quem tem Acesso total na candidatura",
+   "tela_inicial": 20,
+   "ve": "Tudo da candidatura",
+   "nao_ve": "As outras candidaturas",
+   "conta": "total@multiplica.example",
+   "acesso": "m-total-c1"
+  },
+  {
+   "id": "lideranca",
+   "nome": "Liderança",
+   "quem": "Quem chama gente e acompanha a própria rede",
+   "tela_inicial": 20,
+   "ve": "A própria rede, os próprios convites e 2 planilhas",
+   "nao_ve": "O resto da rede, o mapa, a equipe e os gastos",
+   "conta": "lideranca@multiplica.example",
+   "acesso": "m-lider-c1"
+  },
+  {
+   "id": "semnomes",
+   "nome": "Equipe sem dado pessoal",
+   "quem": "Quem trabalha com os números, sem ver quem é a pessoa",
+   "tela_inicial": 20,
+   "ve": "Números, mapa, cidade e papel de cada pessoa",
+   "nao_ve": "Nome, celular, e-mail e dinheiro",
+   "conta": "semnomes@multiplica.example",
+   "acesso": "m-caio-sem"
+  },
+  {
+   "id": "convidado",
+   "nome": "Pessoa que recebe o convite",
+   "quem": "Quem abre o link pela primeira vez",
+   "tela_inicial": 17,
+   "ve": "O convite e o próprio cadastro",
+   "nao_ve": "Qualquer dado de outra pessoa"
+  },
+  {
+   "id": "apoiador",
+   "nome": "Apoiador",
+   "quem": "Quem já entrou na rede",
+   "tela_inicial": 18,
+   "ve": "O próprio link e os próprios pedidos",
+   "nao_ve": "Qualquer dado de outra pessoa"
+  }
+ ],
+ "conta_vazia": {
+  "conta": "solo@multiplica.example",
+  "acesso": "m-solo"
+ },
+ "plataformas": [
+  {
+   "id": "web",
+   "nome": "Computador",
+   "largura": 1366,
+   "altura": 768,
+   "minima": 320
+  },
+  {
+   "id": "ios",
+   "nome": "iPhone",
+   "largura": 390,
+   "altura": 844,
+   "minima": 280
+  },
+  {
+   "id": "android",
+   "nome": "Android",
+   "largura": 412,
+   "altura": 915,
+   "minima": 280
+  }
+ ],
+ "guia": [
+  {
+   "titulo": "A página tem 3 áreas",
+   "esquema": true,
+   "texto": "CAMINHO: o uso do produto em capítulos, à esquerda. No celular, ele fica na barra de cima. TELA DO PRODUTO: a tela de verdade, dentro da moldura do aparelho. POR TRÁS DESTA TELA: o que acontece fora, nas regras, no banco e nos avisos."
+  },
+  {
+   "titulo": "Escolha no Caminho e mexa na tela",
+   "texto": "Toque num passo do Caminho, ou use Anterior e Próximo. A tela dentro da moldura funciona: toque, preencha e navegue. Troque Computador, iPhone e Android na borda da mesa. No alto, escolha um perfil para ver só o caminho dele."
+  },
+  {
+   "titulo": "Responda em Homologar",
+   "texto": "O botão Homologar fica na borda de cima da mesa, à direita. Ele abre Aprovo, Pedir ajuste e Comentar, e mostra o que você já disse sobre a tela."
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "fazer": {
+  "oque": "Até 3 tarefas, da mais urgente para a menos urgente. Pedido de exclusão de um titular vem sempre primeiro, com o prazo.",
+  "como": "Toque no botão da tarefa. A lista abre já filtrada com as pessoas da tarefa.",
+  "exemplo": "Chame 12 pessoas sem contato registrado. O botão abre as 12 pessoas."
+ },
+ "rede": {
+  "oque": "Os números da rede da candidatura. Pessoas na rede soma todas as pessoas que entraram.",
+  "como": "Toque em um número para ver a lista que soma o número. A lista e o número dão o mesmo total.",
+  "exemplo": "Pessoas na rede: 160. A lista abre com 160 pessoas."
+ },
+ "minhaRede": {
+  "oque": "Os números da sua rede: quem entrou pelo seu link e quem essas pessoas chamaram.",
+  "como": "Toque em um número para ver a lista.",
+  "exemplo": "Convidadas por você: 4. A lista mostra as 4 pessoas que entraram pelo seu link."
+ },
+ "crescimento": {
+  "oque": "Pessoas que entraram em cada um dos últimos 30 dias.",
+  "como": "Cada barra é um dia, do mais antigo à esquerda até hoje à direita. Quanto mais alta, mais entradas. A legenda embaixo traz o total e o dia com mais entradas. Toque numa barra ou em Ver os dias para ver quem entrou no dia.",
+  "exemplo": "42 entradas em 30 dias. Dia com mais entradas: 02/12, com 6."
+ },
+ "ultimas": {
+  "oque": "As 5 pessoas que entraram por último.",
+  "como": "Toque no nome para abrir a ficha da pessoa.",
+  "exemplo": "Lívia Moraes, Campinas, por Paula Serrano."
+ },
+ "fontes": {
+  "oque": "Fonte inicial é a pessoa do 1º nível da rede, de onde veio o convite. O número soma quem entrou pela rede dela em 14 dias.",
+  "como": "Toque no número para ver as pessoas que entraram pela rede da fonte.",
+  "exemplo": "Paula Serrano: +9 pessoas em 14 dias."
+ },
+ "link": {
+  "oque": "O seu link de convite. Quem entra por ele fica na sua rede.",
+  "como": "Copie o link, mande pelo WhatsApp ou mostre o QR para quem está perto.",
+  "exemplo": "Paula manda o link para 10 amigos. 3 entram e ficam na rede da Paula."
+ },
+ "candidaturas": {
+  "oque": "Uma linha por candidatura ligada à organização, com os números de cada uma.",
+  "como": "Toque em um número para ver a soma por cidade. Com Acesso total, Abrir candidatura entra nela e Voltar à organização traz você de volta. Mudar dados muda cargo, estado, cidade e, no Partido, o número de urna.",
+  "exemplo": "Caio Prata: 40 pessoas na rede, em 3 municípios."
+ },
+ "lista": {
+  "oque": "Todas as pessoas que o seu perfil vê, da entrada mais nova para a mais antiga.",
+  "como": "Use a busca e os filtros do alto. Cada filtro ligado mostra um x, que tira o filtro. Os filtros valem também em Quem trouxe quem e no Mapa. Marque pessoas para agir em todas de uma vez. Baixar planilha leva os filtros ligados.",
+  "exemplo": "Filtre Cidade: Campinas e Celular: A confirmar. Marque 5 pessoas e toque em Marcar celular confirmado."
+ },
+ "quemTrouxe": {
+  "oque": "A árvore da rede: quem trouxe quem, a partir da fonte inicial.",
+  "como": "Toque na seta para ver quem a pessoa trouxe. Toque no nome para abrir a rede dela. O caminho no alto sobe de volta. Com um filtro ligado, a árvore mostra o caminho até quem está no filtro.",
+  "exemplo": "Renata Lobo trouxe Paula Serrano. Paula trouxe 6 pessoas diretas e tem 14 na rede."
+ },
+ "liderancas": {
+  "oque": "Pessoas com 3 indicações diretas ou mais, ou marcadas como liderança. As mais ativas vêm primeiro: mais entradas na rede em 14 dias.",
+  "como": "Toque num número para ver a lista que soma o número. Toque em Ver a rede para abrir a árvore. Toque no nome para abrir a ficha.",
+  "exemplo": "Paula Serrano: 3 pessoas entraram em 14 dias, 14 pessoas na rede."
+ },
+ "pedidos": {
+  "oque": "Pedidos de exclusão feitos pelo próprio titular, pelo link pessoal. A lei dá um prazo para atender.",
+  "como": "Toque em Atender. A janela mostra o que é apagado antes de confirmar.",
+  "exemplo": "Rafael Campos pediu a exclusão em 05/12. Prazo até 07/12 às 23h."
+ },
+ "mapa": {
+  "oque": "O mapa mostra quantas pessoas a rede tem em cada município, com os filtros do alto. A cor mais forte tem o maior valor.",
+  "como": "Escolha a medida acima do mapa. Toque em um município para ligar o filtro Cidade nas 3 visões. Toque de novo para desligar. Regiões abre a gestão das regiões.",
+  "exemplo": "Toque em Campinas: 48 pessoas. A Lista e Quem trouxe quem passam a mostrar só Campinas."
+ },
+ "regioes": {
+  "oque": "Regiões juntam municípios com nome próprio, para filtrar a Lista e Quem trouxe quem.",
+  "como": "Crie a região, dê um nome e inclua os municípios pela busca. Uma região pode ficar dentro de outra.",
+  "exemplo": "Região Litoral com Santos, Guarujá e São Vicente."
+ },
+ "links": {
+  "oque": "Os seus convites. O nomeado serve a um evento, um lugar ou uma pessoa. O de equipe cadastra quem vai trabalhar na campanha e abre um pedido de acesso.",
+  "como": "Toque em Criar convite e dê um nome curto. Copie o link, mande no WhatsApp ou mostre o QR. Pausar tira o link do ar e tem Desfazer. Mudar convite troca o nome, o dono e o prazo. Ver por dia mostra visitas e entradas no período que você escolher. Quem pediu acesso espera em Gestão, Equipe.",
+  "exemplo": "festa-do-peao: 120 visitas e 18 pessoas que entraram. Ver quem entrou abre as 18 pessoas na Rede."
+ },
+ "equipe": {
+  "oque": "Quem entra no app da candidatura, com o perfil de cada pessoa. A senha não aparece aqui.",
+  "como": "Toque em Incluir pessoa. A senha inicial aparece 1 vez, para você copiar e repassar. Toque no nome para mudar o perfil, gerar senha nova ou desativar.",
+  "exemplo": "Lia Martins, Acesso total. Otávio Reis, Financeiro."
+ },
+ "pedidosDeAcesso": {
+  "oque": "Quem se cadastrou pelo convite de equipe e espera a confirmação. Nenhum acesso nasce sozinho.",
+  "como": "Toque em Aprovar, confira o e-mail e o perfil. A senha inicial aparece 1 vez, para você copiar e repassar. Recusar tem Desfazer.",
+  "exemplo": "Ana Prado pediu o perfil Liderança em 24/12. Depois de aprovada, ela entra com o e-mail e a senha inicial."
+ },
+ "perfis": {
+  "oque": "Cada perfil diz as telas que a pessoa abre e o que ela pode fazer.",
+  "como": "Toque em Criar perfil. Marque as telas e as permissões. Quem não tem Acesso total só cria perfil com o mesmo que o seu, ou menos. Toque no ? de cada permissão para ler o que ela libera.",
+  "exemplo": "Financeiro: abre Hoje, Gastos e Planilhas. Não vê celular nem e-mail das pessoas."
+ },
+ "gastos": {
+  "oque": "Cada gasto da campanha, com o tipo, quem recebe e o que falta pagar.",
+  "como": "Toque em Incluir gasto. Toque no gasto para registrar um pagamento, aprovar ou corrigir.",
+  "exemplo": "Impressão de santinhos, Gráfica Exemplo, R$ 3.000,00, a pagar R$ 1.000,00."
+ },
+ "gastosPessoa": {
+  "oque": "Os gastos somados por quem recebe.",
+  "como": "Toque em uma linha para ver os gastos que formam o total.",
+  "exemplo": "Gráfica Exemplo: 2 gastos, R$ 5.000,00 combinados."
+ },
+ "cenarios": {
+  "oque": "Uma conta de votos. Há 4 tipos: quociente eleitoral, alianças, dobradinha e meta de votos. O quociente reparte as cadeiras entre as listas. Ele não confere o mínimo de votos de cada candidato.",
+  "como": "Toque em Novo cenário, escolha o tipo e preencha os números. Escolha 2 cenários para comparar lado a lado. Número não informado aparece com um traço.",
+  "exemplo": "94 vagas, 2.000.000 de votos válidos. O quociente eleitoral fica em 21.277 votos."
+ },
+ "aliados": {
+  "oque": "Quem apoia a candidatura e quantos votos essa pessoa pode trazer. O cenário de alianças usa esta lista.",
+  "como": "Toque em Incluir aliado. Diga os votos na última eleição, a força do apoio e a relação com a candidatura. Apoio forte leva 25% da base para a conta.",
+  "exemplo": "Vereador de Campinas, 8.000 votos na última eleição, apoio forte: 2.000 votos na conta."
+ },
+ "planilhas": {
+  "oque": "As planilhas que o seu perfil pode baixar, com o que cada uma traz e quantas linhas tem.",
+  "como": "Toque em Baixar. O arquivo abre no Excel com acento, separado por ponto e vírgula, e mantém o zero à esquerda.",
+  "exemplo": "Gastos: 12 linhas. O arquivo traz os mesmos 12 gastos da tela."
+ },
+ "historico": {
+  "oque": "Quem fez o quê e quando, do mais novo ao mais antigo. Senha nunca aparece aqui.",
+  "como": "Filtre pela ação, pelo tipo e pelo período. Baixar planilha leva o filtro ligado, com até 20.000 linhas por arquivo. Com mais linhas, Baixar por período traz o resto.",
+  "exemplo": "Lia Martins incluiu o acesso de Otávio Reis, em 02/12 às 10:15."
+ },
+ "ajustes": {
+  "oque": "Os dados da candidatura e o texto do convite. A prévia ao lado mostra o convite como a pessoa vê.",
+  "como": "Mude o campo e toque em Gravar os ajustes. A prévia muda enquanto você digita.",
+  "exemplo": "Texto do convite: Venha construir esta campanha com a gente."
+ },
+ "metas": {
+  "oque": "Quantas pessoas a rede precisa ter até uma data, na candidatura, numa cidade ou na rede de uma pessoa.",
+  "como": "Toque em Incluir meta. A barra mostra quanto já foi feito. Toque no número para ver a lista que dá o mesmo total.",
+  "exemplo": "Campinas: 40 de 100 pessoas até 30/09."
+ },
+ "vinculo": {
+  "oque": "Liga esta candidatura a um Partido ou a uma Frente, com o convite que a organização mandou.",
+  "como": "Veja no alto se a candidatura já está ligada. Para ligar, abra o convite da organização ou cole o endereço dele e toque em Entrar na organização.",
+  "exemplo": "O Partido Exemplo manda o convite. Depois de ligada, a candidatura aparece para o partido."
+ },
+ "convitesOrg": {
+  "oque": "O convite que liga uma candidatura que já existe a esta organização. O link não liga a candidatura sozinho.",
+  "como": "Copie o link e mande a quem coordena a candidatura. A pessoa abre o link, entra na Multiplica e confirma em Gestão, Frente.",
+  "exemplo": "A candidatura de Caio Prata confirma a ligação e passa a aparecer em Candidaturas."
+ },
+ "marca": {
+  "oque": "O que os candidatos e o convite de cada candidatura mostram da organização. Frente: a marca, o nome do responsável ou nada. Partido: a marca ou nada.",
+  "como": "Escolha a opção. A prévia ao lado muda na hora. Toque em Gravar a marca. Com Nada, nenhuma tela da candidatura e nenhum convite mostram o nome da organização.",
+  "exemplo": "Com Nada, o convite diz \"a coordenação da candidatura\" no lugar do nome."
+ },
+ "exibicaoFrente": {
+  "oque": "O que os candidatos e o convite mostram da Frente: a marca, o nome do responsável ou nada.",
+  "como": "A Frente nasce com Nada. Quem administra a Frente pode mudar depois em Marca.",
+  "exemplo": "Com Nada, o convite diz \"a coordenação da candidatura\" no lugar do nome."
+ },
+ "exibicaoPartido": {
+  "oque": "O que os candidatos e o convite mostram do Partido: a marca ou nada.",
+  "como": "O Partido nasce com a marca. Quem administra o Partido pode mudar depois em Marca.",
+  "exemplo": "Com a marca, o convite mostra o nome do Partido."
+ },
+ "plataformaNumeros": {
+  "oque": "Cada número soma todas as candidaturas da plataforma.",
+  "como": "Toque em um número para ver a lista por candidatura, com o mesmo total.",
+  "exemplo": "Pessoas na rede: 200. A lista mostra 160 da Renata e 40 do Caio. A cidade com pessoas em 2 candidaturas conta 1 vez."
+ },
+ "organizacoes": {
+  "oque": "Os Partidos e as Frentes da plataforma, com as candidaturas de cada um.",
+  "como": "Toque em Criar Frente ou Criar Partido. O primeiro acesso recebe a senha 1 vez. Desativar e suspender têm Desfazer. Mudar dados muda partido, cargo, estado, cidade e número de urna, também da candidatura da Frente.",
+  "exemplo": "Frente Exemplo, ativa, 1 candidatura."
+ },
+ "avulsas": {
+  "oque": "Candidaturas que não estão ligadas a nenhuma organização.",
+  "como": "Toque em Suspender ou Ativar. O aviso traz Desfazer por alguns segundos. Mudar dados muda partido, cargo, estado, cidade e número de urna.",
+  "exemplo": "Candidatura Solo, ativa."
+ },
+ "administradores": {
+  "oque": "Quem administra a plataforma. A plataforma sempre tem 1 administrador ou mais.",
+  "como": "Toque em Incluir administrador. A senha inicial aparece 1 vez. O último administrador não sai.",
+  "exemplo": "2 administradores. Tirar um deixa 1."
+ },
+ "acessosPlataforma": {
+  "oque": "Quem entra em cada organização e em cada candidatura.",
+  "como": "Toque na organização ou na candidatura. Depois, toque no nome da pessoa para gerar senha nova ou tirar o acesso.",
+  "exemplo": "Partido Exemplo: 2 acessos."
+ },
+ "historicoPlataforma": {
+  "oque": "O que aconteceu em toda a plataforma, do mais novo ao mais antigo.",
+  "como": "Filtre pela organização, pela candidatura, pela ação ou pelo período. Onde você não é membro, a linha mostra só a ação.",
+  "exemplo": "Frente Exemplo criada, em 01/12 às 09:00."
+ }
+}

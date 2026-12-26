@@ -1,0 +1,243 @@
+{
+ "regra_custo": "Hoje nenhum serviço de fora cobra por uso. Custo novo só entra com a aprovação escrita do dono do produto.",
+ "servicos": [
+  {
+   "id": "aparelho",
+   "grupo": "pessoa",
+   "nome": "Navegador ou aplicativo instalado",
+   "peca": "Computador, iPhone e Android",
+   "o_que_faz": "Mostra as telas. Guarda no aparelho só os arquivos públicos do aplicativo",
+   "situacao": "No ar",
+   "custo": "Sem custo"
+  },
+  {
+   "id": "whatsapp",
+   "grupo": "pessoa",
+   "nome": "WhatsApp",
+   "peca": "Mensagem pronta",
+   "o_que_faz": "Abre com a mensagem e o link. Quem manda é a pessoa",
+   "situacao": "No ar",
+   "custo": "Sem custo. Não usa o serviço pago de envio"
+  },
+  {
+   "id": "site",
+   "grupo": "plataforma",
+   "nome": "Cloudflare Workers",
+   "peca": "Endereço e páginas",
+   "o_que_faz": "Entrega as páginas e o endereço curto do convite",
+   "situacao": "No ar",
+   "custo": "Plano grátis, com limite de 100.000 chamadas por dia"
+  },
+  {
+   "id": "banco",
+   "grupo": "plataforma",
+   "nome": "Supabase",
+   "peca": "Banco de dados Postgres 17",
+   "o_que_faz": "Guarda os dados, confere o perfil e responde a cada tela",
+   "situacao": "No ar",
+   "custo": "No plano já contratado"
+  },
+  {
+   "id": "cofre",
+   "grupo": "plataforma",
+   "nome": "Cofre do banco",
+   "peca": "Chave do CPF",
+   "o_que_faz": "Guarda a chave que cifra o CPF, separada dos dados",
+   "situacao": "No ar",
+   "custo": "No plano já contratado"
+  },
+  {
+   "id": "cep",
+   "grupo": "fora",
+   "nome": "ViaCEP",
+   "peca": "Consulta de CEP",
+   "o_que_faz": "Preenche rua, bairro e cidade",
+   "situacao": "No ar",
+   "custo": "Sem custo"
+  },
+  {
+   "id": "ibge",
+   "grupo": "fora",
+   "nome": "IBGE",
+   "peca": "Lista oficial",
+   "o_que_faz": "Estados, municípios e população",
+   "situacao": "Carregado no banco",
+   "custo": "Sem custo"
+  },
+  {
+   "id": "sms",
+   "grupo": "futuro",
+   "nome": "Confirmação do celular por SMS",
+   "peca": "Mensagem com código",
+   "o_que_faz": "Confirmaria o celular sem depender da equipe",
+   "situacao": "Não iniciado",
+   "custo": "Cobrança por mensagem. Falta decidir"
+  },
+  {
+   "id": "lojas",
+   "grupo": "futuro",
+   "nome": "Lojas de aplicativo",
+   "peca": "Google, Microsoft e Apple",
+   "o_que_faz": "Publicariam o aplicativo nas lojas. Hoje ele instala pelo navegador",
+   "situacao": "Não iniciado",
+   "custo": "Google: US$ 25, 1 vez. Microsoft: sem taxa. Apple: US$ 99 por ano"
+  },
+  {
+   "id": "dominio",
+   "grupo": "futuro",
+   "nome": "Domínio próprio",
+   "peca": "Endereço da Multiplica",
+   "o_que_faz": "Trocaria o endereço de hoje por um da marca",
+   "situacao": "Não iniciado",
+   "custo": "Valor por ano. Falta decidir"
+  }
+ ],
+ "ligacoes": [
+  [
+   "aparelho",
+   "site"
+  ],
+  [
+   "aparelho",
+   "banco"
+  ],
+  [
+   "aparelho",
+   "cep"
+  ],
+  [
+   "aparelho",
+   "whatsapp"
+  ],
+  [
+   "site",
+   "banco"
+  ],
+  [
+   "banco",
+   "cofre"
+  ],
+  [
+   "ibge",
+   "banco"
+  ],
+  [
+   "sms",
+   "aparelho"
+  ],
+  [
+   "lojas",
+   "aparelho"
+  ],
+  [
+   "dominio",
+   "site"
+  ]
+ ],
+ "decisao_integracao": "A Multiplica usa só 2 fontes de fora: a lista de municípios, guardada no banco, e a consulta de CEP, feita na hora.",
+ "decisao_autenticador": "A entrada é própria, com e-mail e senha. A sessão termina depois de 12 horas sem uso ou de 7 dias. Quem esquece a senha pede uma nova a quem cuida da equipe.",
+ "integracoes": [
+  {
+   "opcao": "Lista de municípios",
+   "entrega": "Estados, 5.571 municípios e população",
+   "limite": "Muda quando a equipe técnica carrega a lista nova",
+   "situacao": "Em uso"
+  },
+  {
+   "opcao": "Consulta de CEP",
+   "entrega": "Rua, bairro e cidade",
+   "limite": "Se cair, a pessoa preenche à mão",
+   "situacao": "Em uso"
+  },
+  {
+   "opcao": "Mensagem do WhatsApp",
+   "entrega": "Texto pronto com o link do convite",
+   "limite": "A plataforma não manda sozinha nem sabe se a mensagem chegou",
+   "situacao": "Em uso"
+  },
+  {
+   "opcao": "Planilha para Excel",
+   "entrega": "Arquivo com acento, separado por ponto e vírgula",
+   "limite": "Partes de 10.000 linhas, juntas no aparelho",
+   "situacao": "Em uso"
+  },
+  {
+   "opcao": "Código por SMS",
+   "entrega": "Celular confirmado pela própria pessoa",
+   "limite": "Cobra por mensagem",
+   "situacao": "Falta decidir"
+  }
+ ],
+ "limites": [
+  "Abrir o convite: 120 vezes em 10 minutos, por origem.",
+  "Enviar cadastro: 20 vezes em 10 minutos, por origem.",
+  "Entrar: 30 tentativas em 10 minutos, por origem.",
+  "Buscar município: 300 vezes em 10 minutos, por origem.",
+  "Pedido em Meus dados: 10 vezes em 10 minutos, por origem.",
+  "Senha errada: espera de 1, 2, 4, 8 e até 15 minutos, do 5º erro em diante."
+ ],
+ "avisos": [
+  {
+   "evento": "Pedido de exclusão",
+   "quando": "Quando a coordenação abre Hoje",
+   "para": "Coordenação",
+   "canal": "Fazer agora"
+  },
+  {
+   "evento": "Pedido de acesso da equipe",
+   "quando": "Quando a coordenação abre Gestão",
+   "para": "Coordenação",
+   "canal": "Cartão Equipe"
+  },
+  {
+   "evento": "Senha inicial",
+   "quando": "Ao incluir uma pessoa",
+   "para": "Quem incluiu, para repassar",
+   "canal": "Janela, 1 vez"
+  },
+  {
+   "evento": "Convite",
+   "quando": "Quando a pessoa toca no botão",
+   "para": "Quem ela escolher",
+   "canal": "WhatsApp, pela mão da pessoa"
+  },
+  {
+   "evento": "Versão nova",
+   "quando": "Com o aplicativo aberto",
+   "para": "Todos",
+   "canal": "Aviso Atualizar"
+  }
+ ],
+ "falta_decidir": [
+  {
+   "item": "Texto da autorização",
+   "por_que": "O texto que a pessoa aceita no convite precisa da validação de um advogado.",
+   "quem": "Dono do produto"
+  },
+  {
+   "item": "Confirmação do celular por SMS",
+   "por_que": "Hoje a equipe confirma o celular. O SMS cobra por mensagem.",
+   "quem": "Dono do produto"
+  },
+  {
+   "item": "Domínio próprio",
+   "por_que": "O endereço do convite fica mais curto e com a marca.",
+   "quem": "Dono do produto"
+  },
+  {
+   "item": "Lojas de aplicativo",
+   "por_que": "O aplicativo já instala pelo navegador. As lojas têm taxa e revisão própria.",
+   "quem": "Dono do produto"
+  },
+  {
+   "item": "Senha esquecida",
+   "por_que": "Hoje a pessoa pede senha nova à equipe. Falta decidir se haverá recuperação pela própria pessoa.",
+   "quem": "Dono do produto"
+  },
+  {
+   "item": "Teste em aparelhos reais",
+   "por_que": "Falta testar em iPhone, Android, Safari, Firefox e com leitor de tela.",
+   "quem": "Equipe técnica"
+  }
+ ]
+}

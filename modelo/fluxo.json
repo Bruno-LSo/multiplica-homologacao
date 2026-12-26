@@ -1,0 +1,2305 @@
+{
+ "faixas": [
+  {
+   "id": "fora",
+   "nome": "De fora",
+   "curto": "Fora"
+  },
+  {
+   "id": "regras",
+   "nome": "Regras e cálculos",
+   "curto": "Regras"
+  },
+  {
+   "id": "banco",
+   "nome": "Banco",
+   "curto": "Banco"
+  },
+  {
+   "id": "avisos",
+   "nome": "Avisos",
+   "curto": "Avisos"
+  },
+  {
+   "id": "equipe",
+   "nome": "Telas da equipe",
+   "curto": "Equipe"
+  },
+  {
+   "id": "pessoa",
+   "nome": "Telas de quem recebe o convite",
+   "curto": "Convite"
+  }
+ ],
+ "tipos": {
+  "tela": "Tela",
+  "regra": "Regra",
+  "tabela": "Banco",
+  "fonte": "Fonte de fora",
+  "integracao": "Consulta",
+  "rotina": "Rotina",
+  "aviso": "Aviso"
+ },
+ "camadas": [
+  {
+   "id": "fora",
+   "nome": "De fora",
+   "nome_longo": "Fontes de fora",
+   "o_que_e": "O que vem de outro sistema: a lista de municípios e a consulta de CEP.",
+   "faixas": [
+    "fora"
+   ]
+  },
+  {
+   "id": "regras",
+   "nome": "Regras",
+   "nome_longo": "Regras e cálculos",
+   "o_que_e": "O que a plataforma confere e calcula antes de responder.",
+   "faixas": [
+    "regras"
+   ]
+  },
+  {
+   "id": "banco",
+   "nome": "Banco",
+   "nome_longo": "Banco de dados",
+   "o_que_e": "O que fica guardado e quem pode ler.",
+   "faixas": [
+    "banco"
+   ]
+  },
+  {
+   "id": "avisos",
+   "nome": "Avisos",
+   "nome_longo": "Avisos",
+   "o_que_e": "O que chama a atenção da pessoa: tarefa em Hoje, aviso na tela e mensagem pronta para o WhatsApp. A plataforma não manda mensagem sozinha.",
+   "faixas": [
+    "avisos"
+   ]
+  },
+  {
+   "id": "tela",
+   "nome": "Tela",
+   "nome_longo": "Tela",
+   "o_que_e": "O que a pessoa vê e toca.",
+   "faixas": [
+    "equipe",
+    "pessoa"
+   ]
+  }
+ ],
+ "capitulos": [
+  {
+   "id": "organizacao",
+   "nome": "A plataforma cria a organização",
+   "passos": [
+    "entrar",
+    "espera",
+    "org-criar",
+    "senha-inicial",
+    "admins",
+    "plat-acessos",
+    "plat-historico"
+   ]
+  },
+  {
+   "id": "candidatura",
+   "nome": "A organização cria a candidatura",
+   "passos": [
+    "trocar-senha",
+    "permissao",
+    "cand-criar",
+    "endereco-livre",
+    "marca",
+    "org-acessos",
+    "org-convite"
+   ]
+  },
+  {
+   "id": "preparar",
+   "nome": "A candidatura se prepara",
+   "passos": [
+    "ligar",
+    "ajustes",
+    "regioes",
+    "municipios",
+    "metas",
+    "equipe",
+    "perfis"
+   ]
+  },
+  {
+   "id": "convite",
+   "nome": "A pessoa recebe o convite e entra",
+   "passos": [
+    "convite",
+    "limite",
+    "cep",
+    "conferir",
+    "gravar-pessoa",
+    "autorizacao",
+    "pronto"
+   ]
+  },
+  {
+   "id": "rede",
+   "nome": "A rede cresce",
+   "passos": [
+    "hoje",
+    "numeros",
+    "lista",
+    "arvore",
+    "mapa",
+    "convites",
+    "gestao"
+   ]
+  },
+  {
+   "id": "acesso",
+   "nome": "A equipe pede acesso",
+   "passos": [
+    "convite-equipe",
+    "pedido-acesso",
+    "aprovar-acesso",
+    "acesso-ativo"
+   ]
+  },
+  {
+   "id": "exclusao",
+   "nome": "A pessoa pede para sair",
+   "passos": [
+    "meus-dados",
+    "prazo",
+    "aviso-exclusao",
+    "atender",
+    "apagado"
+   ]
+  },
+  {
+   "id": "votos",
+   "nome": "Votos e gastos",
+   "passos": [
+    "aliados",
+    "cenarios",
+    "conta-votos",
+    "gastos"
+   ]
+  },
+  {
+   "id": "planilhas",
+   "nome": "Planilhas e histórico",
+   "passos": [
+    "planilhas",
+    "paginas",
+    "historico",
+    "registro"
+   ]
+  },
+  {
+   "id": "instalar",
+   "nome": "Instalar o aplicativo",
+   "passos": [
+    "instalar",
+    "casca",
+    "sem-conexao",
+    "versao"
+   ]
+  }
+ ],
+ "passos": [
+  {
+   "id": "entrar",
+   "nome": "Entrar com e-mail e senha",
+   "faixa": "equipe",
+   "col": 0,
+   "tipo": "tela",
+   "tela": 1,
+   "capitulo": "organizacao",
+   "le": [
+    "conta",
+    "entrada_espera"
+   ],
+   "grava": [
+    "sessao",
+    "entrada_espera"
+   ],
+   "por_tras": {
+    "regras": "Confere a senha e conta os erros",
+    "banco": "Abre a sessão de 12 horas sem uso ou 7 dias",
+    "tela": "Abre a primeira tela do perfil"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "perfil": "plataforma",
+   "funcoes": [
+    "entrar"
+   ]
+  },
+  {
+   "id": "espera",
+   "nome": "Espera depois de 5 erros de senha",
+   "faixa": "regras",
+   "col": 0,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "organizacao",
+   "le": [
+    "entrada_espera"
+   ],
+   "grava": [
+    "entrada_espera"
+   ],
+   "por_tras": {
+    "regras": "Espera de 1, 2, 4, 8 e até 15 minutos",
+    "banco": "Guarda a contagem, sem o e-mail em aberto",
+    "tela": "Mostra quanto falta esperar"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "percebe_em": 1,
+   "explicacao": {
+    "o_que_faz": "Do 5º erro em diante, a mesma origem espera para tentar o mesmo e-mail. A espera dobra: 1, 2, 4, 8 e no máximo 15 minutos.",
+    "quando_roda": "A cada senha errada.",
+    "o_que_le": "A contagem de erros daquela origem e daquele e-mail.",
+    "o_que_grava": "A contagem nova e a hora em que a espera termina.",
+    "se_falhar": "A entrada não abre. A pessoa vê o aviso e tenta de novo."
+   },
+   "funcoes": [
+    "entrar"
+   ]
+  },
+  {
+   "id": "org-criar",
+   "nome": "Criar a Frente ou o Partido",
+   "faixa": "equipe",
+   "col": 1,
+   "tipo": "tela",
+   "tela": 3,
+   "capitulo": "organizacao",
+   "le": [
+    "organizacao",
+    "campanha",
+    "organizacao_campanha",
+    "metrica"
+   ],
+   "grava": [
+    "organizacao",
+    "perfil",
+    "membro",
+    "conta",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Confere o nome e reserva o endereço",
+    "banco": "Grava a organização e o primeiro acesso",
+    "avisos": "A senha inicial aparece 1 vez para copiar",
+    "tela": "A organização entra na lista"
+   },
+   "perfis": [
+    "plataforma"
+   ],
+   "funcoes": [
+    "plataforma_resumo",
+    "plataforma_organizacao_criar"
+   ]
+  },
+  {
+   "id": "senha-inicial",
+   "nome": "Senha inicial criada",
+   "faixa": "regras",
+   "col": 1,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "organizacao",
+   "le": [
+    "conta",
+    "palavra_senha"
+   ],
+   "grava": [
+    "conta"
+   ],
+   "por_tras": {
+    "regras": "Sorteia palavras e número",
+    "banco": "Guarda só o código da senha, nunca a senha",
+    "tela": "Mostra a senha 1 vez, com Copiar"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao"
+   ],
+   "percebe_em": 3,
+   "explicacao": {
+    "o_que_faz": "A plataforma sorteia uma senha fácil de ditar. Ela aparece 1 vez na tela e nunca mais.",
+    "quando_roda": "Quando alguém inclui uma pessoa, cria uma organização ou pede senha nova.",
+    "o_que_le": "A lista de palavras.",
+    "o_que_grava": "O código da senha e a marca de troca obrigatória.",
+    "se_falhar": "Nada é gravado. A tela avisa e a pessoa repete a ação."
+   },
+   "funcoes": [
+    "equipe_senha_nova"
+   ]
+  },
+  {
+   "id": "admins",
+   "nome": "Cuidar de quem administra",
+   "faixa": "equipe",
+   "col": 2,
+   "tipo": "tela",
+   "tela": 4,
+   "capitulo": "organizacao",
+   "le": [
+    "plataforma_admin",
+    "conta"
+   ],
+   "grava": [
+    "plataforma_admin",
+    "conta",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "O último administrador não sai",
+    "banco": "Grava quem incluiu e quando",
+    "tela": "Mostra os administradores"
+   },
+   "perfis": [
+    "plataforma"
+   ],
+   "funcoes": [
+    "plataforma_acessos",
+    "plataforma_admin_incluir",
+    "plataforma_admin_tirar"
+   ]
+  },
+  {
+   "id": "plat-acessos",
+   "nome": "Ver quem entra em cada lugar",
+   "faixa": "equipe",
+   "col": 3,
+   "tipo": "tela",
+   "tela": 5,
+   "capitulo": "organizacao",
+   "le": [
+    "organizacao",
+    "campanha",
+    "membro",
+    "conta",
+    "perfil"
+   ],
+   "grava": [
+    "membro",
+    "conta",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Só a administração abre esta lista",
+    "banco": "Lê os acessos de cada organização",
+    "tela": "Mostra pessoas e perfis"
+   },
+   "perfis": [
+    "plataforma"
+   ],
+   "funcoes": [
+    "plataforma_acessos",
+    "plataforma_senha_nova",
+    "plataforma_acesso_tirar"
+   ]
+  },
+  {
+   "id": "plat-historico",
+   "nome": "Conferir o histórico geral",
+   "faixa": "equipe",
+   "col": 4,
+   "tipo": "tela",
+   "tela": 6,
+   "capitulo": "organizacao",
+   "le": [
+    "auditoria",
+    "conta",
+    "membro"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Esconde o detalhe onde não é membro",
+    "banco": "Lê o registro, que só cresce",
+    "tela": "Mostra cada ação com data e hora"
+   },
+   "perfis": [
+    "plataforma"
+   ],
+   "funcoes": [
+    "plataforma_historico"
+   ]
+  },
+  {
+   "id": "trocar-senha",
+   "nome": "Trocar a senha inicial",
+   "faixa": "equipe",
+   "col": 5,
+   "tipo": "tela",
+   "tela": 2,
+   "capitulo": "candidatura",
+   "le": [
+    "conta"
+   ],
+   "grava": [
+    "conta",
+    "sessao",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Confere o tamanho, a letra e o número",
+    "banco": "Troca o código e encerra as outras sessões",
+    "tela": "Só abre o resto depois da troca"
+   },
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "perfil": "organizacao",
+   "funcoes": [
+    "senha_trocar"
+   ]
+  },
+  {
+   "id": "permissao",
+   "nome": "Perfil conferido em cada pedido",
+   "faixa": "regras",
+   "col": 5,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "candidatura",
+   "le": [
+    "sessao",
+    "membro",
+    "perfil",
+    "organizacao_campanha"
+   ],
+   "grava": [
+    "sessao"
+   ],
+   "por_tras": {
+    "regras": "Confere o perfil antes de responder",
+    "banco": "Devolve só o que o perfil pode ver",
+    "tela": "Diz quando falta permissão"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "percebe_em": 25,
+   "explicacao": {
+    "o_que_faz": "O banco confere a sessão e o perfil em todo pedido. A tela não decide nada sozinha. Dado que o perfil não vê nem sai do banco.",
+    "quando_roda": "Em todo clique que lê ou grava.",
+    "o_que_le": "A sessão, o acesso e o perfil da pessoa.",
+    "o_que_grava": "A hora do último uso da sessão.",
+    "se_falhar": "O pedido é recusado. A tela mostra Sem permissão ou pede para entrar de novo."
+   },
+   "funcoes": [
+    "meus_acessos",
+    "inicio"
+   ]
+  },
+  {
+   "id": "cand-criar",
+   "nome": "Criar a candidatura",
+   "faixa": "equipe",
+   "col": 6,
+   "tipo": "tela",
+   "tela": 7,
+   "capitulo": "candidatura",
+   "le": [
+    "campanha",
+    "cargo",
+    "municipio",
+    "pessoa",
+    "organizacao_campanha"
+   ],
+   "grava": [
+    "campanha",
+    "organizacao_campanha",
+    "perfil",
+    "membro",
+    "conta",
+    "link",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Pede cargo, estado e cidade conforme o caso",
+    "banco": "Grava a candidatura, a ligação e o acesso",
+    "avisos": "A senha do primeiro acesso aparece 1 vez",
+    "tela": "A candidatura entra na lista"
+   },
+   "perfis": [
+    "organizacao"
+   ],
+   "funcoes": [
+    "organizacao_resumo",
+    "organizacao_candidatura_criar"
+   ]
+  },
+  {
+   "id": "endereco-livre",
+   "nome": "Endereço do convite reservado",
+   "faixa": "regras",
+   "col": 6,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "candidatura",
+   "le": [
+    "link",
+    "palavra_reservada"
+   ],
+   "grava": [
+    "link"
+   ],
+   "por_tras": {
+    "regras": "Tira acento e recusa palavra reservada",
+    "banco": "Garante 1 dono por endereço",
+    "tela": "Diz quando o endereço já existe"
+   },
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "lideranca"
+   ],
+   "percebe_em": 7,
+   "explicacao": {
+    "o_que_faz": "O nome vira um endereço curto, sem acento e sem espaço. Endereço repetido ou reservado é recusado.",
+    "quando_roda": "Quando nasce uma candidatura, uma pessoa ou um convite.",
+    "o_que_le": "Os endereços em uso e as palavras reservadas.",
+    "o_que_grava": "O endereço novo, com o dono.",
+    "se_falhar": "A tela diz que o endereço já existe e pede outro."
+   },
+   "funcoes": [
+    "slug_livre",
+    "link_criar"
+   ]
+  },
+  {
+   "id": "marca",
+   "nome": "Escolher o que aparece",
+   "faixa": "equipe",
+   "col": 7,
+   "tipo": "tela",
+   "tela": 8,
+   "capitulo": "candidatura",
+   "le": [
+    "organizacao"
+   ],
+   "grava": [
+    "organizacao",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "A escolha vale em toda tela e convite",
+    "banco": "Grava a marca, o responsável ou nada",
+    "tela": "A prévia muda na hora"
+   },
+   "perfis": [
+    "organizacao"
+   ],
+   "funcoes": [
+    "organizacao_ajustar"
+   ]
+  },
+  {
+   "id": "org-acessos",
+   "nome": "Incluir quem trabalha na organização",
+   "faixa": "equipe",
+   "col": 8,
+   "tipo": "tela",
+   "tela": 9,
+   "capitulo": "candidatura",
+   "le": [
+    "membro",
+    "conta",
+    "perfil"
+   ],
+   "grava": [
+    "membro",
+    "conta",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Ninguém dá mais acesso do que tem",
+    "banco": "Grava o acesso e o perfil",
+    "avisos": "A senha inicial aparece 1 vez",
+    "tela": "A pessoa entra na lista"
+   },
+   "perfis": [
+    "organizacao"
+   ],
+   "funcoes": [
+    "equipe_listar",
+    "equipe_incluir"
+   ]
+  },
+  {
+   "id": "org-convite",
+   "nome": "Mandar o convite de candidatura",
+   "faixa": "equipe",
+   "col": 9,
+   "tipo": "tela",
+   "tela": 10,
+   "capitulo": "candidatura",
+   "le": [
+    "link",
+    "link_dia"
+   ],
+   "grava": [
+    "link"
+   ],
+   "por_tras": {
+    "regras": "O link não liga nada sozinho",
+    "banco": "Conta as visitas do dia",
+    "avisos": "Mensagem pronta para o WhatsApp",
+    "tela": "Mostra o link e o QR"
+   },
+   "perfis": [
+    "organizacao"
+   ],
+   "funcoes": [
+    "link_listar",
+    "link_criar"
+   ]
+  },
+  {
+   "id": "ligar",
+   "nome": "Confirmar a ligação com a Frente",
+   "faixa": "equipe",
+   "col": 10,
+   "tipo": "tela",
+   "tela": 11,
+   "capitulo": "preparar",
+   "le": [
+    "organizacao_campanha",
+    "organizacao",
+    "link"
+   ],
+   "grava": [
+    "organizacao_campanha",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Só o Acesso total confirma",
+    "banco": "Grava a ligação e a data",
+    "tela": "Mostra a organização ligada"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "funcoes": [
+    "organizacao_campanha_incluir",
+    "campanha_abrir"
+   ]
+  },
+  {
+   "id": "ajustes",
+   "nome": "Ajustar o nome e o texto do convite",
+   "faixa": "equipe",
+   "col": 11,
+   "tipo": "tela",
+   "tela": 12,
+   "capitulo": "preparar",
+   "le": [
+    "campanha"
+   ],
+   "grava": [
+    "campanha",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Confere o tamanho dos textos",
+    "banco": "Grava nome, texto, campos e situação",
+    "tela": "A prévia mostra o convite pronto"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "funcoes": [
+    "campanha_abrir",
+    "campanha_ajustar"
+   ]
+  },
+  {
+   "id": "regioes",
+   "nome": "Montar as regiões",
+   "faixa": "equipe",
+   "col": 12,
+   "tipo": "tela",
+   "tela": 13,
+   "capitulo": "preparar",
+   "le": [
+    "regiao",
+    "regiao_municipio",
+    "municipio"
+   ],
+   "grava": [
+    "regiao",
+    "regiao_municipio",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Uma região pode ficar dentro de outra",
+    "banco": "Grava a região e os municípios",
+    "tela": "A região vira filtro da rede"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "funcoes": [
+    "regiao_listar",
+    "regiao_criar",
+    "regiao_municipio_incluir",
+    "municipios_buscar"
+   ]
+  },
+  {
+   "id": "municipios",
+   "nome": "Lista oficial de municípios",
+   "faixa": "fora",
+   "col": 12,
+   "tipo": "fonte",
+   "tela": null,
+   "capitulo": "preparar",
+   "le": [],
+   "grava": [
+    "municipio",
+    "uf",
+    "ddd"
+   ],
+   "por_tras": {
+    "fora": "Municípios e população do IBGE",
+    "banco": "5.571 municípios guardados",
+    "tela": "A cidade é escolhida na lista"
+   },
+   "perfis": [
+    "coordenacao",
+    "semnomes",
+    "convidado"
+   ],
+   "percebe_em": 13,
+   "explicacao": {
+    "o_que_faz": "A lista de estados e municípios vem do IBGE e fica guardada no banco. A tela não consulta o IBGE a cada uso.",
+    "quando_roda": "Quando a lista é carregada ou atualizada pela equipe técnica.",
+    "o_que_le": "O arquivo oficial do IBGE.",
+    "o_que_grava": "O código, o nome, o estado e a população de cada município.",
+    "se_falhar": "Vale a lista que já está guardada."
+   }
+  },
+  {
+   "id": "metas",
+   "nome": "Definir as metas",
+   "faixa": "equipe",
+   "col": 13,
+   "tipo": "tela",
+   "tela": 14,
+   "capitulo": "preparar",
+   "le": [
+    "meta",
+    "pessoa",
+    "municipio",
+    "regiao"
+   ],
+   "grava": [
+    "meta",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Compara o feito com a meta e o prazo",
+    "banco": "Grava a meta e a data",
+    "tela": "A barra mostra quanto falta"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "funcoes": [
+    "meta_listar",
+    "meta_gravar"
+   ]
+  },
+  {
+   "id": "equipe",
+   "nome": "Incluir a equipe",
+   "faixa": "equipe",
+   "col": 14,
+   "tipo": "tela",
+   "tela": 15,
+   "capitulo": "preparar",
+   "le": [
+    "membro",
+    "conta",
+    "perfil",
+    "regiao"
+   ],
+   "grava": [
+    "membro",
+    "conta",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Ninguém dá mais acesso do que tem",
+    "banco": "Grava o acesso, o perfil e a região",
+    "avisos": "A senha inicial aparece 1 vez",
+    "tela": "A pessoa entra na lista"
+   },
+   "perfis": [
+    "coordenacao",
+    "semnomes"
+   ],
+   "funcoes": [
+    "equipe_listar",
+    "equipe_incluir"
+   ]
+  },
+  {
+   "id": "perfis",
+   "nome": "Definir o que cada perfil vê",
+   "faixa": "equipe",
+   "col": 15,
+   "tipo": "tela",
+   "tela": 16,
+   "capitulo": "preparar",
+   "le": [
+    "perfil",
+    "membro"
+   ],
+   "grava": [
+    "perfil",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Limita telas, dados pessoais e dinheiro",
+    "banco": "Grava as permissões do perfil",
+    "tela": "Cada pessoa vê só o que é dela"
+   },
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "semnomes"
+   ],
+   "perfil": "coordenacao",
+   "funcoes": [
+    "perfil_listar",
+    "perfil_criar",
+    "perfil_mudar"
+   ]
+  },
+  {
+   "id": "convite",
+   "nome": "Abrir o convite e preencher",
+   "faixa": "pessoa",
+   "col": 16,
+   "tipo": "tela",
+   "tela": 17,
+   "capitulo": "convite",
+   "le": [
+    "link",
+    "campanha",
+    "organizacao",
+    "pessoa",
+    "termo",
+    "segmento",
+    "rede_social",
+    "pais",
+    "municipio"
+   ],
+   "grava": [
+    "link_dia",
+    "tentativa"
+   ],
+   "por_tras": {
+    "regras": "Mostra só o que a organização escolheu",
+    "banco": "Conta a visita do dia",
+    "avisos": "O convite chega pelo WhatsApp de quem chamou",
+    "tela": "Mostra quem chamou e 3 campos"
+   },
+   "perfis": [
+    "convidado"
+   ],
+   "funcoes": [
+    "convite_abrir",
+    "listas_cadastro"
+   ]
+  },
+  {
+   "id": "limite",
+   "nome": "Limite contra robô",
+   "faixa": "regras",
+   "col": 16,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "convite",
+   "le": [
+    "tentativa"
+   ],
+   "grava": [
+    "tentativa"
+   ],
+   "por_tras": {
+    "regras": "120 aberturas e 20 cadastros em 10 minutos",
+    "banco": "Conta por origem, com o endereço embaralhado",
+    "tela": "Pede para esperar quando passa"
+   },
+   "perfis": [
+    "convidado",
+    "apoiador"
+   ],
+   "percebe_em": 17,
+   "explicacao": {
+    "o_que_faz": "Cada origem abre o convite até 120 vezes e envia até 20 cadastros em 10 minutos.",
+    "quando_roda": "A cada abertura e a cada envio.",
+    "o_que_le": "A contagem da origem nos últimos 10 minutos.",
+    "o_que_grava": "A contagem nova. A origem fica guardada só em código.",
+    "se_falhar": "O envio para e a tela pede para esperar. Nada do que foi digitado se perde."
+   },
+   "funcoes": [
+    "convite_abrir",
+    "convite_cadastrar"
+   ]
+  },
+  {
+   "id": "cep",
+   "nome": "Endereço preenchido pelo CEP",
+   "faixa": "fora",
+   "col": 17,
+   "tipo": "integracao",
+   "tela": null,
+   "capitulo": "convite",
+   "le": [],
+   "grava": [],
+   "por_tras": {
+    "fora": "Consulta pública de CEP",
+    "regras": "Só completa o endereço, que é opcional",
+    "tela": "Rua, bairro e cidade aparecem sozinhos"
+   },
+   "perfis": [
+    "convidado"
+   ],
+   "percebe_em": 17,
+   "explicacao": {
+    "o_que_faz": "A pessoa digita o CEP e o endereço aparece preenchido. Só acontece em Mais sobre você, que é opcional.",
+    "quando_roda": "Quando o CEP tem 8 números.",
+    "o_que_le": "O CEP digitado.",
+    "o_que_grava": "Nada. O endereço só é gravado com o cadastro.",
+    "se_falhar": "A pessoa preenche o endereço à mão. O cadastro continua."
+   }
+  },
+  {
+   "id": "conferir",
+   "nome": "Dados conferidos e padronizados",
+   "faixa": "regras",
+   "col": 17,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "convite",
+   "le": [
+    "ddd",
+    "pais",
+    "rede_social",
+    "segmento"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Arruma nome, celular, e-mail e data",
+    "banco": "Confere tudo de novo antes de gravar",
+    "tela": "Mostra como fica gravado"
+   },
+   "perfis": [
+    "convidado",
+    "apoiador"
+   ],
+   "percebe_em": 17,
+   "explicacao": {
+    "o_que_faz": "O nome ganha as maiúsculas certas. O celular vira número com país e DDD. A cidade vem sempre da lista oficial.",
+    "quando_roda": "Enquanto a pessoa digita e, de novo, no banco, antes de gravar.",
+    "o_que_le": "O que a pessoa digitou e as listas oficiais.",
+    "o_que_grava": "Nada. O dado só entra depois de conferido.",
+    "se_falhar": "A tela mostra o campo e diz o que corrigir."
+   },
+   "funcoes": [
+    "convite_cadastrar"
+   ]
+  },
+  {
+   "id": "gravar-pessoa",
+   "nome": "Pessoa entra na rede 1 vez só",
+   "faixa": "banco",
+   "col": 18,
+   "tipo": "tabela",
+   "tela": null,
+   "capitulo": "convite",
+   "le": [
+    "link",
+    "pessoa",
+    "gravacao_chave"
+   ],
+   "grava": [
+    "pessoa",
+    "pessoa_rede",
+    "link",
+    "link_dia",
+    "gravacao_chave"
+   ],
+   "por_tras": {
+    "regras": "O mesmo celular não entra 2 vezes",
+    "banco": "Grava a pessoa abaixo de quem chamou",
+    "tela": "Vai para a tela do link próprio"
+   },
+   "perfis": [
+    "convidado",
+    "coordenacao",
+    "lideranca"
+   ],
+   "percebe_em": 18,
+   "explicacao": {
+    "o_que_faz": "O banco grava a pessoa, o endereço do convite dela e quem a chamou. Se a internet cai e o envio se repete, só 1 cadastro fica.",
+    "quando_roda": "Quando a pessoa envia o cadastro.",
+    "o_que_le": "O convite, as pessoas da candidatura e a chave única do envio.",
+    "o_que_grava": "A pessoa, as redes sociais, o link próprio e o cadastro do dia.",
+    "se_falhar": "Nada fica pela metade. A tela avisa e guarda o que foi digitado."
+   },
+   "funcoes": [
+    "convite_cadastrar"
+   ]
+  },
+  {
+   "id": "autorizacao",
+   "nome": "Autorização guardada",
+   "faixa": "banco",
+   "col": 19,
+   "tipo": "tabela",
+   "tela": null,
+   "capitulo": "convite",
+   "le": [
+    "termo"
+   ],
+   "grava": [
+    "consentimento"
+   ],
+   "por_tras": {
+    "regras": "Uma autorização para cada finalidade",
+    "banco": "Guarda o texto aceito, a versão e a data",
+    "tela": "A ficha mostra o que foi autorizado"
+   },
+   "perfis": [
+    "convidado",
+    "apoiador",
+    "coordenacao"
+   ],
+   "percebe_em": 17,
+   "explicacao": {
+    "o_que_faz": "Cada autorização vira um registro próprio: guardar o cadastro e receber mensagens. O registro diz qual texto a pessoa leu.",
+    "quando_roda": "No mesmo envio do cadastro.",
+    "o_que_le": "O texto em vigor de cada finalidade.",
+    "o_que_grava": "A finalidade, a versão do texto, a data e o convite de origem.",
+    "se_falhar": "O cadastro também não é gravado. Um não existe sem o outro."
+   },
+   "funcoes": [
+    "convite_cadastrar"
+   ]
+  },
+  {
+   "id": "pronto",
+   "nome": "Receber o próprio link",
+   "faixa": "pessoa",
+   "col": 20,
+   "tipo": "tela",
+   "tela": 18,
+   "capitulo": "convite",
+   "le": [
+    "pessoa",
+    "link",
+    "campanha"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Monta a mensagem com o link da pessoa",
+    "banco": "Lê o link que acabou de nascer",
+    "avisos": "Mensagem pronta para o WhatsApp",
+    "tela": "Mostra o link, o botão e o QR"
+   },
+   "perfis": [
+    "convidado",
+    "apoiador"
+   ],
+   "perfil": "convidado"
+  },
+  {
+   "id": "hoje",
+   "nome": "Começar o dia por Hoje",
+   "faixa": "equipe",
+   "col": 21,
+   "tipo": "tela",
+   "tela": 20,
+   "capitulo": "rede",
+   "le": [
+    "pessoa",
+    "campanha",
+    "pedido_titular",
+    "contato_feito",
+    "metrica"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Escolhe até 3 tarefas, a mais urgente antes",
+    "banco": "Conta a rede na hora",
+    "avisos": "Fazer agora mostra o que espera ação",
+    "tela": "Mostra a meta, os números e as tarefas"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "funcoes": [
+    "inicio"
+   ]
+  },
+  {
+   "id": "numeros",
+   "nome": "Número e lista com o mesmo total",
+   "faixa": "regras",
+   "col": 21,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "rede",
+   "le": [
+    "pessoa",
+    "metrica"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Uma conta só para cada número",
+    "banco": "Conta na hora, sem número guardado",
+    "tela": "O número abre a lista que o forma"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes",
+    "organizacao",
+    "plataforma"
+   ],
+   "percebe_em": 20,
+   "explicacao": {
+    "o_que_faz": "Cada número tem uma conta só, usada em todas as telas e planilhas. Tocar no número abre a lista com o mesmo total.",
+    "quando_roda": "Sempre que uma tela com número abre.",
+    "o_que_le": "As pessoas que o perfil vê.",
+    "o_que_grava": "Nada.",
+    "se_falhar": "A tela mostra o erro e o botão Tentar de novo. Nunca mostra número antigo."
+   },
+   "funcoes": [
+    "inicio",
+    "metricas"
+   ]
+  },
+  {
+   "id": "lista",
+   "nome": "Trabalhar na lista",
+   "faixa": "equipe",
+   "col": 22,
+   "tipo": "tela",
+   "tela": 21,
+   "capitulo": "rede",
+   "le": [
+    "pessoa",
+    "municipio",
+    "contato_feito",
+    "consentimento"
+   ],
+   "grava": [
+    "pessoa",
+    "contato_feito",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Os mesmos filtros nas 3 visões",
+    "banco": "Devolve em páginas e registra a ação",
+    "avisos": "Desfazer aparece depois de cada ação",
+    "tela": "Mostra pessoas, filtros e ações"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "funcoes": [
+    "pessoas_listar",
+    "pessoa_acao",
+    "pessoa_abrir"
+   ]
+  },
+  {
+   "id": "arvore",
+   "nome": "Ver quem trouxe quem",
+   "faixa": "equipe",
+   "col": 23,
+   "tipo": "tela",
+   "tela": 22,
+   "capitulo": "rede",
+   "le": [
+    "pessoa"
+   ],
+   "grava": [
+    "pessoa",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Soma a rede de cada pessoa",
+    "banco": "Lê o caminho desde a fonte inicial",
+    "tela": "Mostra a árvore, ramo a ramo"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "funcoes": [
+    "rede_abrir",
+    "pessoa_trocar_indicador"
+   ]
+  },
+  {
+   "id": "mapa",
+   "nome": "Ver a rede no mapa",
+   "faixa": "equipe",
+   "col": 24,
+   "tipo": "tela",
+   "tela": 23,
+   "capitulo": "rede",
+   "le": [
+    "pessoa",
+    "municipio",
+    "regiao",
+    "regiao_municipio"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "4 medidas, com a cor mais forte no maior valor",
+    "banco": "Soma as pessoas por município",
+    "tela": "O toque no município liga o filtro"
+   },
+   "perfis": [
+    "coordenacao",
+    "semnomes"
+   ],
+   "funcoes": [
+    "mapa_dados",
+    "regiao_listar"
+   ]
+  },
+  {
+   "id": "convites",
+   "nome": "Criar e acompanhar convites",
+   "faixa": "equipe",
+   "col": 25,
+   "tipo": "tela",
+   "tela": 24,
+   "capitulo": "rede",
+   "le": [
+    "link",
+    "link_dia",
+    "pessoa",
+    "perfil"
+   ],
+   "grava": [
+    "link",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Confere o nome, o dono e o prazo",
+    "banco": "Guarda visitas e cadastros por dia",
+    "avisos": "Mensagem pronta para o WhatsApp",
+    "tela": "Mostra cada convite com os números"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "funcoes": [
+    "link_listar",
+    "link_criar",
+    "link_dias"
+   ]
+  },
+  {
+   "id": "gestao",
+   "nome": "Abrir os assuntos em Gestão",
+   "faixa": "equipe",
+   "col": 26,
+   "tipo": "tela",
+   "tela": 25,
+   "capitulo": "rede",
+   "le": [
+    "membro",
+    "perfil",
+    "meta",
+    "gasto",
+    "cenario",
+    "aliado",
+    "auditoria",
+    "organizacao_campanha"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Cada perfil vê só os próprios cartões",
+    "banco": "Lê todos os números em 1 pedido",
+    "avisos": "O cartão diz o que espera decisão",
+    "tela": "Um cartão por assunto"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "semnomes"
+   ],
+   "perfil": "coordenacao",
+   "funcoes": [
+    "gestao_resumo"
+   ]
+  },
+  {
+   "id": "convite-equipe",
+   "nome": "Entrar pelo convite da equipe",
+   "faixa": "pessoa",
+   "col": 27,
+   "tipo": "tela",
+   "tela": 26,
+   "capitulo": "acesso",
+   "le": [
+    "link",
+    "campanha",
+    "termo"
+   ],
+   "grava": [
+    "pessoa",
+    "consentimento",
+    "link_dia"
+   ],
+   "por_tras": {
+    "regras": "O e-mail é pedido neste convite",
+    "banco": "Grava a pessoa na rede",
+    "avisos": "O convite chega pelo WhatsApp da coordenação",
+    "tela": "Diz que o acesso espera aprovação"
+   },
+   "perfis": [
+    "convidado"
+   ],
+   "funcoes": [
+    "convite_abrir",
+    "convite_cadastrar"
+   ]
+  },
+  {
+   "id": "pedido-acesso",
+   "nome": "Pedido de acesso fica à espera",
+   "faixa": "banco",
+   "col": 27,
+   "tipo": "tabela",
+   "tela": null,
+   "capitulo": "acesso",
+   "le": [
+    "link",
+    "pessoa"
+   ],
+   "grava": [
+    "pedido_acesso"
+   ],
+   "por_tras": {
+    "regras": "Nenhum acesso nasce sozinho",
+    "banco": "Guarda o pedido e o perfil pedido",
+    "avisos": "O cartão Equipe mostra 1 pedido",
+    "tela": "O pedido aparece em Equipe"
+   },
+   "perfis": [
+    "convidado",
+    "coordenacao"
+   ],
+   "percebe_em": 15,
+   "explicacao": {
+    "o_que_faz": "O cadastro pelo convite da equipe abre um pedido. A pessoa ainda não entra no aplicativo.",
+    "quando_roda": "Quando a pessoa envia o cadastro da equipe.",
+    "o_que_le": "O convite e o perfil que ele oferece.",
+    "o_que_grava": "O pedido, o e-mail, o perfil e a data.",
+    "se_falhar": "A pessoa envia de novo. O pedido não se repete."
+   },
+   "funcoes": [
+    "convite_cadastrar"
+   ]
+  },
+  {
+   "id": "aprovar-acesso",
+   "nome": "Aprovar o pedido de acesso",
+   "faixa": "equipe",
+   "col": 28,
+   "tipo": "tela",
+   "tela": 15,
+   "capitulo": "acesso",
+   "le": [
+    "pedido_acesso",
+    "perfil",
+    "pessoa"
+   ],
+   "grava": [
+    "pedido_acesso",
+    "membro",
+    "conta",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Só aprova perfil igual ou menor que o seu",
+    "banco": "Grava a decisão e quem decidiu",
+    "avisos": "A senha inicial aparece 1 vez",
+    "tela": "A pessoa passa para a lista da equipe"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "funcoes": [
+    "equipe_pedido_listar",
+    "equipe_pedido_aprovar"
+   ]
+  },
+  {
+   "id": "acesso-ativo",
+   "nome": "Acesso pronto para o primeiro uso",
+   "faixa": "banco",
+   "col": 28,
+   "tipo": "tabela",
+   "tela": null,
+   "capitulo": "acesso",
+   "le": [
+    "pedido_acesso"
+   ],
+   "grava": [
+    "membro",
+    "conta"
+   ],
+   "por_tras": {
+    "regras": "Exige a troca da senha na entrada",
+    "banco": "Liga a conta à pessoa e ao perfil",
+    "tela": "A pessoa entra e cria a própria senha"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca"
+   ],
+   "percebe_em": 2,
+   "explicacao": {
+    "o_que_faz": "A conta nasce ligada à pessoa da rede e ao perfil aprovado. Quem já tem conta ganha só o acesso novo.",
+    "quando_roda": "Logo depois da aprovação.",
+    "o_que_le": "O pedido aprovado.",
+    "o_que_grava": "A conta, o acesso e o perfil.",
+    "se_falhar": "O pedido continua à espera e a aprovação pode ser repetida."
+   },
+   "funcoes": [
+    "equipe_pedido_aprovar"
+   ]
+  },
+  {
+   "id": "meus-dados",
+   "nome": "Pedir para apagar o cadastro",
+   "faixa": "pessoa",
+   "col": 29,
+   "tipo": "tela",
+   "tela": 19,
+   "capitulo": "exclusao",
+   "le": [
+    "link",
+    "pessoa"
+   ],
+   "grava": [
+    "pedido_titular",
+    "tentativa"
+   ],
+   "por_tras": {
+    "regras": "O celular tem de ser o do dono do link",
+    "banco": "Grava o pedido",
+    "tela": "Confirma sem mostrar dado de ninguém"
+   },
+   "perfis": [
+    "apoiador"
+   ],
+   "funcoes": [
+    "titular_pedir"
+   ]
+  },
+  {
+   "id": "prazo",
+   "nome": "Prazo de 48 horas começa",
+   "faixa": "regras",
+   "col": 29,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "exclusao",
+   "le": [
+    "pedido_titular"
+   ],
+   "grava": [
+    "pedido_titular"
+   ],
+   "por_tras": {
+    "regras": "Soma 48 horas à data do pedido",
+    "banco": "Guarda o prazo com o pedido",
+    "avisos": "A tarefa vai para o alto de Hoje",
+    "tela": "Mostra o prazo com dia e hora"
+   },
+   "perfis": [
+    "apoiador",
+    "coordenacao"
+   ],
+   "percebe_em": 27,
+   "explicacao": {
+    "o_que_faz": "O pedido ganha um prazo de 48 horas para ser atendido.",
+    "quando_roda": "No momento do pedido.",
+    "o_que_le": "A data e a hora do pedido.",
+    "o_que_grava": "O prazo.",
+    "se_falhar": "Sem prazo, o pedido não é gravado. A pessoa vê o aviso e envia de novo."
+   },
+   "funcoes": [
+    "titular_pedir"
+   ]
+  },
+  {
+   "id": "aviso-exclusao",
+   "nome": "Pedido aparece no alto de Hoje",
+   "faixa": "avisos",
+   "col": 30,
+   "tipo": "aviso",
+   "tela": null,
+   "capitulo": "exclusao",
+   "le": [
+    "pedido_titular"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Exclusão vem antes de toda tarefa",
+    "banco": "Lê os pedidos abertos",
+    "avisos": "Fazer agora traz o pedido e o prazo",
+    "tela": "O botão leva ao pedido"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "percebe_em": 20,
+   "explicacao": {
+    "o_que_faz": "O pedido de exclusão ocupa o primeiro lugar de Fazer agora, com o prazo ao lado.",
+    "quando_roda": "Toda vez que a coordenação abre Hoje.",
+    "o_que_le": "Os pedidos ainda não atendidos.",
+    "o_que_grava": "Nada.",
+    "se_falhar": "O pedido continua na lista de pedidos da Rede."
+   },
+   "funcoes": [
+    "inicio"
+   ]
+  },
+  {
+   "id": "atender",
+   "nome": "Atender o pedido",
+   "faixa": "equipe",
+   "col": 31,
+   "tipo": "tela",
+   "tela": 27,
+   "capitulo": "exclusao",
+   "le": [
+    "pedido_titular",
+    "pessoa"
+   ],
+   "grava": [
+    "pessoa",
+    "pessoa_rede",
+    "consentimento",
+    "pedido_titular",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Mostra antes o que é apagado",
+    "banco": "Apaga os dados e fecha o pedido",
+    "avisos": "O prazo fica à vista até o fim",
+    "tela": "O pedido sai da lista"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "funcoes": [
+    "titular_listar",
+    "titular_atender"
+   ]
+  },
+  {
+   "id": "apagado",
+   "nome": "Dados pessoais apagados",
+   "faixa": "banco",
+   "col": 31,
+   "tipo": "tabela",
+   "tela": null,
+   "capitulo": "exclusao",
+   "le": [
+    "pessoa"
+   ],
+   "grava": [
+    "pessoa",
+    "pessoa_rede",
+    "consentimento",
+    "pedido_titular",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "A rede abaixo da pessoa continua ligada",
+    "banco": "Apaga nome, celular e os outros dados",
+    "tela": "O lugar da pessoa fica sem nome"
+   },
+   "perfis": [
+    "apoiador",
+    "coordenacao"
+   ],
+   "percebe_em": 27,
+   "explicacao": {
+    "o_que_faz": "O banco apaga os dados pessoais. O lugar da pessoa na rede fica, sem nome, para não soltar quem ela trouxe.",
+    "quando_roda": "Quando a coordenação confirma o atendimento.",
+    "o_que_le": "O cadastro da pessoa.",
+    "o_que_grava": "A data do atendimento e quem atendeu. O registro não repete o dado apagado.",
+    "se_falhar": "Nada é apagado pela metade. O pedido continua aberto."
+   },
+   "funcoes": [
+    "titular_atender"
+   ]
+  },
+  {
+   "id": "aliados",
+   "nome": "Registrar os aliados",
+   "faixa": "equipe",
+   "col": 32,
+   "tipo": "tela",
+   "tela": 28,
+   "capitulo": "votos",
+   "le": [
+    "aliado",
+    "municipio"
+   ],
+   "grava": [
+    "aliado",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "A força do apoio define a parte dos votos",
+    "banco": "Grava o aliado e a base de votos",
+    "tela": "Mostra os votos na conta"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "funcoes": [
+    "aliado_listar",
+    "aliado_gravar"
+   ]
+  },
+  {
+   "id": "cenarios",
+   "nome": "Comparar cenários",
+   "faixa": "equipe",
+   "col": 33,
+   "tipo": "tela",
+   "tela": 29,
+   "capitulo": "votos",
+   "le": [
+    "cenario",
+    "aliado"
+   ],
+   "grava": [
+    "cenario",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "4 tipos de conta de votos",
+    "banco": "Grava os números de entrada",
+    "tela": "Compara 2 cenários lado a lado"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "funcoes": [
+    "cenario_listar",
+    "cenario_gravar",
+    "cenario_calcular"
+   ]
+  },
+  {
+   "id": "conta-votos",
+   "nome": "Conta do quociente eleitoral",
+   "faixa": "regras",
+   "col": 33,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "votos",
+   "le": [
+    "cenario",
+    "aliado"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Votos válidos divididos pelas vagas",
+    "banco": "Faz a conta com os números gravados",
+    "tela": "Mostra a conta passo a passo"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "percebe_em": 29,
+   "explicacao": {
+    "o_que_faz": "A conta divide os votos válidos pelas vagas e reparte as cadeiras entre as listas. Ela não confere o mínimo de votos de cada candidato.",
+    "quando_roda": "Quando o cenário é aberto ou muda.",
+    "o_que_le": "Os números do cenário e os aliados.",
+    "o_que_grava": "Nada. O resultado é calculado na hora.",
+    "se_falhar": "A tela diz qual número falta."
+   },
+   "funcoes": [
+    "cenario_calcular"
+   ]
+  },
+  {
+   "id": "gastos",
+   "nome": "Registrar e aprovar gastos",
+   "faixa": "equipe",
+   "col": 34,
+   "tipo": "tela",
+   "tela": 30,
+   "capitulo": "votos",
+   "le": [
+    "gasto",
+    "pagamento",
+    "pessoa",
+    "tipo_gasto"
+   ],
+   "grava": [
+    "gasto",
+    "pagamento",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Quem registra não aprova",
+    "banco": "Grava o combinado e cada pagamento",
+    "tela": "Mostra combinado, pago e a pagar"
+   },
+   "perfis": [
+    "coordenacao"
+   ],
+   "funcoes": [
+    "gasto_listar",
+    "gasto_incluir",
+    "gasto_aprovar",
+    "pagamento_incluir"
+   ]
+  },
+  {
+   "id": "planilhas",
+   "nome": "Baixar as planilhas",
+   "faixa": "equipe",
+   "col": 35,
+   "tipo": "tela",
+   "tela": 31,
+   "capitulo": "planilhas",
+   "le": [
+    "pessoa",
+    "link",
+    "meta",
+    "gasto",
+    "pagamento",
+    "aliado",
+    "cenario",
+    "membro",
+    "perfil"
+   ],
+   "grava": [
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Leva só o que o perfil vê",
+    "banco": "Registra quem baixou e o quê",
+    "tela": "Mostra as linhas de cada arquivo"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "funcoes": [
+    "planilhas_contar",
+    "planilha"
+   ]
+  },
+  {
+   "id": "paginas",
+   "nome": "Arquivo grande em partes",
+   "faixa": "regras",
+   "col": 35,
+   "tipo": "rotina",
+   "tela": null,
+   "capitulo": "planilhas",
+   "le": [
+    "pessoa"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Junta partes de 10.000 linhas",
+    "banco": "Entrega 1 parte por vez",
+    "tela": "Mostra o progresso e Cancelar"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "percebe_em": 31,
+   "explicacao": {
+    "o_que_faz": "O arquivo grande desce em partes de 10.000 linhas e se junta no aparelho.",
+    "quando_roda": "Quando a pessoa toca em Baixar.",
+    "o_que_le": "As linhas que o perfil vê, com os filtros ligados.",
+    "o_que_grava": "O registro do download no Histórico.",
+    "se_falhar": "O arquivo não é salvo incompleto. A pessoa tenta de novo."
+   },
+   "funcoes": [
+    "planilha_pagina"
+   ]
+  },
+  {
+   "id": "historico",
+   "nome": "Conferir quem fez o quê",
+   "faixa": "equipe",
+   "col": 36,
+   "tipo": "tela",
+   "tela": 32,
+   "capitulo": "planilhas",
+   "le": [
+    "auditoria",
+    "membro",
+    "conta"
+   ],
+   "grava": [],
+   "por_tras": {
+    "regras": "Senha nunca aparece no registro",
+    "banco": "Lê o registro do mais novo ao mais antigo",
+    "tela": "Filtra por ação, tipo e período"
+   },
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "semnomes"
+   ],
+   "perfil": "coordenacao",
+   "funcoes": [
+    "historico_listar"
+   ]
+  },
+  {
+   "id": "registro",
+   "nome": "Cada ação fica registrada",
+   "faixa": "banco",
+   "col": 36,
+   "tipo": "tabela",
+   "tela": null,
+   "capitulo": "planilhas",
+   "le": [],
+   "grava": [
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "O registro só aceita linha nova",
+    "banco": "Guarda quem, quando e o quê",
+    "tela": "A linha aparece no Histórico"
+   },
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "semnomes",
+    "plataforma"
+   ],
+   "percebe_em": 32,
+   "explicacao": {
+    "o_que_faz": "Toda mudança grava uma linha com a pessoa, a hora e a ação. Ninguém muda nem apaga essa linha.",
+    "quando_roda": "Junto com cada gravação.",
+    "o_que_le": "Nada.",
+    "o_que_grava": "A linha do registro.",
+    "se_falhar": "A ação também não é gravada. Uma não existe sem a outra."
+   },
+   "funcoes": [
+    "gasto_incluir"
+   ]
+  },
+  {
+   "id": "instalar",
+   "nome": "Instalar no aparelho",
+   "faixa": "equipe",
+   "col": 37,
+   "tipo": "tela",
+   "tela": 33,
+   "capitulo": "instalar",
+   "le": [],
+   "grava": [],
+   "por_tras": {
+    "regras": "Reconhece o iPhone, o Android e o computador",
+    "tela": "Mostra o botão ou os 4 passos"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "perfil": "coordenacao"
+  },
+  {
+   "id": "casca",
+   "nome": "Telas guardadas no aparelho",
+   "faixa": "regras",
+   "col": 37,
+   "tipo": "rotina",
+   "tela": null,
+   "capitulo": "instalar",
+   "le": [],
+   "grava": [],
+   "por_tras": {
+    "regras": "Guarda só as telas, nunca dado de pessoa",
+    "tela": "O aplicativo abre mais rápido"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "percebe_em": 33,
+   "explicacao": {
+    "o_que_faz": "O aplicativo guarda no aparelho as telas, a fonte e os ícones. Pessoa, número e senha nunca ficam guardados ali.",
+    "quando_roda": "Na primeira visita e a cada versão nova.",
+    "o_que_le": "Os arquivos públicos do aplicativo.",
+    "o_que_grava": "Uma cópia desses arquivos no aparelho.",
+    "se_falhar": "O aplicativo funciona pela internet, como antes."
+   }
+  },
+  {
+   "id": "sem-conexao",
+   "nome": "Abrir sem internet",
+   "faixa": "equipe",
+   "col": 38,
+   "tipo": "tela",
+   "tela": 34,
+   "capitulo": "instalar",
+   "le": [],
+   "grava": [],
+   "por_tras": {
+    "regras": "Não mostra número antigo como atual",
+    "tela": "Diz que falta conexão e tenta de novo"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "perfil": "coordenacao"
+  },
+  {
+   "id": "versao",
+   "nome": "Versão nova avisada",
+   "faixa": "avisos",
+   "col": 38,
+   "tipo": "aviso",
+   "tela": null,
+   "capitulo": "instalar",
+   "le": [],
+   "grava": [],
+   "por_tras": {
+    "regras": "Compara a versão aberta com a publicada",
+    "avisos": "Aviso Atualizar na tela",
+    "tela": "A pessoa escolhe a hora de trocar"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "percebe_em": 20,
+   "explicacao": {
+    "o_que_faz": "O aplicativo confere se há versão nova e mostra o aviso Atualizar. A pessoa toca quando terminar o que está fazendo.",
+    "quando_roda": "Enquanto o aplicativo está aberto.",
+    "o_que_le": "O número da versão publicada.",
+    "o_que_grava": "Nada.",
+    "se_falhar": "A versão aberta continua funcionando."
+   }
+  }
+ ],
+ "ligacoes": [
+  [
+   "entrar",
+   "espera"
+  ],
+  [
+   "espera",
+   "org-criar"
+  ],
+  [
+   "org-criar",
+   "senha-inicial"
+  ],
+  [
+   "senha-inicial",
+   "admins"
+  ],
+  [
+   "admins",
+   "plat-acessos"
+  ],
+  [
+   "plat-acessos",
+   "plat-historico"
+  ],
+  [
+   "plat-historico",
+   "trocar-senha"
+  ],
+  [
+   "trocar-senha",
+   "permissao"
+  ],
+  [
+   "permissao",
+   "cand-criar"
+  ],
+  [
+   "cand-criar",
+   "endereco-livre"
+  ],
+  [
+   "endereco-livre",
+   "marca"
+  ],
+  [
+   "marca",
+   "org-acessos"
+  ],
+  [
+   "org-acessos",
+   "org-convite"
+  ],
+  [
+   "org-convite",
+   "ligar"
+  ],
+  [
+   "ligar",
+   "ajustes"
+  ],
+  [
+   "ajustes",
+   "regioes"
+  ],
+  [
+   "regioes",
+   "municipios"
+  ],
+  [
+   "municipios",
+   "metas"
+  ],
+  [
+   "metas",
+   "equipe"
+  ],
+  [
+   "equipe",
+   "perfis"
+  ],
+  [
+   "perfis",
+   "convite"
+  ],
+  [
+   "convite",
+   "limite"
+  ],
+  [
+   "limite",
+   "cep"
+  ],
+  [
+   "cep",
+   "conferir"
+  ],
+  [
+   "conferir",
+   "gravar-pessoa"
+  ],
+  [
+   "gravar-pessoa",
+   "autorizacao"
+  ],
+  [
+   "autorizacao",
+   "pronto"
+  ],
+  [
+   "pronto",
+   "hoje"
+  ],
+  [
+   "hoje",
+   "numeros"
+  ],
+  [
+   "numeros",
+   "lista"
+  ],
+  [
+   "lista",
+   "arvore"
+  ],
+  [
+   "arvore",
+   "mapa"
+  ],
+  [
+   "mapa",
+   "convites"
+  ],
+  [
+   "convites",
+   "gestao"
+  ],
+  [
+   "gestao",
+   "convite-equipe"
+  ],
+  [
+   "convite-equipe",
+   "pedido-acesso"
+  ],
+  [
+   "pedido-acesso",
+   "aprovar-acesso"
+  ],
+  [
+   "aprovar-acesso",
+   "acesso-ativo"
+  ],
+  [
+   "acesso-ativo",
+   "meus-dados"
+  ],
+  [
+   "meus-dados",
+   "prazo"
+  ],
+  [
+   "prazo",
+   "aviso-exclusao"
+  ],
+  [
+   "aviso-exclusao",
+   "atender"
+  ],
+  [
+   "atender",
+   "apagado"
+  ],
+  [
+   "apagado",
+   "aliados"
+  ],
+  [
+   "aliados",
+   "cenarios"
+  ],
+  [
+   "cenarios",
+   "conta-votos"
+  ],
+  [
+   "conta-votos",
+   "gastos"
+  ],
+  [
+   "gastos",
+   "planilhas"
+  ],
+  [
+   "planilhas",
+   "paginas"
+  ],
+  [
+   "paginas",
+   "historico"
+  ],
+  [
+   "historico",
+   "registro"
+  ],
+  [
+   "registro",
+   "instalar"
+  ],
+  [
+   "instalar",
+   "casca"
+  ],
+  [
+   "casca",
+   "sem-conexao"
+  ],
+  [
+   "sem-conexao",
+   "versao"
+  ],
+  [
+   "equipe",
+   "permissao"
+  ],
+  [
+   "convites",
+   "convite"
+  ],
+  [
+   "pronto",
+   "convite"
+  ],
+  [
+   "registro",
+   "plat-historico"
+  ],
+  [
+   "atender",
+   "registro"
+  ],
+  [
+   "aliados",
+   "conta-votos"
+  ],
+  [
+   "trocar-senha",
+   "entrar"
+  ]
+ ]
+}
