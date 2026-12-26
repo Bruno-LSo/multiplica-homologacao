@@ -51,7 +51,7 @@ A tela "Equipe" aparece em 2 passos. Por isso a jornada tem 35 passos com tela e
 
 ## Aplicativo instalável
 
-Nome: "Homologação Multiplica". O `sw.js` guarda 6 arquivos públicos: a página, o manifesto e 4 ícones. Nunca guarda resposta do banco nem o que a pessoa escreve. O `scope` é a pasta da página. Com versão nova, a página mostra "Atualizar".
+Nome: "Homologação Multiplica". O `sw.js` guarda 6 arquivos públicos: a página, o manifesto e 4 ícones. Nunca guarda resposta do banco nem o que a pessoa escreve. O `scope` é a pasta da página. Com versão nova, a página mostra "Atualizar". Sem rede, o topo mostra "Sem rede", as telas continuam e o comentário espera a rede voltar.
 
 A política de segurança (CSP) só deixa rodar o código desta página, por hash. A única saída para a rede é o envio de comentário.
 
@@ -70,7 +70,7 @@ node ferramentas/embutir_web.mjs <pasta do repositório da Multiplica>
 py -3.12 montar.py
 ```
 
-O `embutir_web.mjs` só lê o repositório da Multiplica. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. Ele troca nomes que lembram pessoa ou entidade real, o domínio, a lista de partidos e o endereço de produção. Se um trecho a trocar não existe mais, ele para.
+O `embutir_web.mjs` só lê o repositório da Multiplica. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. A versão 1.0 usa o commit `15347ee`, de 26/12/2026. Ele troca nomes que lembram pessoa ou entidade real, o domínio, a lista de partidos e o endereço de produção. Se um trecho a trocar não existe mais, ele para.
 
 ## Como testar
 
