@@ -13,9 +13,13 @@ RAIZ = Path(__file__).resolve().parent.parent
 # Com servidor local, 2 a 5 de cada 16 carregamentos travavam antes de o pedido sair do Chromium.
 ORIGEM = 'https://homologacao.teste'
 CHAVE = 'multiplica-homologacao-v1'
-# a tela do produto chegou em toda moldura à vista
-CHEGOU = """() => S._palcoCartao || (() => { const f = [...document.querySelectorAll('.moldura iframe')]; return f.length > 0 && f.every((x) => { const d = x.contentDocument;
-  return d && d.documentElement && d.documentElement.dataset.produtoPronto === '1' && d.location.search.includes('vez=' + S.quadro.vez); }); })()"""
+# A página já desenhou o passo atual (a troca é animada) e a tela do produto chegou, com texto, em toda moldura à vista.
+CHEGOU = """() => { const atual = document.querySelector('#caminho-lista .caminho-passo.atual');
+  if (!atual || atual.dataset.arg !== S.passoAtual) return false;
+  if (S._palcoCartao) return true;
+  const f = [...document.querySelectorAll('.moldura iframe')];
+  return f.length > 0 && f.every((x) => { const d = x.contentDocument;
+    return d && d.body && d.documentElement.dataset.produtoPronto === '1' && d.location.search.includes('vez=' + S.quadro.vez) && d.body.innerText.trim().length > 30; }); }"""
 
 
 def aguardar(pg, expressao, limite=15):

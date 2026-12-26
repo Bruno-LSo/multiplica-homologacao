@@ -1,5 +1,5 @@
 # testes/test_revisores.py
-# 2 revisores no mesmo navegador: nome de exibição, registros separados por revisor, fila com o revisor do item,
+# 3 revisores no mesmo navegador: nome de exibição, registros separados por revisor, fila com o revisor do item,
 # "Não sou eu" e migração do item antigo. Chromium do Playwright, 1 navegador só; o envio é simulado (nada sai para a rede).
 import json
 import subprocess
@@ -11,12 +11,12 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / 'ferramentas'))
-from olhar import ORIGEM, servir  # noqa: E402
+from olhar import ORIGEM, aguardar, servir  # noqa: E402
 
-CHAVE = 'pericias-homologacao-v1'
-CHAVE_COM = 'pericias-homologacao-comentarios-v1'
+CHAVE = 'multiplica-homologacao-v1'
+CHAVE_COM = 'multiplica-homologacao-comentarios-v1'
 URL_COM = 'https://jhfqcuabjbcxxftuqnpi.supabase.co/rest/v1/rpc/homologacao_registrar_comentario'
-ESTADO = {'guiaVisto': True, 'tema': 'claro', 'perfil': 'perito', 'plataforma': 'web', 'homologarAberto': True}
+ESTADO = {'guiaVisto': True, 'tema': 'claro', 'perfil': 'todos', 'plataforma': 'web', 'homologarAberto': True}
 
 
 @pytest.fixture(scope='module')
@@ -61,41 +61,41 @@ def abrir(pg, r=None, hash_='tela-3'):
 
 def registrar(pg, tipo, texto=''):
     pg.click(f'#homologar [data-acao="comentar"][data-arg="{tipo}"]')
-    pg.wait_for_function("document.getElementById('janela').open")
+    aguardar(pg, "document.getElementById('janela').open")
     if texto:
         pg.fill('#com-texto', texto)
     pg.click('#janela [type="submit"]')
-    pg.wait_for_selector('#janela .alerta-ok, #janela .alerta-aviso', timeout=10000)
+    pg.wait_for_selector('#janela .alerta-ok, #janela .alerta-info', timeout=10000)
     pg.click('#janela-fechar')
-    pg.wait_for_function("!document.getElementById('janela').open")
+    aguardar(pg, "!document.getElementById('janela').open")
 
 
 def situacao(pg):
     return pg.locator('#homologar .hom-situacao:not(.hom-quem) b').inner_text()
 
 
-def test_nome_de_exibicao_de_rafa_e_elaine(pagina):
+def test_nome_de_exibicao_dos_revisores(pagina):
     modelo = json.loads((RAIZ / 'modelo' / 'produto.json').read_text(encoding='utf-8'))
-    assert modelo['comentarios']['revisores'] == {'rafa': 'Rafa Fabris', 'elaine': 'Elaine'}
-    abrir(pagina, 'elaine')
-    assert pagina.evaluate("[nomeRevisor('rafa'), nomeRevisor('elaine'), nomeRevisor('outra'), nomeRevisor('Maria Souza')]") == ['Rafa Fabris', 'Elaine', 'outra', 'Maria Souza']
-    assert pagina.locator('#homologar .hom-quem').inner_text().startswith('Registrando como Elaine.')
-    abrir(pagina, 'rafa')
-    assert 'Registrando como Rafa Fabris.' in pagina.locator('#homologar .hom-quem').inner_text()
+    assert modelo['comentarios']['revisores'] == {'bruno': 'Bruno', 'vinicius': 'Vinicius', 'priscilla': 'Priscilla'}
+    abrir(pagina, 'vinicius')
+    assert pagina.evaluate("[nomeRevisor('bruno'), nomeRevisor('vinicius'), nomeRevisor('priscilla'), nomeRevisor('outra'), nomeRevisor('Maria Souza')]") == ['Bruno', 'Vinicius', 'Priscilla', 'outra', 'Maria Souza']
+    assert pagina.locator('#homologar .hom-quem').inner_text().startswith('Registrando como Vinicius.')
+    abrir(pagina, 'bruno')
+    assert 'Registrando como Bruno.' in pagina.locator('#homologar .hom-quem').inner_text()
     pagina.click('#homologar [data-acao="comentar"][data-arg="comentario"]')
-    assert 'Registrando como Rafa Fabris.' in pagina.locator('#janela .com-quem').inner_text()
+    assert 'Registrando como Bruno.' in pagina.locator('#janela .com-quem').inner_text()
     assert pagina.locator('#janela [data-acao="nao-sou-eu"]').count() == 1
     assert pagina.locator('#com-nome').count() == 0
 
 
 def test_lista_separada_por_revisor_no_mesmo_navegador(pagina):
-    abrir(pagina, 'rafa')
+    abrir(pagina, 'bruno')
     registrar(pagina, 'aprovo')
-    registrar(pagina, 'comentario', 'Comentário da Rafa.')
+    registrar(pagina, 'comentario', 'Comentário de Bruno.')
     assert situacao(pagina) == 'aprovada'
     assert pagina.evaluate('meusItens().length') == 2
-    abrir(pagina, 'elaine')
-    assert pagina.evaluate('C.revisor') == 'elaine'
+    abrir(pagina, 'vinicius')
+    assert pagina.evaluate('C.revisor') == 'vinicius'
     assert pagina.evaluate('meusItens().length') == 0
     assert situacao(pagina) == 'sem resposta'
     assert 'Nenhum registro seu' in pagina.inner_text('#homologar .hom-lista')
@@ -103,51 +103,51 @@ def test_lista_separada_por_revisor_no_mesmo_navegador(pagina):
     pagina.evaluate("ACOES['meus-comentarios']()")
     assert 'Nenhum comentário ainda' in pagina.inner_text('#janela-corpo')
     pagina.click('#janela-fechar')
-    assert 'Revisor: Elaine.' in pagina.evaluate('textoComentarios()')
-    assert 'Comentário da Rafa' not in pagina.evaluate('textoComentarios()')
-    registrar(pagina, 'ajuste', 'Ajuste da Elaine.')
+    assert 'Revisor: Vinicius.' in pagina.evaluate('textoComentarios()')
+    assert 'Comentário de Bruno' not in pagina.evaluate('textoComentarios()')
+    registrar(pagina, 'ajuste', 'Ajuste de Vinicius.')
     assert situacao(pagina) == 'ajuste pedido'
-    abrir(pagina, 'rafa')
+    abrir(pagina, 'bruno')
     assert pagina.evaluate('meusItens().length') == 2
     assert situacao(pagina) == 'aprovada'
     assert '2 registros seus' in pagina.inner_text('#homologar .hom-lista')
     pagina.evaluate("ACOES['meus-comentarios']()")
-    assert pagina.locator('#janela .janela-corpo > p').first.inner_text().startswith('2 comentários, como Rafa Fabris.')
+    assert pagina.locator('#janela .janela-corpo > p').first.inner_text().startswith('2 comentários, como Bruno.')
     pagina.click('#janela-fechar')
     t = pagina.evaluate('textoComentarios()')
-    assert 'Revisor: Rafa Fabris.' in t and 'Comentário da Rafa' in t and 'Ajuste da Elaine' not in t
+    assert 'Revisor: Bruno.' in t and 'Comentário de Bruno' in t and 'Ajuste de Vinicius' not in t
     revisores = [c['p_revisor'] for c in pagina.modo['corpos']]
-    assert revisores == ['rafa', 'rafa', 'elaine']
+    assert revisores == ['bruno', 'bruno', 'vinicius']
     guardado = json.loads(pagina.evaluate(f"localStorage.getItem('{CHAVE_COM}')"))
-    assert [c['revisor'] for c in guardado['lista']] == ['rafa', 'rafa', 'elaine']
+    assert [c['revisor'] for c in guardado['lista']] == ['bruno', 'bruno', 'vinicius']
 
 
 def test_fila_reenviada_com_o_revisor_do_item(pagina):
-    abrir(pagina, 'rafa')
+    abrir(pagina, 'bruno')
     pagina.modo['offline'] = True
     registrar(pagina, 'comentario', 'Guardado sem conexão.')
-    assert pagina.evaluate("C.lista.filter(c => c.situacao === 'fila').map(c => c.revisor)") == ['rafa']
+    assert pagina.evaluate("C.lista.filter(c => c.situacao === 'fila').map(c => c.revisor)") == ['bruno']
     pagina.modo['offline'] = False
-    abrir(pagina, 'elaine')
+    abrir(pagina, 'vinicius')
     pagina.evaluate('clearTimeout(C.timer); reenviarFila()')
-    pagina.wait_for_function("C.lista.filter(c => c.situacao === 'fila').length === 0", timeout=10000)
-    assert [c['p_revisor'] for c in pagina.modo['corpos']] == ['rafa']
-    assert pagina.evaluate('C.revisor') == 'elaine'
+    aguardar(pagina, "C.lista.filter(c => c.situacao === 'fila').length === 0")
+    assert [c['p_revisor'] for c in pagina.modo['corpos']] == ['bruno']
+    assert pagina.evaluate('C.revisor') == 'vinicius'
 
 
 def test_nao_sou_eu(pagina):
-    abrir(pagina, 'rafa')
+    abrir(pagina, 'bruno')
     # no painel Homologar: pede o nome na janela única
     pagina.click('#homologar [data-acao="nao-sou-eu"]')
-    pagina.wait_for_function("document.getElementById('janela').open")
+    aguardar(pagina, "document.getElementById('janela').open")
     assert pagina.inner_text('#janela-titulo') == 'Quem está registrando'
     pagina.click('#janela [type="submit"]')
     assert 'Digite o seu nome.' in pagina.inner_text('#janela-corpo')
-    pagina.fill('#com-nome', '  Elaine   Teste ')
+    pagina.fill('#com-nome', '  Pessoa   Teste ')
     pagina.click('#janela [type="submit"]')
-    pagina.wait_for_function("!document.getElementById('janela').open")
-    assert pagina.evaluate('C.revisor') == 'Elaine Teste'
-    assert 'Registrando como Elaine Teste.' in pagina.inner_text('#homologar .hom-quem')
+    aguardar(pagina, "!document.getElementById('janela').open")
+    assert pagina.evaluate('C.revisor') == 'Pessoa Teste'
+    assert 'Registrando como Pessoa Teste.' in pagina.inner_text('#homologar .hom-quem')
     # na janela de comentário: troca a linha pelo campo "Seu nome", e o registro sai com o nome digitado
     pagina.click('#homologar [data-acao="comentar"][data-arg="ajuste"]')
     pagina.click('#janela [data-acao="nao-sou-eu"]')
@@ -167,14 +167,14 @@ def test_nao_sou_eu(pagina):
 def test_migracao_de_item_antigo_sem_o_campo(pagina):
     antigo = {'id': 'c1', 'alvo_tipo': 'tela', 'alvo_id': '3', 'alvo_nome': 'Tela 3, Hoje', 'plataforma': 'web', 'tipo': 'aprovo',
               'texto': 'Aprovo.', 'versao': '0.4', 'quando': '2026-12-07T10:00:00Z', 'situacao': 'recebido', 'numero': '7'}
-    pagina.evaluate(f"localStorage.setItem('{CHAVE_COM}', JSON.stringify({json.dumps({'lista': [antigo], 'revisor': 'rafa'})}))")
-    abrir(pagina, 'elaine')
+    pagina.evaluate(f"localStorage.setItem('{CHAVE_COM}', JSON.stringify({json.dumps({'lista': [antigo], 'revisor': 'bruno'})}))")
+    abrir(pagina, 'vinicius')
     guardado = json.loads(pagina.evaluate(f"localStorage.getItem('{CHAVE_COM}')"))
-    assert guardado['lista'][0]['revisor'] == 'rafa'
+    assert guardado['lista'][0]['revisor'] == 'bruno'
     assert guardado['lista'][0]['numero'] == '7'
-    assert guardado['revisor'] == 'elaine'
+    assert guardado['revisor'] == 'vinicius'
     assert situacao(pagina) == 'sem resposta'
-    abrir(pagina, 'rafa')
+    abrir(pagina, 'bruno')
     assert situacao(pagina) == 'aprovada'
 
 

@@ -19,7 +19,7 @@ const ler = (...p) => readFileSync(path.join(WEB, ...p), 'utf8').replace(/\r\n/g
 
 // Dado fictício com domínio "example", sem nome que lembre pessoa, entidade ou revisor real.
 const NOMES = [
-  ['exemplo.com.br', 'multiplica.example'], ['Frente Cidade Viva', 'Frente Exemplo'], ['frente-cidade-viva', 'frente-exemplo'],
+  ['exemplo.com.br', 'multiplica.example'], ['maria@gmail.com', 'maria@multiplica.example'], ['Frente Cidade Viva', 'Frente Exemplo'], ['frente-cidade-viva', 'frente-exemplo'],
   ['Paula Souza', 'Paula Serrano'], ['paula-souza', 'paula-serrano'], ['Caio Prado', 'Caio Prata'], ['caio-prado', 'caio-prata'],
   ['João Mendes', 'João Meireles'], ['joao-mendes', 'joao-meireles'], ['Bruno', 'Breno'], ['bruno', 'breno'],
   ['Vinícius', 'Valter'], ['vinicius', 'valter'], ['Priscila', 'Patrícia'], ['priscila', 'patricia']
@@ -37,7 +37,7 @@ const AJUSTES = {
     t = trocar(a, t, /sb_publishable_\w+/.exec(t)[0], '');
     return trocar(a, t, "export const MODO = lerModo();", "export const MODO = 'exemplo';");
   },
-  'referencias.js': (t, a) => trocar(a, t, /export const PARTIDOS = \[\n[\s\S]*?\n\];/.exec(t)[0], "export const PARTIDOS = [['PEX', 'PARTIDO EXEMPLO', '98'], ['PNX', 'PARTIDO NOVO EXEMPLO', '97']];"),
+  'referencias.js': (t, a) => trocar(a, t, /export const PARTIDOS = \[\n[\s\S]*?\n\];/.exec(t)[0], "export const PARTIDOS = [['PEX', 'PARTIDO EXEMPLO', '98'], ['PNX', 'PARTIDO DE TESTE', '97']];"),
   // o service worker é o desta página, não o do produto
   'servico.js': (t, a) => trocar(a, t, "if (!('serviceWorker' in navigator)) return;", 'return;'),
   'componentes/instalar.js': (t, a) => trocar(a, trocar(a, t, "navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches", 'quadro.instalado'),

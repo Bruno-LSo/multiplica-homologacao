@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, mapa, aplicativo. O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios).
+#      comentarios, navegacao, caminho, aplicativo (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios).
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
 # O serviço de comentários é sempre simulado: nenhum pedido sai para a rede. Pedido para fora da página é falha.
 import json
@@ -195,7 +195,7 @@ MEDIR_TELA = r"""() => [...document.querySelectorAll('.moldura-caixa')].filter((
   }
   const raiz = d.scrollingElement;
   return { plat: f.dataset.plat, escala: +s.toFixed(3), dentro: v.innerWidth + 'x' + v.innerHeight, menor: +menor.toFixed(2), qual, rolaLado: raiz.scrollWidth > raiz.clientWidth + 1,
-    texto: d.body.innerText.replace(/\s+/g, ' ').trim(), erro: !!d.querySelector('[role=alert]:not(:empty)') };
+    texto: d.body.innerText.replace(/\s+/g, ' ').trim(), erro: !!d.querySelector('[role=alert]:not(:empty)'), recusa: !!d.querySelector('[data-estado="sem-permissao"]') };
 })"""
 
 
@@ -218,7 +218,7 @@ def conferir_tela(pv, pg, onde, sem_permissao=False):
         pv.conferir(not t['rolaLado'], f"{onde}: a tela rola para o lado, {t['plat']} {t['dentro']}")
         pv.conferir(len(t['texto']) > 30, f"{onde}: tela sem texto: {t['texto']!r}")
         if not sem_permissao:
-            pv.conferir('Sem permissão' not in t['texto'], f'{onde}: a tela diz Sem permissão')
+            pv.conferir(not t['recusa'] and 'Esta tela não está no seu perfil' not in t['texto'], f'{onde}: a tela não abre para o perfil')
     return ts
 
 
@@ -620,7 +620,7 @@ def navegacao(b, con, filtro):
     pg.wait_for_timeout(600)
     d['depois_de_entrar'] = pg.evaluate('[telaDaRota(), S.quadro.perfil]')
     d['texto_depois_de_entrar'] = pg.evaluate(MEDIR_TELA)[0]['texto'][:160]
-    pv.conferir(d['depois_de_entrar'] == [20, 'lideranca'] and 'Sem permissão' not in d['texto_depois_de_entrar'], f'entrar pela tela: {d}')
+    pv.conferir(d['depois_de_entrar'] == [20, 'lideranca'] and not pg.evaluate(MEDIR_TELA)[0]['recusa'], f'entrar pela tela: {d}')
     # perfil escolhido: só as telas dele; link de tela de outro perfil volta para a jornada completa com aviso
     pg.select_option('#sel-perfil', 'plataforma')
     aguardar(pg, 'telaDaRota() === 3')

@@ -1,6 +1,6 @@
 # testes/test_identidade.py
 # Identidade própria num lugar só (modelo/identidade.json e o bloco "Identidade" de src/estilo.css), contraste dos pares,
-# fonte única (IBM Plex Sans) e a HoldUp só na linha de autoria.
+# fonte única (Geist) e a HoldUp só na linha de autoria.
 import json
 import re
 import subprocess
@@ -38,18 +38,19 @@ def lum(c):
 
 
 def razao(frente, fundo, tema):
-    base = CORES['--superficie'][tema]
-    fu = rgb(CORES[fundo][tema], base) if fundo in CORES else rgb(fundo)
-    fr = rgb(CORES[frente][tema], CORES[fundo][tema] if fundo in CORES else base)
+    # a mesa e o vidro ficam sobre o fundo da página; o resto, sobre a superfície
+    base = CORES['--fundo' if fundo in ('--mesa', '--vidro') else '--superficie'][tema]
+    fu = rgb(CORES[fundo][tema], base)
+    fr = rgb(CORES[frente][tema])
     a, b = sorted((lum(fr), lum(fu)), reverse=True)
     return (a + 0.05) / (b + 0.05)
 
 
-ESTADOS = ['no_prazo', 'vence_breve', 'vencido', 'sem_leitura', 'concluido', 'fixo', 'variavel', 'calculado', 'redigido', 'julgamento']
-CAMADAS = ['tribunal', 'regras', 'banco', 'avisos', 'tela']
+ESTADOS = ['info', 'alerta', 'erro', 'bom']
+CAMADAS = ['fora', 'regras', 'banco', 'avisos', 'tela']
 # (frente, fundo, mínimo, uso)
-PARES = ([('--texto', f, 4.5, 'texto') for f in ['--fundo', '--superficie', '--superficie-2', '--mesa']]
-         + [('--texto-suave', f, 4.5, 'texto suave') for f in ['--fundo', '--superficie', '--superficie-2', '--mesa']]
+PARES = ([('--texto', f, 4.5, 'texto') for f in ['--fundo', '--superficie', '--superficie-2', '--mesa', '--vidro']]
+         + [('--texto-suave', f, 4.5, 'texto suave') for f in ['--fundo', '--superficie', '--superficie-2', '--mesa', '--vidro']]
          + [('--primario-texto', '--primario', 4.5, 'botão principal'), ('--acento', '--superficie', 4.5, 'link e passo atual'),
             ('--acento', '--fundo', 4.5, 'link'), ('--acento', '--acento-suave', 4.5, 'item ativo')]
          + [(f'--{e}', f'--{e}-fundo', 4.5, 'estado no próprio fundo') for e in ESTADOS]
@@ -84,16 +85,18 @@ def test_contraste_dos_pares(capsys):
     assert falhas == []
 
 
-def test_fonte_unica_sem_sora():
-    # palavra inteira: "Transmissora" (nome fictício de empresa) não conta
-    assert not re.search(r'sora', (RAIZ / 'index.html').read_text(encoding='utf-8'), re.I)
-    for arq in list((RAIZ / 'src').rglob('*')) + [RAIZ / 'montar.py']:
-        if arq.is_file():
-            assert not re.search(r'sora', arq.read_text(encoding='utf-8'), re.I), arq
-    fontes = sorted(p.name for p in (RAIZ / 'fonts').glob('*.woff2'))
-    assert fontes == sorted(f'ibm-plex-sans-{s}-{w}-normal.woff2' for s in ('latin', 'latin-ext') for w in (400, 500, 600))
-    familias = set(re.findall(r'font-family:\s*"([^"]+)"', CSS))
-    assert familias == {'IBM Plex Sans'}
+def test_fonte_unica():
+    assert sorted(p.name for p in (RAIZ / 'fonts').glob('*.woff2')) == ['Geist-Variable.woff2']
+    assert (RAIZ / 'fonts' / 'LICENCA-Geist-OFL.txt').is_file()
+    fonte = (RAIZ / 'src' / 'fonte.css').read_text(encoding='utf-8')
+    assert set(re.findall(r'font-family:\s*"([^"]+)"', fonte)) == {'Geist'}
+    # fora do bloco da identidade, a fonte vem sempre da variável
+    assert set(re.findall(r'font-family:\s*([^;]+);', montar.bloco_identidade(CSS)[1])) == {'var(--fonte)'}
+
+
+def test_nada_da_identidade_do_molde():
+    t = (RAIZ / 'index.html').read_text(encoding='utf-8')
+    assert not re.search(r'ibm plex|per[ií]cia|\bsora\b', t, re.I)
 
 
 def test_nenhum_arquivo_da_holdup():
@@ -103,11 +106,11 @@ def test_nenhum_arquivo_da_holdup():
 
 def test_holdup_so_na_linha_de_autoria():
     t = (RAIZ / 'index.html').read_text(encoding='utf-8')
-    # no arquivo, o nome aparece 1 vez: no modelo, como assinatura; a tela mostra essa linha só em "Mais" e em "Minha conta, Sobre"
+    # no arquivo, o nome aparece 1 vez: no modelo, como assinatura; a tela mostra essa linha só no fim de "Mais"
     assert t.count('HoldUp') == 1 and '"assinatura":"Desenvolvido pela HoldUp"' in t
     js = '\n'.join((RAIZ / 'src' / f).read_text(encoding='utf-8') for f in montar.ORDEM_JS)
     usos = re.findall(r'P\.assinatura', js)
-    assert len(usos) == 2
+    assert len(usos) == 1
     assert 'holdup' not in js.lower()
 
 

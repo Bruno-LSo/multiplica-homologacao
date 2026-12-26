@@ -160,6 +160,13 @@ def validar(m):
     return erros
 
 
+def validar_origem(pasta=PRODUTO):
+    """O código das telas é o que ferramentas/embutir_web.mjs gravou: ninguém o mudou à mão."""
+    origem = json.loads((pasta / 'origem.json').read_text(encoding='utf-8'))
+    return [f'produto/{nome} difere de origem.json; rode ferramentas/embutir_web.mjs' for nome, soma in origem['arquivos'].items()
+            if hashlib.sha256((pasta / nome).read_bytes()).hexdigest() != soma]
+
+
 def bloco_identidade(css):
     """Lê o bloco "Identidade" de src/estilo.css: {tema: {variável: valor}}."""
     ini, fim = css.index('/* ===== Identidade: início'), css.index('/* ===== Identidade: fim')
@@ -286,14 +293,16 @@ def politica(estilos, codigos, url_comentarios):
 def montar():
     m = carregar()
     css = (SRC / 'estilo.css').read_text(encoding='utf-8')
-    erros = validar(m) + validar_identidade(m['identidade'], css)
+    erros = validar(m) + validar_identidade(m['identidade'], css) + validar_origem()
     if erros:
         for e in erros:
             print('ERRO no modelo:', e, file=sys.stderr)
         return 1
     prod = m['produto']
     svg, faixas = gerar_svg(m)
-    modelo_js = {'produto': prod, 'telas': m['telas'], 'fluxo': m['fluxo'], 'banco': m['banco'], 'ecossistema': m['ecossistema'], 'identidade': m['identidade']}
+    # os nomes das funções do banco ficam no modelo, para ferramentas/conferir_banco.py; a página não os mostra
+    fluxo = {**m['fluxo'], 'passos': [{k: v for k, v in p.items() if k != 'funcoes'} for p in m['fluxo']['passos']]}
+    modelo_js = {'produto': prod, 'telas': m['telas'], 'fluxo': fluxo, 'banco': m['banco'], 'ecossistema': m['ecossistema'], 'identidade': m['identidade']}
 
     def uri(caminho, tipo):
         return f'data:{tipo};base64,' + base64.b64encode(caminho.read_bytes()).decode('ascii')

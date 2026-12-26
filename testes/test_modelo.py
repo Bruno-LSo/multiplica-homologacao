@@ -1,8 +1,13 @@
 # testes/test_modelo.py
-# Coerência do modelo único: telas, passos, ligações e tabelas.
+# Coerência do modelo único: telas, passos, ligações, tabelas, perfis e textos. Erro no modelo para a montagem.
+import copy
 import json
+import re
+import shutil
 import sys
 from pathlib import Path
+
+import pytest
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
@@ -12,152 +17,139 @@ M = montar.carregar()
 TELAS = {t['numero']: t for t in M['telas']}
 TABELAS = {t['nome'] for t in M['banco']['tabelas']}
 PASSOS = {p['id']: p for p in M['fluxo']['passos']}
-PERFIS = {p['id'] for p in M['produto']['perfis']}
+PERFIS = {p['id']: p for p in M['produto']['perfis']}
+FORNECEDORES = {'supabase', 'cloudflare', 'viacep', 'github', 'google', 'apple', 'microsoft', 'postgres', 'claude', 'openai', 'anthropic', 'gemini'}
 
 
-def test_montar_valida_sem_erro():
+def palavras(texto):
+    return set(re.findall(r'[a-zà-ú]+', texto.lower()))
+
+
+def test_modelo_sem_erro():
     assert montar.validar(M) == []
 
 
-def test_toda_tela_citada_por_passo_existe():
-    citadas = {p['tela'] for p in PASSOS.values() if p['tela'] is not None}
-    assert citadas <= set(TELAS), citadas - set(TELAS)
+def test_contagens(capsys):
+    fl = M['fluxo']
+    com_tela = [p for p in PASSOS.values() if p['tela'] is not None]
+    medido = (len(TELAS), len(PASSOS), len(com_tela), len(fl['ligacoes']), len(TABELAS), len(fl['capitulos']), len(PERFIS))
+    with capsys.disabled():
+        print('\ntelas %d, passos %d (com tela %d), ligações %d, tabelas %d, capítulos %d, perfis %d' % medido)
+    assert medido == (34, 56, 35, 62, 42, 10, 7)
+
+
+def test_toda_tela_citada_por_passo_existe_e_toda_tela_tem_passo():
+    assert {p['tela'] for p in PASSOS.values() if p['tela'] is not None} == set(TELAS)
 
 
 def test_todo_passo_tem_tela_ou_explicacao_completa():
     for p in PASSOS.values():
         if p['tela'] is None:
-            exp = p.get('explicacao') or {}
-            faltam = [k for k in montar.CAMPOS_EXPLICACAO if not str(exp.get(k, '')).strip()]
+            faltam = [k for k in montar.CAMPOS_EXPLICACAO if not str((p.get('explicacao') or {}).get(k, '')).strip()]
             assert not faltam, f"{p['id']} sem {faltam}"
 
 
 def test_toda_tabela_citada_por_passo_existe():
-    for p in PASSOS.values():
-        for t in p['le'] + p['grava']:
-            assert t in TABELAS, f"{p['id']} cita {t}"
-
-
-def test_toda_tela_tem_ao_menos_um_perfil_valido():
-    for t in TELAS.values():
-        assert t['perfis'], t['numero']
-        assert set(t['perfis']) <= PERFIS
+    assert {t for p in PASSOS.values() for t in p['le'] + p['grava']} <= TABELAS
 
 
 def test_nenhuma_ligacao_aponta_para_passo_inexistente():
-    for a, b in M['fluxo']['ligacoes']:
-        assert a in PASSOS and b in PASSOS, (a, b)
+    assert {x for par in M['fluxo']['ligacoes'] for x in par} <= set(PASSOS)
 
 
-def test_fluxo_cobre_e0_a_e13_e_os_passos_pedidos():
-    # o código da etapa fica no campo "etapa" (aparece no "?"), nunca no nome
-    etapas = sorted(p['etapa'] for p in PASSOS.values() if p.get('etapa'))
-    assert etapas == sorted(f'E{k}' for k in range(14))
-    nomes = ' | '.join(p['nome'] for p in PASSOS.values())
-    for termo in ['Conectar o tribunal', 'Pedido de código', 'Leitura diária', 'Diário da Justiça', 'Fila de avisos', 'formato do tribunal']:
-        assert termo in nomes, termo
+def test_cada_perfil_ve_so_as_proprias_telas():
+    for t in TELAS.values():
+        assert t['perfis'] and set(t['perfis']) <= set(PERFIS), t['numero']
+    for i, p in PERFIS.items():
+        assert i in TELAS[p['tela_inicial']]['perfis'], i
+    # passo com tela só aparece para perfil que abre a tela
+    for p in PASSOS.values():
+        if p['tela'] is not None:
+            assert set(p['perfis']) <= set(TELAS[p['tela']]['perfis']), p['id']
 
 
-# nome de fornecedor ou de serviço de fora não entra no nome de passo nem de capítulo
-FORNECEDORES = ['viacep', 'djen', 'comunica', 'eproc', 'pje', 'esaj', 'projudi', 'supabase', 'claude', 'openai', 'google', 'apple',
-                'firebase', 'onesignal', 'github', 'cloudflare', 'stripe', 'holdup', 'api']
+def test_telas_e_passos_de_cada_perfil(capsys):
+    medido = {i: (sum(i in p['perfis'] for p in PASSOS.values()), sum(i in p['perfis'] and p['tela'] is not None for p in PASSOS.values())) for i in PERFIS}
+    with capsys.disabled():
+        print('\npassos e passos com tela por perfil:', medido)
+    assert medido == {'plataforma': (15, 8), 'organizacao': (19, 11), 'coordenacao': (41, 23), 'lideranca': (18, 9), 'semnomes': (22, 14), 'convidado': (10, 3), 'apoiador': (7, 2)}
+
+
+def test_capitulos_na_ordem_do_uso():
+    assert [c['id'] for c in M['fluxo']['capitulos']] == ['organizacao', 'candidatura', 'preparar', 'convite', 'rede', 'acesso', 'exclusao', 'votos', 'planilhas', 'instalar']
+    assert sorted(x for c in M['fluxo']['capitulos'] for x in c['passos']) == sorted(PASSOS)
 
 
 def test_nome_de_passo_e_de_capitulo_em_linguagem_do_cliente():
-    import re
-    nomes = [p['nome'] for p in PASSOS.values()] + [c['nome'] for c in M['fluxo']['capitulos']]
-    for n in nomes:
-        assert not re.match(r'^[A-Za-z]\d', n), f'código de etapa no nome: {n}'
-        palavras = set(re.findall(r'[a-zà-ú]+', n.lower()))
-        assert not palavras & set(FORNECEDORES), f'fornecedor no nome: {n}'
-    assert len(PASSOS) == 65
-
-
-# fornecedor nosso só aparece na Parte técnica, aba Ecossistema; nome de sistema do tribunal (eproc, PJe, DJEN) pode aparecer
-NOSSOS = ['viacep', 'supabase', 'claude', 'openai', 'google', 'apple', 'firebase', 'onesignal', 'github', 'cloudflare', 'stripe']
+    for n in [p['nome'] for p in PASSOS.values()] + [c['nome'] for c in M['fluxo']['capitulos']] + [t['nome'] for t in TELAS.values()]:
+        assert not re.match(r'^[A-Za-z]\d', n), f'código no nome: {n}'
+        assert not palavras(n) & (FORNECEDORES | {'api', 'holdup', 'rpc', 'token', 'backend'}), n
 
 
 def test_fornecedor_nosso_so_no_ecossistema():
-    import re
     achados = []
 
     def andar(v, onde):
         if isinstance(v, dict):
             for k, x in v.items():
-                if k != 'id':
-                    andar(x, f'{onde}.{k}')
+                andar(x, f'{onde}.{k}')
         elif isinstance(v, list):
             for i, x in enumerate(v):
                 andar(x, f'{onde}[{i}]')
-        elif isinstance(v, str) and v not in PASSOS and '://' not in v:
-            if set(re.findall(r'[a-zà-ú]+', v.lower())) & set(NOSSOS):
-                achados.append(f'{onde}: {v[:80]}')
+        elif isinstance(v, str) and '://' not in v and palavras(v) & FORNECEDORES:
+            achados.append(f'{onde}: {v[:80]}')
     for chave, valor in M.items():
         if chave != 'ecossistema':
             andar(valor, chave)
     assert not achados, achados
 
 
-def test_telas_da_parte_1_e_da_parte_2():
-    assert sorted(n for n, t in TELAS.items() if t['parte'] == 1) == [1, 2, 3, 4, 5, 6, 11]
-    assert sorted(n for n, t in TELAS.items() if t['parte'] == 2) == [7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18]
-
-
-def test_requisitos_marcados_como_exemplo():
-    for r in M['ecossistema']['requisitos_arquivo']:
-        assert r['conferido'] == 'exemplo, a conferir na fonte'
-
-
-def test_nome_do_produto_num_lugar_so():
-    nome = M['produto']['nome']
-    outros = [n for n in ['telas', 'fluxo', 'banco', 'ecossistema', 'dados'] if nome in json.dumps(M[n], ensure_ascii=False)]
-    assert outros == []
-
-
-def test_contagens(capsys):
-    fl = M['fluxo']
-    with capsys.disabled():
-        print(f"\ntelas {len(TELAS)}, passos {len(PASSOS)}, ligações {len(fl['ligacoes'])}, tabelas {len(TABELAS)}")
-    assert (len(TELAS), len(PASSOS), len(fl['ligacoes']), len(TABELAS)) == (18, 65, 73, 78)
-
-
-def test_toda_tela_tem_passo_e_ajuda_em_cada_secao():
-    com_passo = {p['tela'] for p in PASSOS.values() if p['tela'] is not None}
+def test_toda_secao_tem_ajuda_completa():
     for n, t in TELAS.items():
-        assert n in com_passo, f'tela {n} sem passo no fluxo'
         assert t['secoes'], n
         for s in t['secoes']:
-            aj = s.get('ajuda') or {}
-            assert all(str(aj.get(k, '')).strip() for k in ('o_que_e', 'como_preencher', 'exemplo')), (n, s['id'])
+            assert all(str(s.get('ajuda', {}).get(k, '')).strip() for k in ('o_que_e', 'como_preencher', 'exemplo')), (n, s['id'])
 
 
-def test_parametros_com_ato_link_e_vigencia():
-    ps = M['parametros']
-    assert len(ps) == 72
-    for p in ps:
-        assert p['ato'].strip() and p['link'].startswith('https://'), p['id']
-        assert not p['inicio'] or not p['fim'] or p['inicio'] <= p['fim'], p['id']
-
-
-def test_todo_passo_tem_capitulo():
-    caps = {c['id']: c for c in M['fluxo']['capitulos']}
+def test_por_tras_com_camada_alem_da_tela_e_texto_curto():
     for p in PASSOS.values():
-        assert p['capitulo'] in caps, p['id']
-        assert p['id'] in caps[p['capitulo']]['passos'], p['id']
-    assert sum(len(c['passos']) for c in caps.values()) == len(PASSOS) == 65
-    assert len(caps) == 12
-
-
-def test_toda_tela_tem_camada_alem_da_tela():
-    com_tela = [p for p in PASSOS.values() if p['tela'] is not None]
-    for p in com_tela:
         assert [k for k in p['por_tras'] if k != 'tela'], p['id']
-    assert len(com_tela) == 26
+        assert set(p['por_tras']) <= set(montar.CAMADAS), p['id']
+        assert all(0 < len(t) <= 60 for t in p['por_tras'].values()), p['id']
 
 
-def test_texto_de_camada_ate_60_caracteres():
-    textos = [(p['id'], k, t) for p in PASSOS.values() for k, t in p['por_tras'].items()]
-    longos = [x for x in textos if len(x[2]) > 60]
-    assert not longos, longos
-    assert all(k in montar.CAMADAS for _, k, _ in textos)
-    print(f'{len(textos)} textos de camada, o maior com {max(len(t) for _, _, t in textos)} caracteres')
+def test_texto_sem_travessao_sem_emoji():
+    t = json.dumps(M, ensure_ascii=False)
+    assert not re.search('[\u2013\u2014\u2600-\u27bf\U0001f300-\U0001faff]', t)
+    assert ' -- ' not in t
+
+
+# ---------- erro no modelo para a montagem
+def estragar_tela(m): m['fluxo']['passos'][0]['tela'] = 99
+def estragar_tabela(m): m['fluxo']['passos'][0]['le'] = ['tabela_que_nao_existe']
+def estragar_ligacao(m): m['fluxo']['ligacoes'][0] = ['entrar', 'nao-existe']
+def estragar_ajuda(m): m['telas'][0]['secoes'][0]['ajuda'] = {'o_que_e': 'x'}
+def estragar_perfil(m): m['telas'][0]['perfis'] = ['fantasma']
+def estragar_capitulo(m): m['fluxo']['capitulos'][0]['passos'].pop()
+def estragar_cor(m): m['identidade']['cores'][0]['claro'] = '#123456'
+
+
+@pytest.mark.parametrize('estrago', [estragar_tela, estragar_tabela, estragar_ligacao, estragar_ajuda, estragar_perfil, estragar_capitulo, estragar_cor], ids=lambda f: f.__name__)
+def test_erro_no_modelo_para_a_montagem(estrago, monkeypatch, capsys):
+    ruim = copy.deepcopy(M)
+    estrago(ruim)
+    gravados = []
+    monkeypatch.setattr(montar, 'carregar', lambda: ruim)
+    monkeypatch.setattr(montar, 'gravar', lambda *a: gravados.append(a))
+    assert montar.montar() == 1
+    assert 'ERRO no modelo' in capsys.readouterr().err
+    assert gravados == []
+
+
+def test_codigo_das_telas_mudado_a_mao_para_a_montagem(tmp_path):
+    assert montar.validar_origem() == []
+    pasta = tmp_path / 'produto'
+    shutil.copytree(montar.PRODUTO, pasta)
+    with (pasta / 'tela.js').open('ab') as f:
+        f.write(b' ')
+    assert montar.validar_origem(pasta) == ['produto/tela.js difere de origem.json; rode ferramentas/embutir_web.mjs']

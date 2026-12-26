@@ -1,0 +1,4 @@
+* text=auto eol=lf
+produto/** -text
+*.png binary
+*.woff2 binary

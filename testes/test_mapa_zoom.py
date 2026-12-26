@@ -14,8 +14,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / 'ferramentas'))
 from olhar import ORIGEM, servir  # noqa: E402
 
-CHAVE = 'pericias-homologacao-v1'
-ESTADO = {'guiaVisto': True, 'tema': 'claro', 'perfil': 'perito', 'plataforma': 'web'}
+CHAVE = 'multiplica-homologacao-v1'
+ESTADO = {'guiaVisto': True, 'tema': 'claro', 'perfil': 'todos', 'plataforma': 'web'}
 TAMANHOS = [(1366, 768), (390, 844), (280, 480)]
 
 # cartões à vista na área do mapa; em cada um, o texto do tipo, da etiqueta da tela e do nome
@@ -91,7 +91,7 @@ def abrir_mapa(b, w, h):
     pg.goto(f'{ORIGEM}/index.html?sem-guia', wait_until='domcontentloaded')
     pg.evaluate(f"localStorage.clear(); localStorage.setItem('{CHAVE}', JSON.stringify({json.dumps(ESTADO)}))")
     pg.goto('about:blank')
-    pg.goto(f'{ORIGEM}/index.html?sem-guia#passo-cofre', wait_until='domcontentloaded')
+    pg.goto(f'{ORIGEM}/index.html?sem-guia#passo-gravar-pessoa', wait_until='domcontentloaded')
     pg.wait_for_selector('html[data-pronto="1"]')
     pg.evaluate('ACOES.mapa()')
     # com a animação de abertura da janela ligada: a conta do zoom não pode medir a caixa no meio dela
