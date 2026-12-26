@@ -179,7 +179,7 @@ function seletorAparelho(acao, emUso, lado, comLado, acaoLado) {
 }
 function renderMesaControles() {
   const cartao = S._palcoCartao;
-  $('#mesa-rotulo').textContent = cartao ? 'Sem tela: acontece sozinho' : 'Tela do produto';
+  $('#mesa-rotulo').textContent = cartao ? 'Passo sem tela' : 'Tela do produto';
   const tela = cartao ? '' : `<div class="mesa-tela-ctl">${seletorAparelho('moldura', S.plataforma, L.lado, L.ladoCabe, 'lado-a-lado')}
     <button type="button" class="btn-pagina" data-acao="palco-expandir" aria-haspopup="dialog" aria-label="Ampliar a tela${L.ladoCabe ? '' : '; na tela ampliada há a opção Lado a lado'}">${icone('expandir')}<span class="rotulo-botao">Ampliar a tela</span></button></div>`;
   const m = marcaAlvo(alvoAtual());
@@ -222,7 +222,8 @@ function expansaoRedimensionar() {
   E.naoCabe = E.lado && !encaixar(P.plataformas, r.width - 8, r.height - 8, 12, true);
   if (E.naoCabe !== antes) { barra(); r = $('#expansao-palco').getBoundingClientRect(); }
   const plats = platsExpansao();
-  S._encExpansao = encaixar(plats, r.width - 8, r.height - 8, 12, plats.length > 1);
+  const borda = window.innerWidth < 340 ? 0 : 8;
+  S._encExpansao = encaixar(plats, r.width - borda, r.height - borda, 12, plats.length > 1);
   renderPalco();
 }
 ACOES['exp-moldura'] = (id) => { S._exp.plat = id; S._exp.lado = false; expansaoRedimensionar(); };

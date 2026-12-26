@@ -4,7 +4,7 @@
 // e "estreito" (celular em pé: barra do Caminho em 1 linha). Nada rola na página; só o miolo da tela e as janelas.
 'use strict';
 
-const ESCALA_MIN = 11 / 12; // o menor texto da tela do produto tem 12 px; na moldura, nenhum texto fica abaixo de 11 px
+const ESCALA_MIN = 1; // o menor texto da tela do produto tem 11 px: a moldura nunca encolhe, ela fica menor por dentro
 const ESCALA_MAX = 2;
 const FOLGA_FONE = 10; // aro do celular desenhado fora da moldura
 const WEB_DESKTOP = 768; // abaixo desta largura interna, a moldura do Computador mostra o desenho de janela estreita
@@ -63,12 +63,13 @@ ACOES.tema = () => {
   t.finished.finally(() => html.classList.remove('vt-tema'));
 };
 
-// ---------- molduras: escala entre 11/12 e 2; se a escala mínima não cabe, a moldura fica menor por dentro (como um aparelho menor)
+// ---------- molduras: escala entre 1 e 2; se a escala mínima não cabe, a moldura fica menor por dentro (como um aparelho menor)
 function plataformasVisiveis() {
   if (S._palcoCartao) return [];
   return L.lado ? P.plataformas : P.plataformas.filter((p) => p.id === S.plataforma);
 }
-const folga = (pl) => (pl.id === 'web' ? 0 : FOLGA_FONE * 2);
+// em janela com menos de 340 px o aro do celular sai: a tela usa a largura toda
+const folga = (pl) => (pl.id === 'web' || window.innerWidth < 340 ? 0 : FOLGA_FONE * 2);
 // Encaixe das molduras na caixa. Com "desktop", o Computador não fica abaixo de 768 px por dentro (lado a lado com leitura boa)
 // e cede largura antes de a escala cair: as 3 ficam maiores e a mesa não sobra. Devolve null quando não cabem lado a lado.
 // O nome sobre a moldura só aparece lado a lado.
@@ -169,6 +170,7 @@ function aplicarEncaixe(raiz, enc) {
     mold.style.height = it.h + 'px';
     mold.style.transform = `scale(${it.s})`;
     mold.style.setProperty('--s', it.s);
+    mold.classList.toggle('fina', it.w < 360);
     const casca = $('.moldura-escala', fig);
     casca.style.width = Math.round(it.w * it.s) + 'px';
     casca.style.height = Math.round(it.h * it.s) + 'px';

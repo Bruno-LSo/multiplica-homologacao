@@ -371,7 +371,7 @@ body[data-modo="estreito"] .pt-curto, body[data-modo="deitado"] .pt-curto { disp
 .ge-portras { grid-area: p; background: var(--superficie); }
 
 /* =====================================================================
-   Molduras: Computador, iPhone e Android, com escala entre 11/12 e 2. Dentro, a tela do produto num quadro separado
+   Molduras: Computador, iPhone e Android, com escala entre 1 e 2. Dentro, a tela do produto num quadro separado
    ===================================================================== */
 [hidden] { display: none !important; }
 .molduras { height: 100%; display: flex; gap: 12px; align-items: center; justify-content: center; }
@@ -381,12 +381,13 @@ body[data-modo="estreito"] .pt-curto, body[data-modo="deitado"] .pt-curto { disp
 .moldura-caixa:not([data-plat="web"]) figcaption { height: 12px; line-height: 12px; margin-bottom: 10px; }
 .moldura-caixa figcaption { height: 22px; font-size: 12px; color: var(--mesa-texto); font-weight: 600; white-space: nowrap; }
 .moldura-caixa[data-plat="ios"], .moldura-caixa[data-plat="android"] { padding: 10px; }
-.moldura-caixa[data-plat="ios"], .moldura-caixa[data-plat="android"] { padding-top: 0; }
+.moldura-caixa:not(:only-child)[data-plat="ios"], .moldura-caixa:not(:only-child)[data-plat="android"] { padding-top: 0; }
 /* o nome sobre a moldura só aparece lado a lado: com 1 moldura, o seletor já diz qual é */
 .moldura-caixa:only-child figcaption { display: none; }
 .moldura-escala { position: relative; flex: none; }
 .moldura { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column; background: var(--fundo); overflow: hidden; }
-.moldura-web { border-radius: var(--raio); box-shadow: 0 0 0 1px var(--borda-forte), var(--sombra-moldura); }
+/* recorte, e não sombra: a mesa corta a sombra e deixava um canto escuro */
+.moldura-web { clip-path: inset(0 round var(--raio)); }
 /* o aro é desenhado com a escala desfeita: sempre 10 px na tela, a folga que o encaixe reserva */
 .moldura-ios { border-radius: 46px; box-shadow: 0 0 0 calc(9px / var(--s, 1)) var(--moldura), 0 0 0 calc(10px / var(--s, 1)) var(--borda-forte); }
 .moldura-android { border-radius: 28px; box-shadow: 0 0 0 calc(8px / var(--s, 1)) var(--moldura), 0 0 0 calc(9px / var(--s, 1)) var(--borda-forte); }
@@ -402,6 +403,9 @@ body[data-modo="estreito"] .pt-curto, body[data-modo="deitado"] .pt-curto { disp
 .navegador-topo { flex: none; height: 36px; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: var(--superficie-2); border-bottom: 1px solid var(--borda); }
 .bolinhas { display: flex; gap: 6px; } .bolinhas i { width: 11px; height: 11px; border-radius: 50%; background: var(--borda-forte); display: block; }
 .endereco { flex: 1; max-width: 520px; background: var(--superficie); border-radius: 999px; padding: 3px 14px; font-size: 12px; color: var(--texto-suave); white-space: nowrap; overflow: hidden; }
+.moldura.fina .bolinhas { display: none; }
+.moldura.fina .navegador-topo { padding: 0 6px; }
+.moldura.fina .endereco { padding: 3px 8px; font-size: 11px; text-align: center; }
 .sistema-topo { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; font-weight: 600; font-size: 14px; background: var(--superficie); }
 .ios-topo { height: 48px; padding-top: 6px; }
 .android-topo { height: 30px; padding: 0 16px; font-size: 13px; }
@@ -675,4 +679,19 @@ body[data-modo="estreito"] .caminho-marcador { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* janela com menos de 340 px: a tela do produto usa a largura toda, sem folga da mesa nem aro do celular */
+@media (max-width: 339px) {
+  body[data-modo="estreito"] .mesa-bloco { padding: 0; }
+  body[data-modo="estreito"] .linha-passo { padding: 4px 6px; align-items: center; }
+  body[data-modo="estreito"] .mesa { border-radius: 0; }
+  body[data-modo="estreito"] .mesa-corpo { padding: 0; }
+  .moldura-caixa[data-plat] { padding: 0; }
+  .moldura.moldura-web, .moldura.moldura-ios, .moldura.moldura-android { border-radius: 0; box-shadow: none; clip-path: none; }
+  .moldura .janela-app, .lp-tela { display: none; }
+  body[data-modo="estreito"] .lp-nome { font-size: 14px; }
+  .janela[data-largura="grande"] { width: 100vw; height: 100dvh; }
+  .janela[data-largura="grande"] .janela-caixa { border-radius: 0; }
+  .janela[data-largura="grande"] .janela-corpo { padding: 6px 0 0; }
 }

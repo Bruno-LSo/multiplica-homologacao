@@ -72,7 +72,10 @@ const ROTEIROS = {
     form.querySelector('[name="cons-cadastro"]').click();
     form.querySelector('[type="submit"]').click();
   },
-  async instalar() { if (quadro.aparelho === 'ios') (await esperar(() => document.querySelector('[data-instalar]:not([hidden])'))).click(); }
+  async instalar() {
+    const botao = await esperar(() => document.querySelector('[data-instalar]:not([hidden])'));
+    if (quadro.aparelho === 'ios') botao.click(); else botao.scrollIntoView({ block: 'center' });
+  }
 };
 
 window.__abrirProduto = async () => {
