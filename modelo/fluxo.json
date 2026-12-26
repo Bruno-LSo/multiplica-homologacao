@@ -1152,6 +1152,7 @@
    "le": [
     "pessoa",
     "campanha",
+    "pedido_acesso",
     "pedido_titular",
     "contato_feito",
     "metrica"

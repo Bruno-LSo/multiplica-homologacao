@@ -41,6 +41,8 @@ const AJUSTES = {
   // só velocidade, com a mesma saída: criar o formatador de data a cada conta travava Hoje por quase 1 segundo
   'exemplo/servidor.js': (t, a) => trocar(a, t, "const diaBr = (ms) => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });",
     "const formatoDia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });\nconst diaBr = (ms) => formatoDia.format(new Date(ms));"),
+  // estado vazio da plataforma: sem nenhuma candidatura, os totais são 0 (o exemplo lia a primeira da lista)
+  'exemplo/gestao.js': (t, a) => trocar(a, t, 'numeros: S.numerosOrg(B().campanhas[0].id)', 'numeros: S.numerosOrg(B().campanhas[0]?.id)'),
   // o service worker é o desta página, não o do produto
   'servico.js': (t, a) => trocar(a, t, "if (!('serviceWorker' in navigator)) return;", 'return;'),
   'componentes/instalar.js': (t, a) => trocar(a, trocar(a, t, "navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches", 'quadro.instalado'),

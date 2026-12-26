@@ -108,7 +108,7 @@
   {
    "nome": "palavra_reservada",
    "grupo": "referencia",
-   "para_que": "42 palavras que não podem virar endereço de convite.",
+   "para_que": "50 palavras que não podem virar endereço de convite.",
    "campos": "palavra",
    "le": "Criação de convite",
    "grava": "Carga da equipe técnica"

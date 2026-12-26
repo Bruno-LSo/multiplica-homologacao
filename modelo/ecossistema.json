@@ -185,9 +185,9 @@
   },
   {
    "evento": "Pedido de acesso da equipe",
-   "quando": "Quando a coordenação abre Gestão",
+   "quando": "Quando a coordenação abre Hoje ou Gestão",
    "para": "Coordenação",
-   "canal": "Cartão Equipe"
+   "canal": "Fazer agora e cartão Equipe"
   },
   {
    "evento": "Senha inicial",

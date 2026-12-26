@@ -55,7 +55,7 @@ function homologarHtml(naPagina) {
   const m = marcaAlvo(alvo);
   const meus = meusItens().filter((c) => c.alvo_tipo === alvo.tipo && c.alvo_id === alvo.id);
   const ultimos = meus.slice(-3).reverse();
-  return `<div class="hom-cab"><p class="hom-alvo"><span class="area-rotulo">Homologar</span> ${esc(alvo.nome)}</p>
+  return `<div class="hom-cab">${naPagina ? `<p class="hom-alvo"><span class="area-rotulo">Homologar</span> ${esc(alvo.nome)}</p>` : ''}
       ${C.revisor ? `<p class="hom-situacao hom-quem">${quemHtml('')}</p>` : ''}
       <p class="hom-situacao">Situação: <b>${esc(m ? m.texto : 'sem resposta')}</b></p></div>
     <div class="hom-acoes">

@@ -21,7 +21,7 @@ function prepararQuadro(forcar) {
   const conta = vazio && perfil === 'coordenacao' ? P.conta_vazia : { conta: d.conta || (d.pagina === 'app' ? perfilPorId.get(perfil).conta : ''), acesso: d.pagina === 'app' ? perfilPorId.get(perfil).acesso : '' };
   S.quadro = {
     vez: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tela: n, perfil, estado: S.estadoTela, ...conta,
-    pagina: d.pagina, busca: vazio && d.pagina === 'convite' ? '?c=link-que-nao-existe' : d.busca || '', hash: d.hash || '', roteiro: S.estadoTela === 'normal' ? d.roteiro || '' : '', instalado: d.instalado,
+    pagina: d.pagina, busca: vazio && d.pagina === 'convite' ? '?c=link-que-nao-existe' : d.busca || '', hash: d.hash || '', roteiro: S.estadoTela === 'normal' ? d.roteiro || '' : d.pagina === 'entrar' ? 'enviar' : '', instalado: d.instalado,
     vazio: vazio ? { organizacao: 'organizacao', plataforma: 'plataforma', lideranca: 'rede', semnomes: 'rede' }[perfil] || '' : ''
   };
 }

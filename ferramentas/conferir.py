@@ -319,6 +319,14 @@ def perfis(b, con, filtro):
 
 
 # ---------------------------------------------------------------------- carregando, vazio, erro e sem permissão
+# O que a tela mostra de verdade: os 4 estados da web, o botão ocupado e o aviso de erro do formulário.
+VER_ESTADO = """() => {
+  const d = document.querySelector('.moldura iframe').contentDocument, tem = (s) => [...d.querySelectorAll(s)].some((e) => e.checkVisibility());
+  return Object.entries({ carregando: '[data-estado="carregando"], [aria-busy="true"], .carrega', vazio: '[data-estado="vazio"]', erro: '[data-estado="erro"], [role="alert"]:not(:empty)',
+    sem_permissao: '[data-estado="sem-permissao"]' }).filter(([, s]) => tem(s)).map(([k]) => k);
+}"""
+
+
 def estados(b, con, filtro):
     pv = Prova('estados')
     ctx, pg = contexto(b, con, 1366, 768)
@@ -340,6 +348,13 @@ def estados(b, con, filtro):
             tela = pg.evaluate('telaDaRota()')
             pv.conferir(tela == n, f'{con.onde}: foi para a tela {tela}')
             pv.dados[f'{n} {e}'] = t['texto'][:400]
+            visto = pg.evaluate(VER_ESTADO)
+            pv.conferir(not re.search(r'Cannot |undefined|TypeError|is not a|\bNaN\b', t['texto']), f"{con.onde}: texto técnico na tela: {t['texto'][:160]!r}")
+            # A web avisa a recusa e o número que falhou no texto, sem o quadro do estado: vale como estado e sai na lista de achados do produto.
+            so_texto = (e == 'sem_permissao' and 'O seu perfil não faz isso' in t['texto']) or (e in ('erro', 'sem_permissao') and 'O número não carregou' in t['texto'])
+            pv.conferir('erro' not in visto if e == 'vazio' else e in visto or so_texto, f'{con.onde}: a tela mostra {visto}')
+            if so_texto and e not in visto:
+                print(f'   ACHADO do produto, tela {n}, {e}: a tela mostra {visto or "só o aviso em cada cartão"}')
             foto(pg, f'estado-{n:02d}-{e}')
             pg.evaluate("ACOES['estado-tela']('normal')")
     ctx.close()
@@ -731,8 +746,10 @@ def aplicativo(b, con, filtro):
     esperar_tela(pg)
     pv.conferir('Convites' in pg.evaluate(MEDIR_TELA)[0]['texto'], 'a tela não abriu sem rede')
     pv.conferir(pg.evaluate("enviarComentario({ alvo_tipo: 'tela', alvo_id: '1', plataforma: 'todas', tipo: 'comentario', texto: 'x', revisor: 'bruno', versao: '1.0' })") == 'fila', 'comentário sem rede não foi para a fila')
+    pv.conferir(pg.locator('#topo-rede').is_visible(), 'sem rede: o topo não avisa')
     foto(pg, 'aplicativo-sem-rede')
     ctx.set_offline(False)
+    pg.wait_for_selector('#topo-rede', state='hidden')
     # versão nova: a página oferece "Atualizar" e só troca quando a pessoa toca
     con.onde = 'aplicativo versão nova simulado'
     ctx.route(URL_COM, lambda r: r.fulfill(status=200, content_type='application/json', body='1'))

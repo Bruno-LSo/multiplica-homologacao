@@ -72,6 +72,19 @@ const ROTEIROS = {
     form.querySelector('[name="cons-cadastro"]').click();
     form.querySelector('[type="submit"]').click();
   },
+  // Entrar e Trocar a senha só mostram carregando e erro depois do envio
+  async enviar() {
+    const form = await esperar(() => document.querySelector('.form-entrar'));
+    const atual = form.querySelector('#senha-atual');
+    if (atual) {
+      digitar(atual, 'exemplo-2026');
+      for (const id of ['#senha-nova', '#senha-repetir']) digitar(form.querySelector(id), 'multiplica-2027');
+    } else document.querySelector('.perfil-teste').click();
+    const botao = form.querySelector('[type="submit"]');
+    botao.click();
+    await esperar(() => form.querySelector('[role="alert"]:not(:empty)'), 700).catch(() => {});
+    botao.scrollIntoView({ block: 'end' });
+  },
   async instalar() {
     const botao = await esperar(() => document.querySelector('[data-instalar]:not([hidden])'));
     if (quadro.aparelho === 'ios') botao.click(); else botao.scrollIntoView({ block: 'center' });

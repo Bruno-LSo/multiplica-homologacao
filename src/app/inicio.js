@@ -28,6 +28,18 @@ function ligarAplicativo() {
   ACOES.atualizar = () => { recarregar = true; swEsperando.postMessage('atualizar'); };
 }
 
+// Sem rede, a página diz no topo o que mudou: as telas continuam, e o comentário espera a rede voltar.
+function mostrarRede(e) {
+  const fora = !navigator.onLine;
+  if ($('#topo-rede').hidden === !fora) return;
+  $('#topo-rede').hidden = !fora;
+  agendarLayout();
+  if (fora) avisar('Sem rede. As telas continuam aqui. O comentário fica guardado e segue quando a rede voltar.');
+  else if (e) avisar('A rede voltou.');
+}
+window.addEventListener('online', mostrarRede);
+window.addEventListener('offline', mostrarRede);
+
 (function iniciar() {
   try {
     ligarJanela();
@@ -41,6 +53,7 @@ function ligarAplicativo() {
     marcarPassoAtual(false);
     window.__usavel = Math.round(performance.now());
     document.documentElement.dataset.pronto = '1';
+    mostrarRede();
     log(`pronta em ${window.__usavel} ms`);
     if (!S.guiaVisto && !/[?&]sem-guia/.test(location.search)) ACOES.guia();
     if (C.lista.some((c) => c.situacao === 'fila')) setTimeout(reenviarFila, 1500);

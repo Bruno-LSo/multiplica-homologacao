@@ -166,7 +166,7 @@ function renderLinhaPasso() {
 ACOES['passo-sobre'] = () => abrirJanela({ titulo: `Sobre: ${infoPasso().nome}`, largura: 'estreita', view: sobrePassoView });
 const ESTADOS = [['normal', 'Normal'], ['carregando', 'Carregando'], ['vazio', 'Vazio'], ['erro', 'Erro'], ['sem_permissao', 'Sem permissão']];
 // Estado que a tela não tem, com o motivo: vem do modelo.
-const semEstado = (t, estado) => (estado === 'vazio' ? t.vazio : estado === 'sem_permissao' ? t.sem_permissao : t.quadro.pagina === 'sem-conexao' && estado !== 'normal' ? 'Esta tela não busca dado.' : '') || '';
+const semEstado = (t, estado) => (estado === 'vazio' ? t.vazio : estado === 'sem_permissao' ? t.sem_permissao : (t.quadro.pagina === 'sem-conexao' || t.quadro.roteiro === 'instalar') && estado !== 'normal' ? 'Esta tela não busca dado.' : '') || '';
 function sobrePassoView() {
   const i = infoPasso();
   const linhas = [['Onde está', textoPosicao(S.passoAtual)], ['Tipo', i.tela ? `Tela ${i.tela.numero}, ${i.tela.nome}` : `Acontece sozinho (${M.fluxo.tipos[i.p.tipo]})`],
@@ -177,7 +177,7 @@ function sobrePassoView() {
     <dl class="resumo">${linhas.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     ${t ? `<h3>O que dá para fazer</h3><ul class="lista-marcada">${t.funcionalidades.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
     <div class="campo"><label for="sobre-estado">Estado da tela</label><select id="sobre-estado" data-mudar="estado-tela" aria-describedby="sobre-estado-dica">${ESTADOS.map(([v, n]) => `<option value="${v}" ${S.estadoTela === v ? 'selected' : ''} ${semEstado(t, v) ? 'disabled' : ''}>${n}</option>`).join('')}</select>
-      <p class="campo-dica" id="sobre-estado-dica">${t.quadro.pagina === 'entrar' ? 'Em Carregando e em Erro, preencha a tela e toque no botão para ver o estado. ' : 'Mostra a tela carregando, vazia, com erro ou sem permissão. '}${esc([...new Set(motivos)].join(' '))}</p></div>
+      <p class="campo-dica" id="sobre-estado-dica">${t.quadro.pagina === 'entrar' ? 'Em Carregando e em Erro, a página preenche a tela e toca no botão por você. ' : 'Mostra a tela carregando, vazia, com erro ou sem permissão. '}${esc([...new Set(motivos)].join(' '))}</p></div>
     <button type="button" class="btn-pagina" data-acao="recomecar-tela">${icone('recarregar')}<span>Recomeçar esta tela</span></button>
     ${t.secoes.map((x) => `<h3>${esc(x.titulo)}</h3><dl class="ajuda"><dt>O que é</dt><dd>${esc(x.ajuda.o_que_e)}</dd><dt>Como usar</dt><dd>${esc(x.ajuda.como_preencher)}</dd><dt>Exemplo</dt><dd>${esc(x.ajuda.exemplo)}</dd></dl>`).join('')}` : ''}`;
 }
