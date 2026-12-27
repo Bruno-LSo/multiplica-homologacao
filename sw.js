@@ -1,7 +1,7 @@
 // sw.js, gerado por montar.py a partir de src/sw.js. Aplicativo "Homologação Multiplica".
 // Guarda só a casca pública: a página, o manifesto e os ícones. Nunca guarda resposta do banco nem o que a pessoa escreve.
 const PREFIXO = 'homologacao-multiplica-';
-const CACHE = PREFIXO + 'c1dbf3dbb06f';
+const CACHE = PREFIXO + 'e9a2b09c97fd';
 const PAGINA = 'index.html';
 const CASCA = [PAGINA, 'manifest.webmanifest', 'icones/icone-180.png', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-adaptavel-512.png'];
 const ESCOPO = new URL('./', self.location).href;
