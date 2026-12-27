@@ -109,7 +109,7 @@ Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comenta
 
 A prova `novidades` usa, dentro da moldura, o que mudou no produto na versão 1.2: autorização de mensagens, seleção da Lista, ritmo da meta, marca do gasto, fontes de Cenários e a área da Liderança.
 
-A prova `mudancas` usa o que mudou na versão 1.3: perfil preso à região na Rede, na ficha, na árvore e no Mapa, Histórico sem quem está fora da área, planilha de cenários, pagamentos no celular e filtros ligados na Rede e em 15 telas.
+A prova `mudancas` usa o que mudou na versão 1.3: perfil preso à região na Rede, na ficha, na árvore e no Mapa, Histórico sem quem está fora da área, planilha de cenários, pagamentos no celular e filtros ligados na Rede e em 15 telas. O pedaço `encaixe` abre as 34 telas no iPhone inteiro e confere que a moldura cabe na mesa.
 
 A prova `estados` exige o quadro padrão. Estado com forma própria está em `estado_proprio`, em `modelo/telas.json`, com o motivo e o elemento que a prova procura.
 
@@ -141,7 +141,7 @@ py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multipl
 
 | Versão | Data | Mudança | Autor |
 |---|---|---|---|
-| 1.3 | 27/12/2026 | Web `bb9902b`: Histórico e Quem trouxe sem identificar quem está fora da área, árvore com a mesma soma da Lista, planilha de cenários com 1 linha por número, filtros ligados à vista em toda tela com filtros, pagamentos em lista no celular e perfil preso à região no exemplo. Parte técnica conferida contra as migrações 1 a 66 | Bruno-LSO |
+| 1.3 | 27/12/2026 | Web `bb9902b`: Histórico e Quem trouxe sem identificar quem está fora da área, árvore com a mesma soma da Lista, planilha de cenários com 1 linha por número, filtros ligados à vista em toda tela com filtros, pagamentos em lista no celular e perfil preso à região no exemplo. O Caminho e o Por trás acompanham toda conta do exemplo, e a moldura é medida de novo quando a mesa muda de altura. Parte técnica conferida contra as migrações 1 a 66 | Bruno-LSO |
 | 1.2 | 27/12/2026 | Web `4a0acef`: mensagem só para quem autorizou, ritmo da meta até o prazo, marca da prestação de contas em Gastos, fonte e lei das sobras em Cenários, e seleção da Lista só com quem está à vista. Parte técnica conferida contra as migrações 1 a 64, com a área de cada perfil. "Campos e cálculos" ganhou Cenário e Ritmo até o prazo | Bruno-LSO |
 | 1.1 | 26/12/2026 | Web `1cf577b`, com o quadro único dos 4 estados. Parte técnica conferida contra as migrações 1 a 59 e com a aba "Campos e cálculos". Prova de estados sem aviso só em texto. Metas vazia de verdade no estado vazio | Bruno-LSO |
 | 1.0 | 26/12/2026 | Primeira versão: 34 telas do produto na moldura, 10 capítulos, 7 perfis, parte técnica, homologação por revisor e aplicativo instalável | Bruno-LSO |
