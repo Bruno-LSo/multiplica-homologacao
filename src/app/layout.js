@@ -178,5 +178,11 @@ function aplicarEncaixe(raiz, enc) {
 }
 function ligarLayout() {
   let t = null;
+  // o Por trás pode ganhar 1 linha depois do encaixe e baixar o palco: a moldura é medida de novo, para não passar dele
+  let antes = '';
+  new ResizeObserver(([x]) => {
+    const agora = Math.round(x.contentRect.width) + 'x' + Math.round(x.contentRect.height);
+    if (agora !== antes) { antes = agora; agendarLayout(); }
+  }).observe($('#palco'));
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { fazerLayout(); expansaoRedimensionar(); if (S.expandido === 'mapa') ajustarFluxo(false); }, 60); });
 }
