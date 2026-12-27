@@ -666,7 +666,7 @@ dialog .avisos { --fundo-livre: 0px; }
 .linhas-simples .quem-l { display: grid; min-width: 0; }
 .linhas-simples > li > .t-legenda { white-space: nowrap; }
 .linhas-simples .bt { padding: 0 var(--espaco-3); }
-.linhas-simples li:has(> .acoes) { flex-wrap: wrap; }
+.linhas-simples li:has(> .acoes), .ficha-bloco .linhas-simples li { flex-wrap: wrap; }
 .link-lider { display: grid; gap: var(--espaco-3);}
 .link-lider .acoes .bt { flex: 1 1 auto; }
 .nomes span { padding: 4px var(--espaco-3); border-radius: var(--raio-pilula); background: var(--cheio); font-size: 13px; }
@@ -711,12 +711,12 @@ dialog .avisos { --fundo-livre: 0px; }
 .sem-ramo { background: none; cursor: default; }
 .abrir-ramo .icone { width: 18px; height: 18px; transition: transform 160ms var(--curva); }
 .abrir-ramo[aria-expanded="true"] .icone { transform: rotate(90deg); }
-.ficha, .minha-conta { display: grid; gap: var(--espaco-4); min-width: 0; }
+.ficha, .minha-conta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-4); min-width: 0; }
 .ficha-topo { display: flex; flex-wrap: wrap; gap: var(--espaco-2); align-items: center; }
 .ficha-dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--espaco-2) var(--espaco-4); }
 .ficha-dados div { display: grid; min-width: 0; }
 .ficha-dados dd, .minha-conta dd { overflow-wrap: anywhere; }
-.ficha-bloco { display: grid; gap: var(--espaco-2); }
+.ficha-bloco { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-2); }
 .ficha-bloco h3 { font-weight: 600; }
 .ficha-bloco a { color: var(--multiplica); overflow-wrap: anywhere; text-align: right; }
 .trilha li { display: inline-flex; align-items: center; gap: var(--espaco-1); }
@@ -872,3 +872,10 @@ fieldset.campo legend { font-weight: 600; padding: 0; margin-bottom: var(--espac
 @media (max-width: 420px) { .linha-partido { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .linha-partido > .bt { grid-column: 1 / -1; } }
 .administradores .acoes, .aliados .acoes { flex: none; }
 @media (max-width: 560px) { .administradores li, .aliados li { flex-direction: column; align-items: stretch; } }
+@media (max-width: 300px) { .ficha-dados dd { font-size: 14px; letter-spacing: -0.01em; } }
+.sem-mensagem { font: var(--t-legenda); color: var(--tinta-2); }
+.tabela .sem-mensagem { display: block; margin-top: 2px; }
+.ficha .sem-mensagem { display: flex; align-items: center; min-height: var(--alvo); margin: 0; font-weight: 600; }
+.rotulo-ajuda { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-2); }
+.rotulo-ajuda > label { font-weight: 600; font-size: 14px; color: var(--tinta); }
+.resultado dt:has(.bt-ajuda) { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-2); }
