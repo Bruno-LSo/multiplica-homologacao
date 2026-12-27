@@ -1,6 +1,6 @@
 {
  "resumo_campos": "Cada campo dos cadastros, com o lugar que usa o dado. Conferido no código das telas e do banco.",
- "resumo_calculos": "Cada conta mostrada nas telas, com a origem dos números. A Multiplica ainda não tem uma tabela de parâmetros com fonte e vigência.",
+ "resumo_calculos": "Cada conta mostrada nas telas, com a origem dos números. Valor de partida é o que já vem preenchido, sem fonte oficial. A Multiplica ainda não tem uma tabela de parâmetros com fonte e vigência.",
  "situacoes_campo": {
   "em_uso": "Em uso",
   "so_ficha": "Só na ficha",
@@ -25,7 +25,7 @@
     },
     {
      "campo": "País e celular",
-     "uso": "1 cadastro por celular. Busca, ficha, botão do WhatsApp, planilhas e Meus dados.",
+     "uso": "1 cadastro por celular. Busca, ficha, botão do WhatsApp de quem autorizou, planilhas e Meus dados.",
      "situacao": "em_uso"
     },
     {
@@ -70,7 +70,7 @@
     },
     {
      "campo": "Redes sociais",
-     "uso": "Ficha, com link, e filtro Rede social. Aponta cadastro repetido.",
+     "uso": "Ficha, com link, e filtro Rede social. O link do Telegram só abre para quem autorizou mensagens. Aponta cadastro repetido.",
      "situacao": "em_uso"
     },
     {
@@ -80,8 +80,8 @@
     },
     {
      "campo": "Autorização de mensagens",
-     "uso": "Aparece na ficha. O botão do WhatsApp aparece também para quem não autorizou, e não há filtro.",
-     "situacao": "em_parte"
+     "uso": "Decide quem tem o botão do WhatsApp na ficha e quem entra em Chame e em Dê boas-vindas, em Hoje. É filtro da Rede e coluna da planilha.",
+     "situacao": "em_uso"
     },
     {
      "campo": "Entrada por link ou por QR",
@@ -237,8 +237,8 @@
     },
     {
      "campo": "Até",
-     "uso": "Aparece em Metas e na planilha. Nenhuma conta compara a meta com o prazo.",
-     "situacao": "em_parte"
+     "uso": "Hoje e Metas comparam o prazo com o ritmo de entradas. Sai também na planilha.",
+     "situacao": "em_uso"
     }
    ]
   },
@@ -290,6 +290,42 @@
    ]
   },
   {
+   "titulo": "Cenário",
+   "tela": 29,
+   "campos": [
+    {
+     "campo": "Nome e tipo",
+     "uso": "Lista, comparação de 2 cenários e planilha.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Vagas, listas, votos e a sua lista",
+     "uso": "Conta do quociente, das sobras e das cadeiras.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Fonte das vagas e dos votos",
+     "uso": "Aparece no cartão da conta. Sem ela, o cartão diz não informada.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Taxas, transferência, votos por contato e contatos por liderança",
+     "uso": "Contas de alianças, dobradinha e meta de votos. Já vêm com um valor de partida.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Candidatura parceira e votos por cidade",
+     "uso": "Conta da dobradinha. Os eleitores, opcionais, entram na correlação.",
+     "situacao": "em_uso"
+    },
+    {
+     "campo": "Meta de votos e votação de referência",
+     "uso": "Conta da meta. A referência, opcional, divide a meta por região.",
+     "situacao": "em_uso"
+    }
+   ]
+  },
+  {
    "titulo": "Gasto e pagamento",
    "tela": 30,
    "campos": [
@@ -300,8 +336,8 @@
     },
     {
      "campo": "Lançado na prestação de contas",
-     "uso": "Só sai na planilha. A tela não mostra e não deixa marcar depois.",
-     "situacao": "em_parte"
+     "uso": "A janela do gasto mostra e muda a marca, também depois da aprovação. O Histórico registra a troca. Sai na planilha.",
+     "situacao": "em_uso"
     },
     {
      "campo": "Data, forma e valor do pagamento",
@@ -316,7 +352,7 @@
    "campos": [
     {
      "campo": "Como foi e resultado",
-     "uso": "Ficha da pessoa. O registro tira a pessoa do grupo sem contato.",
+     "uso": "Ficha da pessoa. O registro tira a pessoa do grupo Sem contato. O tipo Mensagem só vale para quem autorizou.",
      "situacao": "em_uso"
     }
    ]
@@ -360,38 +396,45 @@
    "situacao": "fixo"
   },
   {
+   "nome": "Ritmo até o prazo",
+   "tela": 14,
+   "conta": "Precisam entrar por dia: pessoas que faltam, divididas pelos dias até o prazo. Entram por dia: entradas dos últimos 7 dias, divididas por 7. Hoje e Metas mostram a mesma frase.",
+   "origem": "Meta e prazo gravados pela coordenação. Os 7 dias são fixos no sistema, e o ? explica a conta.",
+   "situacao": "fixo"
+  },
+  {
    "nome": "Quociente eleitoral",
    "tela": 29,
    "conta": "Votos válidos divididos pelas vagas. Fração de até meio voto sai. Acima de meio, sobe para o voto inteiro.",
-   "origem": "Vagas e votos digitados em cada cenário. O cenário não guarda a fonte.",
-   "situacao": "sem_fonte"
+   "origem": "Vagas e votos digitados em cada cenário, com o campo Fonte, opcional. O cartão mostra a fonte ou diz não informada.",
+   "situacao": "gravado"
   },
   {
    "nome": "Sobras",
    "tela": 29,
-   "conta": "Cadeira que sobra vai à maior média, entre as listas com 80% do quociente. Depois, entre todas.",
-   "origem": "Os 80% são fixos no sistema. A tela mostra o número, sem a lei nem a vigência.",
-   "situacao": "fixo"
+   "conta": "Cadeira que sobra vai à maior média, entre as listas com 80% do quociente. Se nenhuma chega a 80%, entre todas. Pela lei, todas entram também quando faltam candidatos com 20% do quociente. A conta não cobre esse caso.",
+   "origem": "Código Eleitoral, art. 109, com a redação da Lei 14.211, de 2021, e decisão do STF de 28/02/2024. O ? da tela traz os 2 links.",
+   "situacao": "com_fonte"
   },
   {
    "nome": "Votos da aliança",
    "tela": 29,
    "conta": "Votos de cada aliado vezes a taxa da força do apoio.",
-   "origem": "Taxas de 25%, 15% e 5% já preenchidas. Dá para mudar.",
+   "origem": "Valores de partida: 25%, 15% e 5%. O ? diz que não é dado oficial e pede o da campanha.",
    "situacao": "sem_fonte"
   },
   {
    "nome": "Ganho da dobradinha",
    "tela": 29,
    "conta": "Parte dos votos do parceiro, nas cidades onde ele é mais forte, vezes a transferência.",
-   "origem": "Transferência de 20% já preenchida. Dá para mudar.",
+   "origem": "Valor de partida: 20%. O ? diz que não é dado oficial e pede o da campanha.",
    "situacao": "sem_fonte"
   },
   {
    "nome": "Contatos e lideranças da meta de votos",
    "tela": 29,
    "conta": "Meta de votos dividida por votos por contato. Depois, por contatos por liderança.",
-   "origem": "3 votos por contato e 40 contatos por liderança já preenchidos. Dá para mudar.",
+   "origem": "Valores de partida: 3 votos por contato e 40 contatos por liderança. O ? diz que não é dado oficial e pede o da campanha.",
    "situacao": "sem_fonte"
   },
   {

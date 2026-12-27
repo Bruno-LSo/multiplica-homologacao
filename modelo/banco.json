@@ -1,6 +1,8 @@
 {
  "regras_gerais": [
   "O banco confere o perfil em todo pedido. A tela só mostra o que o banco devolve.",
+  "Na rede, nas listas e na ficha, a Liderança e o perfil preso à região só recebem pessoas da própria área.",
+  "O banco recusa registrar contato por mensagem com quem não autorizou mensagens.",
   "O Histórico só aceita linha nova. Ninguém muda nem apaga.",
   "O CPF fica cifrado. A senha e o código da sessão ficam só embaralhados.",
   "A origem de quem abre o convite fica só em código, nunca o endereço de internet.",
@@ -261,9 +263,9 @@
   {
    "nome": "consentimento",
    "grupo": "pessoas",
-   "para_que": "Cada autorização dada, com a versão do texto e a data.",
+   "para_que": "Cada autorização dada, com a versão do texto e a data. A de mensagens decide quem pode ser chamado.",
    "campos": "pessoa_id, tipo, termo_versao, aceito_em, link_slug, revogado_em",
-   "le": "Quem vê a ficha da pessoa",
+   "le": "Hoje, a Rede, a ficha e as planilhas de pessoas",
    "grava": "O convite e Meus dados"
   },
   {
@@ -325,8 +327,8 @@
   {
    "nome": "gasto",
    "grupo": "operacao",
-   "para_que": "Cada gasto combinado e quem aprovou.",
-   "campos": "pessoa_id, tipo_gasto, valor_combinado, registrado_por, aprovado_por, aprovado_em",
+   "para_que": "Cada gasto combinado, quem aprovou e se já foi lançado na prestação de contas.",
+   "campos": "pessoa_id, tipo_gasto, valor_combinado, registrado_por, aprovado_por, aprovado_em, lancado_spce",
    "le": "Quem vê dinheiro",
    "grava": "Quem vê dinheiro"
   },
@@ -349,7 +351,7 @@
   {
    "nome": "cenario",
    "grupo": "operacao",
-   "para_que": "As contas de votos guardadas.",
+   "para_que": "As contas de votos guardadas, com a fonte das vagas e dos votos.",
    "campos": "tipo, nome, parametros, criado_por, mudado_em",
    "le": "Quem abre Cenários",
    "grava": "Coordenação"

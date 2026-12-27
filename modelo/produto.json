@@ -2,8 +2,8 @@
  "nome": "Multiplica",
  "nome_curto": "Multiplica",
  "assinatura": "Desenvolvido pela HoldUp",
- "versao": "1.1",
- "data": "26/12/2026",
+ "versao": "1.2",
+ "data": "27/12/2026",
  "dominio": "multiplica.example",
  "aviso_ficticio": "Todos os nomes, números e datas das telas são fictícios.",
  "comentarios": {
@@ -59,7 +59,7 @@
    "quem": "Quem chama gente e acompanha a própria rede",
    "tela_inicial": 20,
    "ve": "A própria rede, os próprios convites e 2 planilhas",
-   "nao_ve": "O resto da rede, o mapa, a equipe e os gastos",
+   "nao_ve": "Pessoas de fora da própria rede, o mapa, a equipe e os gastos",
    "conta": "lideranca@multiplica.example",
    "acesso": "m-lider-c1"
   },

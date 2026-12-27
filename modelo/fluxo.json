@@ -492,7 +492,7 @@
    ],
    "por_tras": {
     "regras": "Confere o perfil antes de responder",
-    "banco": "Devolve só o que o perfil pode ver",
+    "banco": "Devolve só o que é da área do perfil",
     "tela": "Diz quando falta permissão"
    },
    "perfis": [
@@ -504,9 +504,9 @@
    ],
    "percebe_em": 25,
    "explicacao": {
-    "o_que_faz": "O banco confere a sessão e o perfil em todo pedido. A tela não decide nada sozinha. Dado que o perfil não vê nem sai do banco.",
+    "o_que_faz": "O banco confere a sessão e o perfil em todo pedido. Dado que o perfil não vê nem sai do banco. Na rede, a Liderança e o perfil preso à região só recebem pessoas da própria área.",
     "quando_roda": "Em todo clique que lê ou grava.",
-    "o_que_le": "A sessão, o acesso e o perfil da pessoa.",
+    "o_que_le": "A sessão, o acesso, o perfil e a área da pessoa.",
     "o_que_grava": "A hora do último uso da sessão.",
     "se_falhar": "O pedido é recusado. A tela mostra Sem permissão ou pede para entrar de novo."
    },
@@ -822,9 +822,9 @@
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Compara as pessoas da rede com a meta",
+    "regras": "Compara as entradas de 7 dias com o prazo",
     "banco": "Grava a meta e a data",
-    "tela": "A barra mostra quanto falta"
+    "tela": "Mostra quanto falta e se o ritmo chega"
    },
    "perfis": [
     "coordenacao"
@@ -887,7 +887,7 @@
    "por_tras": {
     "regras": "Nome de 3 a 40 caracteres. Limita telas, dados e dinheiro",
     "banco": "Grava as permissões do perfil",
-    "tela": "Cada pessoa vê só o que é dela"
+    "tela": "Cada pessoa vê só o que é da área dela"
    },
    "perfis": [
     "organizacao",
@@ -1096,7 +1096,7 @@
    "por_tras": {
     "regras": "Uma autorização para cada finalidade",
     "banco": "Guarda o texto aceito, a versão e a data",
-    "tela": "A ficha mostra o que foi autorizado"
+    "tela": "Sem autorização, a ficha não abre conversa"
    },
    "perfis": [
     "convidado",
@@ -1105,7 +1105,7 @@
    ],
    "percebe_em": 17,
    "explicacao": {
-    "o_que_faz": "Cada autorização vira um registro próprio: guardar o cadastro e receber mensagens. O registro diz qual texto a pessoa leu.",
+    "o_que_faz": "Cada autorização vira um registro próprio: guardar o cadastro e receber mensagens. O registro diz qual texto a pessoa leu. Só quem autorizou mensagens é chamado por mensagem.",
     "quando_roda": "No mesmo envio do cadastro.",
     "o_que_le": "O texto em vigor de cada finalidade.",
     "o_que_grava": "A finalidade, a versão do texto, a data e o convite de origem.",
@@ -1155,14 +1155,16 @@
     "pedido_acesso",
     "pedido_titular",
     "contato_feito",
-    "metrica"
+    "metrica",
+    "consentimento",
+    "municipio"
    ],
    "grava": [],
    "por_tras": {
-    "regras": "Escolhe até 3 tarefas, a mais urgente antes",
+    "regras": "Até 3 tarefas. Mensagem, só a quem autorizou",
     "banco": "Conta a rede na hora",
     "avisos": "Fazer agora mostra o que espera ação",
-    "tela": "Mostra a meta, os números e as tarefas"
+    "tela": "Mostra a meta, o ritmo, os números e as tarefas"
    },
    "perfis": [
     "coordenacao",
@@ -1231,10 +1233,10 @@
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Os mesmos filtros nas 3 visões",
+    "regras": "Filtros nas 3 visões. Mensagem, só a quem autorizou",
     "banco": "Devolve em páginas e registra a ação",
     "avisos": "Desfazer aparece depois de cada ação",
-    "tela": "Mostra pessoas, filtros e ações"
+    "tela": "A seleção vale só para quem está à vista"
    },
    "perfis": [
     "coordenacao",
@@ -1264,7 +1266,7 @@
    ],
    "por_tras": {
     "regras": "Soma a rede de cada pessoa",
-    "banco": "Lê o caminho desde a fonte inicial",
+    "banco": "O caminho começa no topo da área do perfil",
     "tela": "Mostra a árvore, ramo a ramo"
    },
    "perfis": [
@@ -1529,11 +1531,12 @@
    ],
    "grava": [
     "pedido_titular",
-    "tentativa"
+    "tentativa",
+    "consentimento"
    ],
    "por_tras": {
     "regras": "O celular tem de ser o do dono do link",
-    "banco": "Grava o pedido",
+    "banco": "Grava o pedido ou retira a autorização de mensagens",
     "tela": "Confirma sem mostrar dado de ninguém"
    },
    "perfis": [
@@ -1723,7 +1726,8 @@
    "capitulo": "votos",
    "le": [
     "cenario",
-    "aliado"
+    "aliado",
+    "municipio"
    ],
    "grava": [
     "cenario",
@@ -1731,7 +1735,7 @@
    ],
    "por_tras": {
     "regras": "4 tipos de conta de votos",
-    "banco": "Grava os números de entrada",
+    "banco": "Grava os números de entrada e a fonte deles",
     "tela": "Compara 2 cenários lado a lado"
    },
    "perfis": [
@@ -1757,7 +1761,7 @@
    ],
    "grava": [],
    "por_tras": {
-    "regras": "Votos válidos divididos pelas vagas",
+    "regras": "Divide os votos pelas vagas e reparte as sobras",
     "banco": "Faz a conta com os números gravados",
     "tela": "Mostra a conta passo a passo"
    },
@@ -1766,7 +1770,7 @@
    ],
    "percebe_em": 29,
    "explicacao": {
-    "o_que_faz": "A conta divide os votos válidos pelas vagas e reparte as cadeiras entre as listas. Ela não confere o mínimo de votos de cada candidato.",
+    "o_que_faz": "A conta divide os votos válidos pelas vagas. As sobras vão às maiores médias, entre as listas com 80% do quociente. Se nenhuma chega a 80%, entram todas. Ela não tem os votos de cada candidato, e a lei exige um mínimo de cada um.",
     "quando_roda": "Quando o cenário é aberto ou muda.",
     "o_que_le": "Os números do cenário e os aliados.",
     "o_que_grava": "Nada. O resultado é calculado na hora.",
@@ -1797,7 +1801,7 @@
    ],
    "por_tras": {
     "regras": "Quem registra não aprova",
-    "banco": "Grava o combinado e cada pagamento",
+    "banco": "Grava o combinado, os pagamentos e a marca de lançado",
     "tela": "Mostra combinado, pago e a pagar"
    },
    "perfis": [
@@ -1807,6 +1811,7 @@
     "gasto_listar",
     "gasto_incluir",
     "gasto_aprovar",
+    "gasto_mudar",
     "pagamento_incluir"
    ]
   },
@@ -1827,7 +1832,8 @@
     "aliado",
     "cenario",
     "membro",
-    "perfil"
+    "perfil",
+    "consentimento"
    ],
    "grava": [
     "auditoria"

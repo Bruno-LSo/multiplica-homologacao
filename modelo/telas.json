@@ -414,10 +414,10 @@
    "perfis": [
     "coordenacao"
    ],
-   "descricao": "Quantas pessoas a rede precisa ter até uma data.",
+   "descricao": "Quantas pessoas a rede precisa ter até uma data, e se o ritmo de hoje chega lá.",
    "funcionalidades": [
     "Criar meta para a candidatura, a região, a cidade ou a rede de uma pessoa",
-    "Ver quanto já foi feito",
+    "Ver quanto já foi feito e se o ritmo chega à meta no prazo",
     "Abrir a lista que dá o mesmo total"
    ],
    "quadro": {
@@ -605,8 +605,9 @@
    ],
    "descricao": "A primeira tela de cada dia: a rede, a meta e até 3 tarefas em Fazer agora.",
    "funcionalidades": [
-    "Ver a meta e a previsão",
+    "Ver a meta, o prazo e em quantos dias a rede chega",
     "Resolver a tarefa pelo botão",
+    "Chamar e dar boas-vindas só a quem autorizou mensagens",
     "Tocar num número e abrir a lista que dá o mesmo total"
    ],
    "quadro": {
@@ -665,8 +666,10 @@
    "descricao": "Todas as pessoas que o perfil vê, com busca, filtros e ações em volume.",
    "funcionalidades": [
     "Buscar e filtrar, com a contagem à vista",
-    "Marcar várias pessoas e agir 1 vez",
-    "Abrir a ficha da pessoa"
+    "Filtrar por Autorização de mensagens",
+    "Marcar várias pessoas e agir 1 vez, só com quem está à vista",
+    "Abrir a ficha da pessoa; o botão do WhatsApp só aparece para quem autorizou mensagens",
+    "Baixar a planilha, com a coluna Autorizou mensagens"
    ],
    "quadro": {
     "pagina": "app",
@@ -903,8 +906,10 @@
    "descricao": "Contas de votos, para comparar de 2 em 2.",
    "funcionalidades": [
     "Criar cenário de quociente, alianças, dobradinha ou meta de votos",
+    "Anotar a fonte das vagas e dos votos",
+    "Trocar os valores de partida pelos da campanha",
     "Comparar 2 cenários lado a lado",
-    "Ler as contas passo a passo"
+    "Ler as contas passo a passo e a lei das sobras"
    ],
    "quadro": {
     "pagina": "app",
@@ -915,6 +920,26 @@
     {
      "id": "cenarios",
      "titulo": "Cenários"
+    },
+    {
+     "id": "sobras",
+     "titulo": "Corte das sobras"
+    },
+    {
+     "id": "taxaApoio",
+     "titulo": "Taxa do apoio"
+    },
+    {
+     "id": "transferencia",
+     "titulo": "Transferência"
+    },
+    {
+     "id": "votosPorContato",
+     "titulo": "Votos por contato"
+    },
+    {
+     "id": "contatosPorLideranca",
+     "titulo": "Contatos por liderança"
     }
    ]
   },
@@ -930,6 +955,7 @@
    "funcionalidades": [
     "Incluir gasto e registrar pagamento",
     "Aprovar gasto; quem registra não aprova",
+    "Marcar o gasto lançado na prestação de contas, também depois da aprovação",
     "Somar por pessoa"
    ],
    "quadro": {

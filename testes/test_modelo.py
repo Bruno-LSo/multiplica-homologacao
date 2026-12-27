@@ -131,8 +131,8 @@ def test_campos_e_calculos(capsys):
     contas = {k: sum(x['situacao'] == k for x in u['calculos']) for k in u['situacoes_calculo']}
     with capsys.disabled():
         print('\ncampos:', len(campos), medido, 'cálculos:', contas)
-    assert medido == {'em_uso': 36, 'so_ficha': 4, 'em_parte': 6, 'sem_uso': 1}
-    assert contas == {'com_fonte': 1, 'gravado': 1, 'sem_fonte': 4, 'fixo': 2}
+    assert medido == {'em_uso': 45, 'so_ficha': 4, 'em_parte': 3, 'sem_uso': 1}
+    assert contas == {'com_fonte': 2, 'gravado': 2, 'sem_fonte': 3, 'fixo': 2}
     assert len({(c['titulo'], x['campo']) for c in u['cadastros'] for x in c['campos']}) == len(campos)
 
 
