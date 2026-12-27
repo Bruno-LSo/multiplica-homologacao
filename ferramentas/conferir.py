@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
+#      comentarios, navegacao, caminho, aplicativo, novidades (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
 #      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
 # O serviço de comentários é sempre simulado: nenhum pedido sai para a rede. Pedido para fora da página é falha.
@@ -788,8 +788,147 @@ def aplicativo(b, con, filtro):
     return pv
 
 
+# ---------------------------------------------------------------------- o que mudou no produto na versão 1.2, usado dentro da moldura
+def novidades(b, con, filtro):
+    pv = Prova('novidades')
+    base = json.loads((RAIZ / 'produto' / 'dados.json').read_text(encoding='utf-8'))['exemplo']['base']
+    autorizou = {p['id']: any(k['tipo'] == 'mensagens' and not k['revogado_em'] for k in p.get('consentimentos', [])) for p in base['pessoas']}
+    acima = {p['id']: p.get('indicado_por') for p in base['pessoas']}
+
+    def na_rede_de(pid, raiz):
+        while pid and pid != raiz:
+            pid = acima.get(pid)
+        return pid == raiz
+    for (w, h, plat) in [(1366, 768, 'web'), (390, 844, 'ios')]:
+        if filtro and plat != filtro:
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        q = pg.frame_locator('#palco .moldura-caixa iframe')
+        jan = q.locator('dialog.janela[open]')
+        d = pv.dados[plat] = {'casos': 0}
+
+        def caso(nome, cond, detalhe=''):
+            d['casos'] += 1
+            pv.conferir(cond, f'{con.onde}: {nome}: {detalhe}')
+
+        def tela(n, tema='claro', perfil=None):
+            con.onde = f'novidades {plat} {n} {tema}' + (f' {perfil}' if perfil else '')
+            abrir(pg, f'tela-{n}', {'tema': tema, 'plataforma': plat, **({'perfil': perfil} if perfil else {})})
+            pg.wait_for_timeout(500)
+
+        def endereco(hash_):
+            pg.evaluate(f"falarCom(quadros()[0], {{ tipo: 'hash', hash: '{hash_}' }})")
+            pg.wait_for_timeout(700)
+
+        def fechar():
+            for _ in range(3):
+                if jan.count():
+                    q.locator('body').press('Escape')
+                    pg.wait_for_timeout(300)
+        frases = {}
+        for tema in TEMAS:
+            tela(20, tema)
+            t = q.locator('body').inner_text().lower()  # o rótulo sai em maiúsculas pelo estilo
+            caso('Sem contato no lugar de Falta chamar', 'sem contato' in t and 'falta chamar' not in t)
+            acoes = [x for x in q.locator('.fazer li b').all_inner_texts() if re.match('Chame|Dê boas', x)]
+            caso('as ações de mensagem falam da autorização', acoes and all('autoriz' in x for x in acoes), acoes)
+            hoje = q.locator('.rede-texto').inner_text()
+            q.locator('.rede-texto').scroll_into_view_if_needed()
+            foto(pg, f'novo-{plat}-{tema}-hoje')
+            tela(14, tema)
+            frases[tema] = q.locator('[data-ritmo]').first.inner_text()
+            caso('Metas e Hoje com a mesma frase', frases[tema].startswith('Até o prazo') and frases[tema] in hoje, f'{hoje} | {frases[tema]}')
+            q.locator('[data-ritmo]').first.scroll_into_view_if_needed()
+            foto(pg, f'novo-{plat}-{tema}-metas')
+            # Rede: filtro, aviso na linha, ficha sem conversa e contato sem Mensagem
+            tela(21, tema)
+            q.locator('[data-mais]').click()
+            jan.locator('#mf-consentimento').select_option('sem_mensagens')
+            foto(pg, f'novo-{plat}-{tema}-filtro')
+            jan.get_by_role('button', name='Aplicar os filtros').click()
+            pg.wait_for_timeout(700)
+            linhas = q.locator('.conteudo tbody tr')
+            ids = linhas.evaluate_all('(l) => l.map((x) => x.dataset.k)')
+            caso('filtro Não autorizou: só quem não autorizou, com o aviso na linha', ids and not any(autorizou[i] for i in ids) and q.locator('.conteudo tbody .sem-mensagem').count() == len(ids), len(ids))
+            foto(pg, f'novo-{plat}-{tema}-rede')
+            q.locator('.conteudo tbody .linha-abrir').first.click()
+            jan.locator('[data-sem-mensagem]').wait_for()
+            caso('ficha sem botão de conversa', jan.locator("a[href*='wa.me'], a[href*='t.me']").count() == 0)
+            foto(pg, f'novo-{plat}-{tema}-ficha-sem')
+            jan.get_by_role('button', name='Registrar contato feito').click()
+            tipos = jan.get_by_label('Como foi o contato').locator('option').all_inner_texts()
+            caso('contato sem o tipo Mensagem', tipos == ['Escolha', 'Ligação', 'Visita', 'Evento'], tipos)
+            fechar()
+            # a seleção acompanha o que está à vista
+            for i in range(2):
+                q.locator('.conteudo tbody input[type=checkbox]').nth(i).check()
+            barra = q.locator('.conteudo .lista .barra-acao')
+            caso('a barra aparece com 2 pessoas marcadas', barra.is_visible())
+            foto(pg, f'novo-{plat}-{tema}-selecao')
+            endereco('#/rede?visao=lista&mensagens=mensagens')
+            caso('trocar o filtro limpa a seleção', not barra.is_visible() and q.locator('.conteudo tbody input:checked').count() == 0)
+            ids = linhas.evaluate_all('(l) => l.map((x) => x.dataset.k)')
+            caso('filtro Autorizou: só quem autorizou', ids and all(autorizou[i] for i in ids), len(ids))
+            q.locator('.conteudo tbody .linha-abrir').first.click()
+            jan.locator("a[href*='wa.me']").wait_for()
+            caso('ficha de quem autorizou com o botão', jan.locator('[data-sem-mensagem]').count() == 0)
+            foto(pg, f'novo-{plat}-{tema}-ficha-com')
+            # Gastos: a marca muda também depois da aprovação
+            tela(30, tema)
+            linha = q.locator('.conteudo tbody tr', has_text='Coordenação').first
+            linha.locator('.linha-abrir').first.click()
+            jan.locator('[data-spce]').wait_for()
+            caso('gasto aprovado e não lançado', jan.locator('[data-spce]').inner_text() == 'Não lançado' and 'A aprovar' not in jan.inner_text())
+            jan.get_by_role('button', name='Marcar como lançado').scroll_into_view_if_needed()
+            foto(pg, f'novo-{plat}-{tema}-gasto')
+            jan.get_by_role('button', name='Marcar como lançado').click()
+            pg.wait_for_timeout(700)
+            linha.locator('.linha-abrir').first.click()
+            jan.locator('[data-spce]').wait_for()
+            caso('a marca ficou gravada', jan.locator('[data-spce]').inner_text() == 'Lançado')
+            # Cenários: fonte, regra das sobras com a lei e valor de partida
+            tela(29, tema)
+            caso('o cartão do quociente diz a fonte', q.locator('[data-fonte]').first.inner_text() == 'Fonte das vagas e dos votos: não informada', q.locator('[data-fonte]').all_inner_texts())
+            q.locator('.resultado dt .bt-ajuda').first.click()
+            links = jan.locator('a[target="_blank"][rel="noopener noreferrer"]').evaluate_all('(l) => l.map((a) => new URL(a.href).hostname)')
+            caso('a regra das sobras cita a lei e a decisão', links == ['www.planalto.gov.br', 'portal.stf.jus.br'], links)
+            foto(pg, f'novo-{plat}-{tema}-sobras')
+            fechar()
+            for tipo, campo in [('Quociente eleitoral', '#cn-fonte'), ('Alianças', '#cn-tx-forte')]:
+                q.locator('[data-acao=novo-cenario]').click()
+                jan.get_by_label('Nome do cenário').fill('Cenário da prova')
+                jan.get_by_label('Tipo de conta').select_option(label=tipo)
+                jan.get_by_role('button', name='Continuar').click()
+                jan.locator(campo).scroll_into_view_if_needed()
+                foto(pg, f'novo-{plat}-{tema}-cenario-{campo[4:]}')
+                if campo != '#cn-fonte':
+                    jan.locator('.rotulo-ajuda .bt-ajuda').first.click()
+                    caso('valor de partida dito no ?', 'Valor de partida; troque pelo da sua campanha. Não é dado oficial.' in jan.inner_text())
+                    foto(pg, f'novo-{plat}-{tema}-partida')
+                fechar()
+        # Liderança: a lista, quem trouxe e o caminho da ficha ficam na rede dela
+        tela(21, 'claro', 'lideranca')
+        raiz = next(m['pessoa_id'] for m in base['membros'] if m['id'] == 'm-lider-c1')
+        linhas = q.locator('.conteudo tbody tr')
+        ids = linhas.evaluate_all('(l) => l.map((x) => x.dataset.k)')
+        caso('Liderança: só a própria rede na lista', ids and all(na_rede_de(i, raiz) for i in ids), len(ids))
+        nomes = {p['id']: p.get('nome_exibicao') or p['nome'] for p in base['pessoas']}
+        fora = nomes[acima[raiz]]
+        for i in range(3):
+            q.locator('.conteudo tbody .linha-abrir').nth(i).click()
+            jan.locator('.ficha-topo').wait_for()
+            caso('Liderança: a ficha não mostra quem está acima dela', fora not in jan.inner_text(), fora)
+            if i == 0:
+                foto(pg, f'novo-{plat}-claro-ficha-lideranca')
+            fechar()
+        d['frase'] = frases['claro']
+        ctx.close()
+        print('  ', plat, d)
+    return pv
+
+
 PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
-          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo}
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades}
 
 
 def main():
