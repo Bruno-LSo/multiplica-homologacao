@@ -4,7 +4,7 @@ Página estática para o cliente ver, testar e homologar a Multiplica. As 34 tel
 
 Todo dado da página é fictício. As contas de demonstração usam o domínio `multiplica.example`. A página não chama o banco da Multiplica.
 
-Versão 1.2, de 27/12/2026.
+Versão 1.3, de 27/12/2026.
 
 ## O que a página mostra
 
@@ -25,6 +25,8 @@ Cada tela tem endereço próprio (`#tela-21`) e cada passo também (`#passo-conv
 ## Perfis
 
 O seletor abre em "Jornada completa", com todos os passos. Cada perfil vê só as próprias telas.
+
+A tela Entrar também abre um perfil preso à região, que não tem caminho próprio. Toque num perfil de teste, troque o e-mail por `regiao@multiplica.example` e entre. Ele vê 65 das 160 pessoas.
 
 | Perfil | Passos | Passos com tela | Passos sem tela |
 |---|---|---|---|
@@ -71,7 +73,7 @@ node ferramentas/embutir_web.mjs <pasta do repositório da Multiplica>
 py -3.12 montar.py
 ```
 
-O `embutir_web.mjs` só lê o repositório da Multiplica. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. A versão 1.2 usa o commit `4a0acef`, de 27/12/2026.
+O `embutir_web.mjs` só lê o repositório da Multiplica. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. A versão 1.3 usa o commit `bb9902b`, de 27/12/2026.
 
 Ele faz só estas trocas. Se um trecho ou um nome a trocar não existe mais, ele para.
 
@@ -103,13 +105,15 @@ Provas no navegador, 1 por vez:
 powershell -File ferramentas/na_vez.ps1 py -3.12 -X utf8 ferramentas/conferir.py pagina
 ```
 
-Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo` e `novidades`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12` e `novidades:web`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
+Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo`, `novidades` e `mudancas`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12`, `novidades:web` e `mudancas:ios/filtros/claro`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
 
 A prova `novidades` usa, dentro da moldura, o que mudou no produto na versão 1.2: autorização de mensagens, seleção da Lista, ritmo da meta, marca do gasto, fontes de Cenários e a área da Liderança.
 
+A prova `mudancas` usa o que mudou na versão 1.3: perfil preso à região na Rede, na ficha, na árvore e no Mapa, Histórico sem quem está fora da área, planilha de cenários, pagamentos no celular e filtros ligados na Rede e em 15 telas.
+
 A prova `estados` exige o quadro padrão. Estado com forma própria está em `estado_proprio`, em `modelo/telas.json`, com o motivo e o elemento que a prova procura.
 
-A parte técnica é conferida contra as 64 migrações da Multiplica: tabelas, campos, o que cada passo lê e grava, 12 contagens de listas e a base da população.
+A parte técnica é conferida contra as 66 migrações da Multiplica: tabelas, campos, o que cada passo lê e grava, 12 contagens de listas e a base da população.
 
 ```
 py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multiplica>
@@ -137,6 +141,7 @@ py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multipl
 
 | Versão | Data | Mudança | Autor |
 |---|---|---|---|
+| 1.3 | 27/12/2026 | Web `bb9902b`: Histórico e Quem trouxe sem identificar quem está fora da área, árvore com a mesma soma da Lista, planilha de cenários com 1 linha por número, filtros ligados à vista em toda tela com filtros, pagamentos em lista no celular e perfil preso à região no exemplo. Parte técnica conferida contra as migrações 1 a 66 | Bruno-LSO |
 | 1.2 | 27/12/2026 | Web `4a0acef`: mensagem só para quem autorizou, ritmo da meta até o prazo, marca da prestação de contas em Gastos, fonte e lei das sobras em Cenários, e seleção da Lista só com quem está à vista. Parte técnica conferida contra as migrações 1 a 64, com a área de cada perfil. "Campos e cálculos" ganhou Cenário e Ritmo até o prazo | Bruno-LSO |
 | 1.1 | 26/12/2026 | Web `1cf577b`, com o quadro único dos 4 estados. Parte técnica conferida contra as migrações 1 a 59 e com a aba "Campos e cálculos". Prova de estados sem aviso só em texto. Metas vazia de verdade no estado vazio | Bruno-LSO |
 | 1.0 | 26/12/2026 | Primeira versão: 34 telas do produto na moldura, 10 capítulos, 7 perfis, parte técnica, homologação por revisor e aplicativo instalável | Bruno-LSO |
