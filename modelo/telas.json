@@ -16,7 +16,8 @@
    "funcionalidades": [
     "Entrar com e-mail e senha",
     "Escolher a candidatura ou a organização, quando a conta tem mais de uma",
-    "Ver quanto falta esperar depois de 5 erros de senha"
+    "Ver quanto falta esperar depois de 5 erros de senha",
+    "Testar um perfil preso à região: toque num perfil de teste e troque o e-mail por regiao@multiplica.example. Ele vê 65 das 160 pessoas"
    ],
    "quadro": {
     "pagina": "entrar",
@@ -666,6 +667,8 @@
    "descricao": "Todas as pessoas que o perfil vê, com busca, filtros e ações em volume.",
    "funcionalidades": [
     "Buscar e filtrar, com a contagem à vista",
+    "Ver sempre as etiquetas dos filtros ligados e Limpar filtros, como em toda tela com filtros",
+    "Ver quem trouxe cada pessoa. Quem está fora da área do perfil aparece como Pessoa de fora da sua área",
     "Filtrar por Autorização de mensagens",
     "Marcar várias pessoas e agir 1 vez, só com quem está à vista",
     "Abrir a ficha da pessoa; o botão do WhatsApp só aparece para quem autorizou mensagens",
@@ -701,6 +704,8 @@
    "funcionalidades": [
     "Abrir e fechar cada ramo",
     "Ver quantas pessoas cada um trouxe",
+    "Ver num grupo, no alto, quem veio por pessoa de fora da área ou por quem saiu da rede",
+    "Conferir a soma: a árvore, o alto da tela e a Lista dão o mesmo total",
     "Usar os mesmos filtros da Lista"
    ],
    "quadro": {
@@ -956,6 +961,7 @@
     "Incluir gasto e registrar pagamento",
     "Aprovar gasto; quem registra não aprova",
     "Marcar o gasto lançado na prestação de contas, também depois da aprovação",
+    "Ler os pagamentos em tabela no computador e em lista no celular",
     "Somar por pessoa"
    ],
    "quadro": {
@@ -986,7 +992,8 @@
    ],
    "descricao": "As listas que o perfil pode baixar, para abrir no Excel.",
    "funcionalidades": [
-    "Ver o que cada planilha traz e quantas linhas tem",
+    "Ver o que cada planilha traz e quantas linhas ou cenários tem",
+    "Baixar os cenários com 1 linha por número informado, com a medida e a fonte",
     "Baixar com acento e com o zero à esquerda",
     "Cancelar um arquivo grande"
    ],
@@ -1016,6 +1023,7 @@
    "descricao": "Quem fez o quê e quando, do mais novo ao mais antigo.",
    "funcionalidades": [
     "Filtrar por ação, tipo e período",
+    "Ver a ação que cita pessoa de fora da área do perfil, sem saber quem ela é",
     "Ver que a senha nunca aparece",
     "Baixar a planilha"
    ],

@@ -2,6 +2,7 @@
  "regras_gerais": [
   "O banco confere o perfil em todo pedido. A tela só mostra o que o banco devolve.",
   "Na rede, nas listas e na ficha, a Liderança e o perfil preso à região só recebem pessoas da própria área.",
+  "No Histórico desses perfis, a ação continua. No lugar de quem está fora vai o aviso pessoa fora da sua área.",
   "O banco recusa registrar contato por mensagem com quem não autorizou mensagens.",
   "O Histórico só aceita linha nova. Ninguém muda nem apaga.",
   "O CPF fica cifrado. A senha e o código da sessão ficam só embaralhados.",

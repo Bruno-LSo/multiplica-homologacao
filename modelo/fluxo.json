@@ -504,7 +504,7 @@
    ],
    "percebe_em": 25,
    "explicacao": {
-    "o_que_faz": "O banco confere a sessão e o perfil em todo pedido. Dado que o perfil não vê nem sai do banco. Na rede, a Liderança e o perfil preso à região só recebem pessoas da própria área.",
+    "o_que_faz": "O banco confere a sessão e o perfil em todo pedido. Dado que o perfil não vê nem sai do banco. Na rede, a Liderança e o perfil preso à região só recebem pessoas da própria área. Ali, quem está fora só entra como contagem ou aviso, nunca com o nome.",
     "quando_roda": "Em todo clique que lê ou grava.",
     "o_que_le": "A sessão, o acesso, o perfil e a área da pessoa.",
     "o_que_grava": "A hora do último uso da sessão.",
@@ -1236,7 +1236,7 @@
     "regras": "Filtros nas 3 visões. Mensagem, só a quem autorizou",
     "banco": "Devolve em páginas e registra a ação",
     "avisos": "Desfazer aparece depois de cada ação",
-    "tela": "A seleção vale só para quem está à vista"
+    "tela": "Filtros ligados à vista. Seleção só de quem aparece"
    },
    "perfis": [
     "coordenacao",
@@ -1265,9 +1265,9 @@
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Soma a rede de cada pessoa",
-    "banco": "O caminho começa no topo da área do perfil",
-    "tela": "Mostra a árvore, ramo a ramo"
+    "regras": "A soma da árvore é igual ao alto da tela e à Lista",
+    "banco": "Traz quem veio por pessoa de fora, sem dizer quem é ela",
+    "tela": "Mostra ramo a ramo, com o grupo de fora no alto"
    },
    "perfis": [
     "coordenacao",
@@ -1276,6 +1276,7 @@
    ],
    "funcoes": [
     "rede_abrir",
+    "rede_de_fora",
     "pessoa_trocar_indicador"
    ]
   },
@@ -1802,7 +1803,7 @@
    "por_tras": {
     "regras": "Quem registra não aprova",
     "banco": "Grava o combinado, os pagamentos e a marca de lançado",
-    "tela": "Mostra combinado, pago e a pagar"
+    "tela": "Mostra combinado, pago, a pagar e cada pagamento"
    },
    "perfis": [
     "coordenacao"
@@ -1841,7 +1842,7 @@
    "por_tras": {
     "regras": "Leva só o que o perfil vê",
     "banco": "Registra quem baixou e o quê",
-    "tela": "Mostra as linhas de cada arquivo"
+    "tela": "Diz o tamanho. Cenários sai com 1 linha por número"
    },
    "perfis": [
     "coordenacao",
@@ -1902,7 +1903,7 @@
    ],
    "grava": [],
    "por_tras": {
-    "regras": "Senha nunca aparece no registro",
+    "regras": "Sem senha e sem o nome de quem está fora da área",
     "banco": "Lê o registro do mais novo ao mais antigo",
     "tela": "Filtra por ação, tipo e período"
    },

@@ -300,27 +300,27 @@
     },
     {
      "campo": "Vagas, listas, votos e a sua lista",
-     "uso": "Conta do quociente, das sobras e das cadeiras.",
+     "uso": "Conta do quociente, das sobras e das cadeiras. Saem na planilha, 1 linha por número, com a medida.",
      "situacao": "em_uso"
     },
     {
      "campo": "Fonte das vagas e dos votos",
-     "uso": "Aparece no cartão da conta. Sem ela, o cartão diz não informada.",
+     "uso": "Aparece no cartão da conta e em cada linha da planilha. Sem ela, os 2 dizem não informada.",
      "situacao": "em_uso"
     },
     {
      "campo": "Taxas, transferência, votos por contato e contatos por liderança",
-     "uso": "Contas de alianças, dobradinha e meta de votos. Já vêm com um valor de partida.",
+     "uso": "Contas de alianças, dobradinha e meta de votos, e planilha. Já vêm com um valor de partida.",
      "situacao": "em_uso"
     },
     {
      "campo": "Candidatura parceira e votos por cidade",
-     "uso": "Conta da dobradinha. Os eleitores, opcionais, entram na correlação.",
+     "uso": "Conta da dobradinha e planilha, com o código da cidade. Os eleitores, opcionais, entram na correlação.",
      "situacao": "em_uso"
     },
     {
      "campo": "Meta de votos e votação de referência",
-     "uso": "Conta da meta. A referência, opcional, divide a meta por região.",
+     "uso": "Conta da meta e planilha. A referência, opcional, divide a meta por região.",
      "situacao": "em_uso"
     }
    ]
@@ -341,7 +341,7 @@
     },
     {
      "campo": "Data, forma e valor do pagamento",
-     "uso": "Janela do gasto. O valor entra em Pago e em A pagar.",
+     "uso": "Janela do gasto, em tabela ou, no celular, em lista. O valor entra em Pago e em A pagar.",
      "situacao": "em_uso"
     }
    ]
