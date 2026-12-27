@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo, novidades (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
+#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
 #      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
 # O serviço de comentários é sempre simulado: nenhum pedido sai para a rede. Pedido para fora da página é falha.
@@ -927,8 +927,220 @@ def novidades(b, con, filtro):
     return pv
 
 
+# ---------------------------------------------------------------------- o que mudou no produto na versão 1.3
+# As telas com faixa de filtros, além da Rede: tela da página, perfil da página, filtros no endereço e quantos ficam ligados.
+FILTROS = [(24, 'coordenacao', 'convites?situacao=ativo&tipo=nomeado', 2), (30, 'coordenacao', 'gastos?situacao=a_aprovar&tipo=coordenacao', 2),
+           (28, 'coordenacao', 'aliados?forca=forte&relacao=outro_partido', 2), (15, 'coordenacao', 'equipe?situacao=ativo&perfil_id=pf-renata-reg', 2),
+           (16, 'coordenacao', 'perfis?origem=criado', 1), (14, 'coordenacao', 'metas?situacao=aberta&alvo_tipo=municipio', 2),
+           (29, 'coordenacao', 'simular?tipo=quociente', 1), (32, 'coordenacao', 'historico?acao=pessoa_registrar_contato&alvo_tipo=pessoa&periodo=7', 3),
+           (10, 'organizacao', 'convites?situacao=ativo', 1), (9, 'organizacao', 'acessos?situacao=ativo&perfil_id=pf-frente-num', 2),
+           (16, 'organizacao', 'perfis?origem=fixo', 1), (32, 'organizacao', 'historico?alvo_tipo=pessoa&periodo=30', 2),
+           (3, 'plataforma', 'organizacoes?tipo=frente&situacao=desativada', 2), (5, 'plataforma', 'plataforma_acessos?que=organizacao', 1),
+           (6, 'plataforma', 'plataforma_historico?alvo_tipo=pessoa&periodo=30', 2)]
+# As etiquetas ligadas e "Limpar filtros": quantas, inteiras na largura da tela e sem uma cobrir a outra.
+VER_FILTROS = r"""() => {
+  const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, W = d.documentElement.clientWidth, fora = [], abaixo = [];
+  const pecas = [...d.querySelectorAll('.rede-filtros .toque[aria-pressed="true"]:not(.toque-duplo *), .rede-filtros .toque-duplo.ligado, .rede-filtros .chip, .rede-filtros [data-limpar]')].filter((e) => e.checkVisibility());
+  const caixas = pecas.map((e) => e.getBoundingClientRect());
+  caixas.forEach((r, i) => { if (r.left < 0 || r.right > W) fora.push('fora de lado: ' + pecas[i].textContent.trim());
+    if (r.top < 0 || r.bottom > d.defaultView.innerHeight) abaixo.push(pecas[i].textContent.trim());
+    caixas.slice(i + 1).forEach((o, k) => { if (r.left < o.right - 0.5 && o.left < r.right - 0.5 && r.top < o.bottom - 0.5 && o.top < r.bottom - 0.5) fora.push('sobreposto: ' + pecas[i].textContent.trim() + ' e ' + pecas[i + 1 + k].textContent.trim()); }); });
+  return { n: pecas.filter((e) => !e.matches('[data-limpar]')).length, limpar: pecas.some((e) => e.matches('[data-limpar]')), fora, abaixo, altura: d.defaultView.innerHeight };
+}"""
+# A árvore toda aberta: a soma dos ramos e do grupo, refeita linha a linha, e o que a tela diz.
+LER_ARVORE = r"""() => {
+  const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, n = (e) => parseInt((e?.textContent || '0').replace(/\D/g, ''), 10) || 0, ruins = [], nos = [];
+  const soma = (ul) => [...ul.querySelectorAll(':scope > li:not(.arvore-mais)')].reduce((s, li) => {
+    const no = li.querySelector(':scope > .no'), dentro = li.querySelector(':scope > .arvore');
+    if (no.matches('.grupo')) { const t = Number(no.querySelector('[data-grupo]').dataset.grupo); if (soma(dentro) !== t) ruins.push(no.textContent.trim()); return s + t; }
+    const eu = /^Candidatura/.test(no.querySelector('.no-quem .t-legenda').textContent) ? 0 : 1, rede = n(no.querySelector('[data-na-rede] b'));
+    if ((dentro ? soma(dentro) : 0) !== rede) ruins.push(no.querySelector('.descer').textContent);
+    if (eu) nos.push(no.querySelector('.descer').textContent);
+    return s + eu + rede; }, 0);
+  const total = soma(d.querySelector('.arvore'));
+  return { total, nos: nos.length, unicos: new Set(nos).size, ruins, grupos: [...d.querySelectorAll('.no.grupo')].map((g) => g.innerText.replace(/\s+/g, ' ').trim()), nota: Number(d.querySelector('.arvore-nota [data-soma]').dataset.soma) };
+}"""
+
+
+def mudancas(b, con, filtro):
+    """Filtro: aparelho, pedaço e tema, como web/regiao/claro. Pedaços: regiao, historico, cenarios, gastos e filtros.
+    O aparelho ios-inteiro é o iPhone de 390x844 inteiro, numa página larga; ios é o quadro da página em 390 px."""
+    import csv
+    pv = Prova('mudancas')
+    exemplo = json.loads((RAIZ / 'produto' / 'dados.json').read_text(encoding='utf-8'))['exemplo']
+    base, gestao = exemplo['base'], exemplo['gestao']
+    gente = {p['id']: p for p in base['pessoas'] if p['campanha_id'] == 'c-renata' and p['papel'] != 'candidato' and not p.get('removido_em')}
+    cidades = set(next(r for r in base['regioes'] if r['id'] == 'r-campinas')['municipios'])
+    da_regiao = {i for i, p in gente.items() if p['municipio_cod'] in cidades}
+    aparelho, pedaco, so_tema = (filtro.split('/') + ['', ''])[:3]
+    for (w, h, qual) in [(1366, 768, 'web'), (390, 844, 'ios'), (1920, 1080, 'ios-inteiro')]:
+        plat = qual.split('-')[0]
+        if aparelho and qual != aparelho:
+            continue
+        ctx, pg = contexto(b, con, w, h, accept_downloads=True)
+        q = pg.frame_locator('#palco .moldura-caixa:not([hidden]) iframe')
+        jan = q.locator('dialog.janela[open]')
+        linhas = q.locator('.conteudo tbody tr')
+        d = pv.dados[qual] = {'casos': 0}
+
+        def caso(nome, cond, detalhe=''):
+            d['casos'] += 1
+            pv.conferir(cond, f'{con.onde}: {nome}: {detalhe}')
+
+        def tela(n, tema='claro', perfil=None):
+            con.onde = f'mudancas {qual} {n} {tema}' + (f' {perfil}' if perfil else '')
+            abrir(pg, f'tela-{n}', {'tema': tema, 'plataforma': plat, **({'perfil': perfil} if perfil else {})})
+            pg.wait_for_timeout(400)
+
+        def endereco(hash_):
+            pg.evaluate(f"falarCom(quadros()[0], {{ tipo: 'hash', hash: '#/{hash_}' }})")
+            pg.wait_for_timeout(700)
+
+        def contagem():
+            return int(re.sub(r'\D', '', re.search(r'[\d.]+', q.locator('.rede-topo .contagem').inner_text()).group(0)))
+
+        def entrar_na_regiao(tema):
+            # o jeito escrito na tela 1: o botão preenche a senha, e a pessoa troca o e-mail
+            tela(1, tema)
+            q.locator('.perfil-teste').first.click()
+            q.locator('.form-entrar input[type=email]').fill('regiao@multiplica.example')
+            q.locator('.form-entrar [type=submit]').click()
+            q.locator('.cabeca, .topo, nav').first.wait_for()
+            pg.wait_for_timeout(900)
+            con.onde = f'mudancas {qual} regiao {tema}'
+
+        def baixar(botao):
+            with pg.expect_download() as x:
+                botao.click()
+            return list(csv.reader(Path(x.value.path()).read_text(encoding='utf-8-sig').splitlines(), delimiter=';'))
+        for tema in [x for x in TEMAS if so_tema in ('', x)]:
+            if pedaco in ('', 'regiao'):
+                entrar_na_regiao(tema)
+                foto(pg, f'v13-{qual}-{tema}-regiao-hoje')
+                endereco('rede?visao=lista')
+                caso('Lista: 65 pessoas, só da região', contagem() == len(da_regiao) == 65 and len(gente) == 160, f'{contagem()} {len(da_regiao)} {len(gente)}')
+                ids = linhas.evaluate_all('(l) => l.map((x) => x.dataset.k)')
+                caso('Lista: nenhuma linha de fora', ids and set(ids) <= da_regiao, len(ids))
+                quem = q.locator('.conteudo tbody td[data-rotulo="Quem trouxe"]').all_inner_texts()
+                esperado = ['Pessoa de fora da sua área' if gente[i]['indicado_por'] not in da_regiao and gente[i]['nivel'] > 0 else None for i in ids]
+                caso('Quem trouxe sempre com valor, e o termo só em quem veio de fora', len(quem) == len(ids) and all(t.strip() for t in quem) and [t == 'Pessoa de fora da sua área' for t in quem] == [bool(e) for e in esperado], quem[:6])
+                foto(pg, f'v13-{qual}-{tema}-regiao-lista')
+                linhas.nth(esperado.index('Pessoa de fora da sua área')).locator('.linha-abrir').click()
+                jan.locator('.ficha-topo').wait_for()
+                bloco = jan.get_by_text('Pessoa de fora da sua área')
+                caso('ficha: Quem trouxe com o termo', bloco.count() == 1)
+                bloco.scroll_into_view_if_needed()
+                foto(pg, f'v13-{qual}-{tema}-regiao-ficha')
+                q.locator('body').press('Escape')
+                pg.wait_for_timeout(300)
+                endereco('rede?visao=rede')
+                q.locator('.arvore').first.wait_for()
+                foto(pg, f'v13-{qual}-{tema}-regiao-arvore')
+                topo = contagem()
+                for _ in range(200):
+                    aguardar(pg, "!document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument.querySelector('.arvore .esqueleto')")
+                    x = q.locator('.arvore .abrir-ramo[aria-expanded=false], .arvore [data-mais]')
+                    if not x.count():
+                        break
+                    x.first.click()
+                r = pg.evaluate(LER_ARVORE)
+                caso('árvore: alto, nota, soma e pessoas iguais à Lista', topo == r['nota'] == r['total'] == r['nos'] == 65 and not r['ruins'], r)
+                caso('árvore: o grupo do alto diz de onde vieram as 44 pessoas', r['grupos'][0] == 'Trazidas por pessoas de fora da sua área 44 pessoas' and all('de fora da sua área' in x for x in r['grupos']), r['grupos'])
+                d['grupo'] = r['grupos']
+                foto(pg, f'v13-{qual}-{tema}-regiao-arvore-aberta')
+                endereco('rede?visao=mapa')
+                caso('Mapa: o mesmo total', contagem() == 65, contagem())
+                foto(pg, f'v13-{qual}-{tema}-regiao-mapa')
+            if pedaco in ('', 'historico'):
+                # o exemplo não tem perfil restrito com Histórico: a prova dá essa tela ao perfil regional e põe 1 ação que cita pessoa de fora
+                proprio = next(m['pessoa_id'] for m in gestao['membros'] if m['id'] == 'm-reg')  # o cadastro da própria conta nunca é de fora
+                longe = next(p for i, p in gente.items() if i not in da_regiao and i != proprio)
+                perto = gente[next(iter(da_regiao))]
+                pagina_html = (RAIZ / 'index.html').read_text(encoding='utf-8')
+                achado = re.search(r'(<script type="application/json" id="produto-dados">)(.*?)(</script>)', pagina_html, re.S)
+                outro = json.loads(achado.group(2))
+                g = outro['exemplo']['gestao']
+                next(p for p in g['perfis'] if p['id'] == 'pf-renata-reg')['destinos'].append('historico')
+                for p, hora in ((longe, '10'), (perto, '11')):
+                    g['auditoria'].append({'quando': f'2026-12-05T{hora}:00:00-03:00', 'conta': 'regiao@multiplica.example', 'campanha_id': 'c-renata', 'organizacao_id': None,
+                                           'acao': 'pessoa_registrar_contato', 'alvo_tipo': 'pessoa', 'alvo_id': p['id'], 'detalhe': {'afetadas': 1}})
+                corpo = pagina_html[:achado.start(2)] + json.dumps(outro, ensure_ascii=False).replace('</', '<\\/') + pagina_html[achado.end(2):]
+                rota = re.compile(re.escape(ORIGEM) + r'/index\.html')
+                troca = lambda route: route.fulfill(content_type='text/html; charset=utf-8', body=corpo)  # noqa: E731
+                ctx.route(rota, troca)
+                entrar_na_regiao(tema)
+                endereco('historico')
+                t = q.locator('.conteudo').inner_text()
+                caso('Histórico: a ação continua, com o termo no lugar da pessoa', t.count('pessoa fora da sua área') == 1 and contagem() >= 2, t[:400])
+                caso('Histórico: sem o nome nem o identificador de quem está fora', longe['nome'] not in t and longe['id'] not in q.locator('.conteudo').inner_html(), longe['nome'])
+                foto(pg, f'v13-{qual}-{tema}-regiao-historico')
+                ctx.unroute(rota, troca)
+            if pedaco in ('', 'cenarios'):
+                tela(31, tema)
+                cartao = q.locator('[data-planilha=cenarios]')
+                cartao.scroll_into_view_if_needed()
+                caso('Planilhas: o cartão conta cenários', cartao.locator('[data-linhas]').inner_text() == '5 cenários', cartao.inner_text())
+                foto(pg, f'v13-{qual}-{tema}-planilhas')
+                csv1 = baixar(cartao.get_by_role('button', name='Baixar'))
+                caso('planilha de cenários: 10 colunas', csv1[0] == ['Cenário', 'Tipo', 'O que foi informado', 'Lista, candidatura ou cidade', 'Código IBGE da cidade', 'Número', 'Medida', 'Fonte', 'Criado em', 'Mudado em'], csv1[0])
+                por = {c['nome']: c['parametros'] for c in gestao['cenarios'] if c['campanha_id'] == 'c-renata'}
+                quantos = {n: 1 + len(p['listas']) if 'listas' in p else 1 + sum(sum(k in m for k in ('nossos', 'parceiro', 'eleitores')) for m in p['municipios']) if 'municipios' in p else 3 + len(p.get('referencia', [])) for n, p in por.items()}
+                feitos = {n: sum(x[0] == n for x in csv1[1:]) for n in quantos}
+                caso('planilha de cenários: 1 linha por número, em cada cenário', feitos == quantos and len(csv1) - 1 == sum(quantos.values()) == 34, f'{feitos} {quantos}')
+                caso('planilha de cenários: toda linha com número, medida e fonte', all(x[5] and x[6] and x[7] for x in csv1[1:]))
+                caso('planilha de cenários: valor de partida marcado onde ninguém informou', sum('(valor de partida)' in x[2] for x in csv1[1:]) == 3)
+                d['linhas'] = len(csv1) - 1
+                # achado do produto: gravar sem mexer nas taxas tira a marca. Só mede, não é falha da página
+                tela(29, tema)
+                q.locator('[data-acao=novo-cenario]').click()
+                jan.get_by_label('Nome do cenário').fill('Cenário da prova')
+                jan.get_by_label('Tipo de conta').select_option(label='Alianças')
+                jan.get_by_role('button', name='Continuar').click()
+                jan.get_by_role('button', name='Criar cenário').click()
+                pg.wait_for_timeout(900)
+                csv2 = baixar(q.locator('[data-baixar]'))
+                d['marca depois de gravar sem mexer'] = [x[2] for x in csv2[1:] if x[0] == 'Cenário da prova']
+            if pedaco in ('', 'gastos'):
+                tela(30, tema)
+                q.locator('.conteudo tbody tr', has_text='Coordenação').first.locator('.linha-abrir').first.click()
+                pagos = jan.locator('.pagamentos tbody tr')
+                pagos.first.wait_for()
+                lista = pagos.first.evaluate("(e) => getComputedStyle(e).display === 'grid'")
+                caso('pagamentos em lista no celular e em tabela no computador', pagos.count() == 2 and lista == (plat == 'ios'), f'{pagos.count()} {lista}')
+                larguras = jan.evaluate("(j) => [j, ...j.querySelectorAll('*')].filter((e) => !e.closest('thead') && !e.matches('.so-leitor') && /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1).map((e) => e.className)")
+                caso('a janela do gasto não rola de lado', not larguras, larguras)
+                pagos.last.scroll_into_view_if_needed()
+                foto(pg, f'v13-{qual}-{tema}-gasto')
+            if pedaco in ('', 'filtros'):
+                aberto = None
+                for n, perfil, hash_, ligados in [(21, 'coordenacao', 'rede?visao=lista&celular=pendente&cidade=3509502&mensagens=sem_mensagens', 3), *FILTROS]:
+                    if perfil != aberto:  # 1 abertura por perfil: as outras telas vêm pelo endereço
+                        tela(n, tema, perfil)
+                        aberto = perfil
+                    con.onde = f'mudancas {qual} {n} {tema} {perfil}'
+                    endereco(hash_)
+                    caso(f'{hash_}: a página acompanha', pg.evaluate('telaDaRota()') == n, pg.evaluate('telaDaRota()'))
+                    r = pg.evaluate(VER_FILTROS)
+                    caso(f'{hash_}: {ligados} etiquetas e Limpar filtros à vista', r['n'] == ligados and r['limpar'] and not r['fora'], r)
+                    # no quadro baixo da página estreita, o cabeçalho rola junto: o que ficou abaixo se alcança rolando
+                    caso(f'{hash_}: tudo na primeira altura da tela', not r['abaixo'] or r['altura'] <= 560, r)
+                    if r['abaixo']:
+                        d.setdefault('abaixo da dobra', {})[hash_] = r['abaixo']
+                        q.locator('.rede-filtros [data-limpar]').scroll_into_view_if_needed()
+                        caso(f'{hash_}: Limpar filtros se alcança rolando', 'Limpar filtros' not in pg.evaluate(VER_FILTROS)['abaixo'])
+                    if n in (21, 24, 15, 32, 3):
+                        foto(pg, f'v13-{qual}-{tema}-filtros-{n}-{perfil}')
+                    q.locator('.rede-filtros [data-limpar]').click()
+                    pg.wait_for_timeout(250)
+                    r = pg.evaluate(VER_FILTROS)
+                    caso(f'{hash_}: Limpar filtros tira todos', r['n'] == 0 and not r['limpar'], r)
+        ctx.close()
+        print('  ', qual, d)
+    return pv
+
+
 PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
-          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades}
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas}
 
 
 def main():
