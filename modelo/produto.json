@@ -94,6 +94,16 @@
   "conta": "solo@multiplica.example",
   "acesso": "m-solo"
  },
+ "outras_contas": {
+  "coordenacao@multiplica.example": "coordenacao",
+  "financeiro@multiplica.example": "coordenacao",
+  "regiao@multiplica.example": "coordenacao",
+  "consulta@multiplica.example": "coordenacao",
+  "novo@multiplica.example": "coordenacao",
+  "solo@multiplica.example": "coordenacao",
+  "partido@multiplica.example": "organizacao",
+  "numeros@multiplica.example": "organizacao"
+ },
  "plataformas": [
   {
    "id": "web",

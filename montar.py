@@ -83,6 +83,10 @@ def validar(m):
     for p in m['produto']['perfis']:
         if p['tela_inicial'] not in telas or p['id'] not in telas[p['tela_inicial']]['perfis']:
             erros.append(f"perfil {p['id']}: tela inicial fora do perfil")
+    contas = {c['email'] for parte in ('base', 'gestao') for c in json.loads((RAIZ / 'produto' / 'dados.json').read_text(encoding='utf-8'))['exemplo'][parte]['contas']}
+    for conta, p in m['produto']['outras_contas'].items():
+        if conta not in contas or p not in perfis:
+            erros.append(f'outras contas: {conta} fora do exemplo ou perfil {p} não existe')
     fl = m['fluxo']
     faixas = {f['id'] for f in fl['faixas']}
     for f in fl['faixas']:

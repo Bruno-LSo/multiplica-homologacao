@@ -85,7 +85,8 @@ function seguirQuadro(d, f) {
   const mudouPagina = d.pagina !== q.pagina || d.busca !== q.busca;
   const mudou = mudouPagina || d.hash !== q.hash;
   const daConta = d.pagina === 'app' ? P.perfis.find((p) => p.conta === d.conta && p.acesso === d.acesso) || P.perfis.find((p) => p.conta && p.conta === d.conta) : null;
-  const perfil = daConta ? daConta.id : q.perfil;
+  // conta do exemplo fora dos 7 perfis (a regional, a do financeiro): anda pelas telas do perfil mais próximo
+  const perfil = daConta ? daConta.id : (d.pagina === 'app' && P.outras_contas[d.conta]) || q.perfil;
   const tela = telaDoQuadro(d, perfil);
   Object.assign(q, { pagina: d.pagina, busca: d.busca, hash: d.hash, perfil });
   if (d.pagina === 'app') Object.assign(q, { conta: d.conta, acesso: d.acesso });
