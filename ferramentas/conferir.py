@@ -177,6 +177,8 @@ MEDIR = r"""() => {
   const cartao = palco.dataset.modo === 'cartao' || !!palco.querySelector('.cartao-passo');
   let alturaMoldura = 0, areaMoldura = 0;
   palco.querySelectorAll('.moldura-caixa:not([hidden]) .moldura-escala').forEach((m) => { const c = caixa(m); alturaMoldura = Math.max(alturaMoldura, c.h); areaMoldura += c.w * c.h; });
+  // a moldura com o aro nunca é mais alta nem mais larga que o palco
+  const passa = cartao ? [] : [...palco.querySelectorAll('.moldura-caixa:not([hidden])')].map(caixa).filter((c) => c.y < P.y - 1 || c.b > P.b + 1 || c.x < P.x - 1 || c.r > P.r + 1).map((c) => `${c.w.toFixed(1)}x${c.h.toFixed(1)} em ${P.w.toFixed(1)}x${P.h.toFixed(1)}`);
   const lista = document.getElementById('caminho-lista');
   const rot = ['caminho-rotulo', 'mesa-rotulo', 'portras-rotulo'].map((id) => document.getElementById(id));
   const rotBarra = document.querySelector('#caminho-barra .area-rotulo');
@@ -184,7 +186,7 @@ MEDIR = r"""() => {
   [['caminho', vis(rot[0]) ? rot[0] : rotBarra], ['tela', rot[1]], ['portras', rot[2]]].forEach(([k, e]) => { rotulos[k] = e && vis(e) ? { texto: e.textContent.trim(), px: parseFloat(getComputedStyle(e).fontSize) } : null; });
   return { W, H, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, modo: document.body.dataset.modo,
     blocos: Object.keys(blocos), fora, cruzam, pequenos: pequenos.slice(0, 6), nPequenos: pequenos.length, cortes: cortes.slice(0, 6), nCortes: cortes.length, topoFora,
-    cartao, moldura: cartao ? null : +(alturaMoldura / P.h).toFixed(3), sobra: cartao ? null : +(1 - areaMoldura / (P.w * P.h)).toFixed(3),
+    cartao, passa, moldura: cartao ? null : +(alturaMoldura / P.h).toFixed(3), sobra: cartao ? null : +(1 - areaMoldura / (P.w * P.h)).toFixed(3),
     caminhoRola: vis(lista) ? lista.scrollHeight > lista.clientHeight + 1 : null, rotulos };
 }"""
 
@@ -214,7 +216,7 @@ def passo_sem_tela(pg):
 
 def ok_medida(m):
     return (m['sw'] == m['W'] and m['sh'] == m['H'] and not m['fora'] and not m['cruzam'] and m['nPequenos'] == 0
-            and m['nCortes'] == 0 and not m['topoFora'] and (m['moldura'] is None or m['moldura'] >= 0.70)
+            and m['nCortes'] == 0 and not m['topoFora'] and (m['moldura'] is None or m['moldura'] >= 0.70) and not m['passa']
             and not m['caminhoRola'] and all(r and r['px'] >= 11 for r in m['rotulos'].values()))
 
 
@@ -415,6 +417,7 @@ def janelas(b, con, filtro):
                 if janela_aberta(pg):
                     pg.keyboard.press('Escape')
                     aguardar(pg, "!document.getElementById('janela').open")
+            aguardar(pg, '!J.voltando')  # o clique que fecha a janela e troca de tela termina antes de a prova trocar o endereço
             pg.wait_for_timeout(60)
             if pg.evaluate("location.hash !== '#tela-20' || S.perfil !== TODOS || S.tema !== 'claro'"):
                 pg.evaluate("S.perfil = TODOS; if (S.tema !== 'claro') { S.tema = 'claro'; } location.hash = '#tela-20'")
@@ -963,7 +966,7 @@ LER_ARVORE = r"""() => {
 
 
 def mudancas(b, con, filtro):
-    """Filtro: aparelho, pedaço e tema, como web/regiao/claro. Pedaços: regiao, historico, cenarios, gastos e filtros.
+    """Filtro: aparelho, pedaço e tema, como web/regiao/claro. Pedaços: encaixe, regiao, historico, cenarios, gastos e filtros.
     O aparelho ios-inteiro é o iPhone de 390x844 inteiro, numa página larga; ios é o quadro da página em 390 px."""
     import csv
     pv = Prova('mudancas')
@@ -1014,10 +1017,17 @@ def mudancas(b, con, filtro):
                 botao.click()
             return list(csv.reader(Path(x.value.path()).read_text(encoding='utf-8-sig').splitlines(), delimiter=';'))
         for tema in [x for x in TEMAS if so_tema in ('', x)]:
+            if pedaco in ('', 'encaixe') and qual == 'ios-inteiro':
+                # abrir direto cada tela: o Por trás pode crescer 1 linha depois do encaixe, e a moldura não pode passar do palco
+                for t in json.loads((RAIZ / 'modelo' / 'telas.json').read_text(encoding='utf-8'))['telas']:
+                    tela(t['numero'], tema, t['perfis'][0])
+                    m = pg.evaluate(MEDIR)
+                    caso(f"tela {t['numero']}: a moldura cabe inteira no palco", ok_medida(m), m)
             if pedaco in ('', 'regiao'):
                 entrar_na_regiao(tema)
                 foto(pg, f'v13-{qual}-{tema}-regiao-hoje')
                 endereco('rede?visao=lista')
+                caso('o Caminho e o Por trás acompanham a conta regional', pg.evaluate('[telaDaRota(), S.quadro.tela, S.quadro.perfil]') == [21, 21, 'coordenacao'], pg.evaluate('[telaDaRota(), S.quadro.tela, S.quadro.perfil]'))
                 caso('Lista: 65 pessoas, só da região', contagem() == len(da_regiao) == 65 and len(gente) == 160, f'{contagem()} {len(da_regiao)} {len(gente)}')
                 ids = linhas.evaluate_all('(l) => l.map((x) => x.dataset.k)')
                 caso('Lista: nenhuma linha de fora', ids and set(ids) <= da_regiao, len(ids))
