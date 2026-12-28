@@ -93,10 +93,12 @@ const pagina = (...p) => {
 };
 const dados = {
   paginas: { app: pagina('app', 'app.html'), entrar: pagina('app', 'entrar.html'), convite: pagina('convite.html'), 'sem-conexao': pagina('app', 'sem-conexao.html') },
-  exemplo: { base, gestao, listas: lerJson('exemplo', 'listas.json'), municipios: lerJson('exemplo', 'municipios.json') },
+  exemplo: { base, gestao, listas: lerJson('exemplo', 'listas.json'), municipios: lerJson('exemplo', 'municipios.json'), populacao: lerJson('exemplo', 'populacao.json') },
   geo: { SP: JSON.parse(ler('dados', 'geo', 'SP.json')) }
 };
 const { AJUDAS } = await import(pathToFileURL(path.join(JS, 'telas', 'ajudas.js')));
+// a ajuda de Gastos fica à parte na web: só chega a quem tem a permissão. montar.py a põe só na vista com gastos
+const { AJUDAS_GASTOS } = await import(pathToFileURL(path.join(JS, 'total', 'partes.js')));
 const tokens = ler('css', 'tokens.css');
 const semFonte = trocar('tokens.css', tokens, /@font-face \{[\s\S]*?\n\}\n/.exec(tokens)[0], '');
 const css = [semFonte, ...['base', 'telas', 'aplicativo', 'app'].map((n) => ler('css', `${n}.css`))].join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n+/g, '\n');
@@ -104,7 +106,7 @@ const css = [semFonte, ...['base', 'telas', 'aplicativo', 'app'].map((n) => ler(
 mkdirSync(SAIDA, { recursive: true });
 const arquivos = {
   'tela.js': LICENCA + r.outputFiles[0].text, 'tela.css': css.trim() + '\n', 'dados.json': JSON.stringify(dados) + '\n',
-  'ajudas.json': trocarNomes(JSON.stringify(AJUDAS, null, 1)) + '\n'
+  'ajudas.json': trocarNomes(JSON.stringify({ ...AJUDAS, ...AJUDAS_GASTOS }, null, 1)) + '\n'
 };
 const origem = { repositorio: 'multiplica', commit: execFileSync('git', ['-C', REPO, 'rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim(), arquivos: {} };
 for (const [nome, texto] of Object.entries(arquivos)) {

@@ -10,9 +10,10 @@ delete Document.prototype.startViewTransition;
 const parametros = new URLSearchParams(window.location.search);
 
 // Estado pedido pela página de homologação: o gancho de teste do modo exemplo faz falhar o que as telas leem.
+// gasto_listar só entra na lista da web depois da permissão conferida: aqui ela vai escrita.
 // A conta, os acessos e as listas de apoio seguem normais, para a casca do aplicativo aparecer.
 const FALHAS = { carregando: 'segurar', erro: 'rede', sem_permissao: 'sem_permissao' };
-const LEEM = [...LEITURAS].filter((f) => !['conta_minha', 'meus_acessos', 'metricas', 'listas_cadastro'].includes(f)).concat('convite_abrir', 'titular_listar', 'titular_pedir', 'entrar', 'senha_trocar');
+const LEEM = [...LEITURAS].filter((f) => !['conta_minha', 'meus_acessos', 'metricas', 'listas_cadastro'].includes(f)).concat('gasto_listar', 'convite_abrir', 'titular_listar', 'titular_pedir', 'entrar', 'senha_trocar');
 
 // A conta e o estado pedidos valem 1 vez por pedido: depois, quem manda é o uso da tela.
 function prepararSessao() {
@@ -69,7 +70,7 @@ const ROTEIROS = {
     cidade.focus();
     digitar(cidade, 'Campinas');
     (await esperar(() => [...document.querySelectorAll('[role="option"]')].find((o) => /^Campinas/.test(o.textContent.trim())))).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
-    form.querySelector('[name="cons-cadastro"]').click();
+    for (const nome of ['cons-cadastro', 'cons-idade']) form.querySelector(`[name="${nome}"]`)?.click();
     form.querySelector('[type="submit"]').click();
   },
   // Entrar e Trocar a senha só mostram carregando e erro depois do envio

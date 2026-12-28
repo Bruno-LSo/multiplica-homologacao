@@ -5,7 +5,8 @@ const real = window.location;
 const parametros = new URLSearchParams(real.search);
 export const quadro = {
   pagina: parametros.get('produto') || 'app', busca: parametros.get('q') || '', aparelho: parametros.get('ap') || 'web',
-  instalado: parametros.get('inst') === '1', roteiro: parametros.get('roteiro') || '', vazio: parametros.get('vazio') || ''
+  instalado: parametros.get('inst') === '1', roteiro: parametros.get('roteiro') || '', vazio: parametros.get('vazio') || '',
+  semGastos: parametros.get('gastos') === '0'
 };
 const SITE = 'https://multiplica.example';
 const PAGINAS = ['app', 'entrar', 'convite', 'sem-conexao'];
@@ -47,6 +48,16 @@ export function contarRota() {
   contar('rota', { pagina: quadro.pagina, busca: quadro.busca, hash: real.hash, conta: sessao.replace(/^exemplo:/, ''), acesso: sessionStorage.getItem('multiplica.acesso') || '' });
 }
 
+// Fora do perfil Acesso total escolhido na página, a moldura abre a candidatura sem a permissão de gastos: a tela real,
+// com a conta Acesso total do exemplo sem essa permissão. Os outros perfis do exemplo não mudam.
+const semDestino = (l) => l.filter((d) => d !== 'gastos');
+function tirarGastos(nome, d) {
+  if (!quadro.semGastos) return d;
+  if (nome === 'base') return { ...d, membros: d.membros.map((m) => (m.perfil ? { ...m, perfil: { ...m.perfil, destinos: semDestino(m.perfil.destinos) } } : m)) };
+  if (nome !== 'gestao') return d;
+  const tirar = (l) => l.map((p) => (p.tipo === 'acesso_total' ? { ...p, financeiro: false, destinos: semDestino(p.destinos) } : p));
+  return { ...d, perfis: tirar(d.perfis), perfis_solo: tirar(d.perfis_solo) };
+}
 const dados = () => (window.__dadosProduto ||= JSON.parse(document.getElementById('produto-dados').textContent));
 const json = (corpo) => new Response(typeof corpo === 'string' ? corpo : JSON.stringify(corpo), { status: 200, headers: { 'Content-Type': 'application/json' } });
 // Estado "vazio": o mesmo exemplo, sem as linhas. rede: sem pessoas; organizacao: sem candidaturas; plataforma: sem organizações;
@@ -70,7 +81,7 @@ const CEP = { logradouro: 'Rua das Amostras', bairro: 'Centro', localidade: 'Cam
 export async function __buscar(pedido) {
   const url = String(pedido.url || pedido);
   const arq = url.match(/\/exemplo\/([\w-]+)\.json$/);
-  if (arq) return json(esvaziar(arq[1], dados().exemplo[arq[1]]));
+  if (arq) return json(esvaziar(arq[1], tirarGastos(arq[1], dados().exemplo[arq[1]])));
   const uf = url.match(/\/geo\/([A-Z]{2})\.json$/);
   if (uf) return dados().geo[uf[1]] ? json(dados().geo[uf[1]]) : new Response('', { status: 404 });
   const cep = url.match(/\/ws\/(\d{8})\/json/);
