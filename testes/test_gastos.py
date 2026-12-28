@@ -141,6 +141,19 @@ def test_trocar_o_perfil_tira_e_devolve_o_assunto(navegador):
     assert not erros, erros
 
 
+@pytest.mark.parametrize('perfil', ['todos', 'lideranca'])
+def test_desenho_no_meio_da_troca_de_perfil(navegador, perfil):
+    # uma mensagem do quadro ou a janela que muda de tamanho pode desenhar a página entre a troca do perfil e a rota nova
+    ctx, pg, erros = abrir(navegador, montar.PERFIL_COM_GASTOS, 'passo-gastos')
+    esperar_tela(pg)
+    pg.evaluate(f"() => {{ ACOES['topo-perfil']('{perfil}'); renderTudo(); fazerLayout(); }}")
+    pg.wait_for_timeout(300)
+    esperar_tela(pg)
+    assert pg.evaluate('location.hash') != '#passo-gastos' and not achados(pg.evaluate(LER))
+    ctx.close()
+    assert not erros, erros
+
+
 def test_conta_regional_na_moldura_tira_o_assunto_da_pagina(navegador):
     # com o Acesso total escolhido, a pessoa sai e entra com a conta regional: a página volta para a jornada completa, sem o assunto
     ctx, pg, erros = abrir(navegador, montar.PERFIL_COM_GASTOS, 'tela-1')

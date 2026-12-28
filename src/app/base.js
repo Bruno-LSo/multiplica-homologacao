@@ -57,7 +57,13 @@ const S = {
 const comGastos = () => S.perfil === P.perfil_com_gastos;
 function trocarPerfil(id) {
   S.perfil = id;
+  const capitulo = passoPorId.get(S.passoAtual)?.capitulo;
   usarVista(comGastos() ? VISTAS.com : VISTAS.sem);
+  // o passo à vista pode não ser do perfil novo: até a rota nova chegar, vale o 1º passo que ele vê, do mesmo capítulo se houver
+  if (!passoNoCaminho(S.passoAtual)) {
+    S.passoAtual = [...(capituloPorId.get(capitulo)?.passos || []), ...ORDEM_PASSOS].find((x) => passoNoCaminho(x));
+    Object.assign(S, { rota: { tipo: 'passo', id: S.passoAtual }, estadoTela: 'normal' });
+  }
 }
 trocarPerfil(S.perfil);
 function guardar() {

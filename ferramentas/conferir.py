@@ -655,7 +655,7 @@ def navegacao(b, con, filtro):
     # tema passa para a tela sem recarregar
     vez = pg.evaluate('S.quadro.vez')
     pg.evaluate('ACOES.tema()')
-    pg.wait_for_timeout(500)
+    aguardar(pg, "document.querySelector('.moldura iframe').contentDocument.documentElement.dataset.tema === 'escuro'")
     esperar_tela(pg)
     pv.conferir(pg.evaluate("document.querySelector('.moldura iframe').contentDocument.documentElement.dataset.tema") == 'escuro' and pg.evaluate('S.quadro.vez') == vez, 'o tema não passou para a tela')
     # sair e entrar com outra conta, pela própria tela
