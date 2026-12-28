@@ -1,4 +1,9 @@
 {
+ "senhaCodigo": {
+  "oque": "O jeito de criar uma senha nova sem falar com a equipe. Um código de 6 números chega no e-mail do seu login.",
+  "como": "Digite o e-mail e toque em Enviar código. Digite o código e a senha nova. O código vale por 15 minutos, serve 1 vez e aceita 5 tentativas. Se você pedir mais de um, vale o último. A senha antiga vale até você gravar a nova. Ao gravar, a sua conta sai dos outros aparelhos. O e-mail não chegou? Olhe a caixa de spam. Se não estiver lá, peça uma senha nova a quem administra a sua equipe.",
+  "exemplo": "Lia Martins pediu o código às 9h. Ela tem até as 9h15 para usar."
+ },
  "fazer": {
   "oque": "Até 3 tarefas, da mais urgente para a menos urgente. Pedido de exclusão de um titular vem sempre primeiro, com o prazo. Chamar e dar boas-vindas contam só quem autorizou mensagens.",
   "como": "Toque no botão da tarefa. A lista abre já filtrada com as pessoas da tarefa.",
@@ -36,7 +41,7 @@
  },
  "candidaturas": {
   "oque": "Uma linha por candidatura ligada à organização, com os números de cada uma.",
-  "como": "Toque em um número para ver a soma por cidade. Com Acesso total, Abrir candidatura entra nela e Voltar à organização traz você de volta. Mudar dados muda cargo, estado, cidade e, no Partido, o número de urna.",
+  "como": "Toque em um número para ver a soma por cidade. Com Acesso total, Nova candidatura cria outra e já mostra o link para as pessoas entrarem na rede dela, que sai do nome de urna. Abrir candidatura entra nela e Voltar à organização traz você de volta. Mudar dados muda cargo, estado, cidade e, no Partido, o número de urna.",
   "exemplo": "Caio Prata: 40 pessoas na rede, em 3 municípios."
  },
  "lista": {
@@ -76,12 +81,12 @@
  },
  "equipe": {
   "oque": "Quem entra no app da candidatura, com o perfil de cada pessoa. A senha não aparece aqui.",
-  "como": "Toque em Incluir pessoa. A senha inicial aparece 1 vez, para você copiar e repassar. Toque no nome para mudar o perfil, gerar senha nova ou desativar.",
+  "como": "Toque em Incluir pessoa. A senha inicial aparece 1 vez, para você copiar e repassar. A pessoa também recebe um e-mail, sem a senha, com o passo para criar a própria. A janela da senha diz se esse e-mail saiu. Toque no nome para mudar o perfil, gerar senha nova ou desativar.",
   "exemplo": "Lia Martins, Acesso total. Otávio Reis, Coordenação regional."
  },
  "pedidosDeAcesso": {
   "oque": "Quem se cadastrou pelo convite de equipe e espera a confirmação. Nenhum acesso nasce sozinho.",
-  "como": "Toque em Aprovar, confira o e-mail e o perfil. A senha inicial aparece 1 vez, para você copiar e repassar. Recusar tem Desfazer.",
+  "como": "Toque em Aprovar, confira o e-mail e o perfil. A senha inicial aparece 1 vez, para você copiar e repassar. A pessoa também recebe um e-mail, sem a senha. Recusar tem Desfazer.",
   "exemplo": "Ana Prado pediu o perfil Liderança em 24/12. Depois de aprovada, ela entra com o e-mail e a senha inicial."
  },
  "perfis": {
@@ -156,12 +161,12 @@
  },
  "vinculo": {
   "oque": "Liga esta candidatura a um Partido ou a uma Frente, com o convite que a organização mandou.",
-  "como": "Veja no alto se a candidatura já está ligada. Para ligar, abra o convite da organização ou cole o endereço dele e toque em Entrar na organização.",
+  "como": "Veja no alto se a candidatura já está ligada. Para ligar, abra o link de convite da organização, ou cole aqui o link ou só o final dele, e toque em Entrar na organização.",
   "exemplo": "O Partido Exemplo manda o convite. Depois de ligada, a candidatura aparece para o partido."
  },
  "convitesOrg": {
   "oque": "O convite que liga uma candidatura que já existe a esta organização. O link não liga a candidatura sozinho.",
-  "como": "Copie o link e mande a quem coordena a candidatura. A pessoa abre o link, entra na Multiplica e confirma em Gestão, Frente.",
+  "como": "Copie o link e mande a quem coordena a candidatura. A pessoa abre o link, entra na MultipliqueAi e confirma em Gestão, Frente.",
   "exemplo": "A candidatura de Caio Prata confirma a ligação e passa a aparecer em Candidaturas."
  },
  "marca": {
@@ -186,7 +191,7 @@
  },
  "organizacoes": {
   "oque": "Os Partidos e as Frentes da plataforma, com as candidaturas de cada um.",
-  "como": "Toque em Criar Frente ou Criar Partido. O primeiro acesso recebe a senha 1 vez. Desativar e suspender têm Desfazer. Mudar dados muda partido, cargo, estado, cidade e número de urna, também da candidatura da Frente.",
+  "como": "Toque em Criar Frente ou Criar Partido. A janela mostra o link para ligar candidaturas, que sai do nome. Para trocar, toque em Mudar o final do link. O primeiro acesso recebe a senha 1 vez. Desativar e suspender têm Desfazer. Mudar dados muda partido, cargo, estado, cidade e número de urna, também da candidatura da Frente.",
   "exemplo": "Frente Exemplo, ativa, 1 candidatura."
  },
  "avulsas": {
