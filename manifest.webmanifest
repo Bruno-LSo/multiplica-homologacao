@@ -1,6 +1,6 @@
 {
  "id": "./",
- "name": "Homologação Multiplica",
+ "name": "Homologação MultipliqueAi",
  "short_name": "Homologação",
  "description": "Página de homologação, com dados fictícios.",
  "lang": "pt-BR",
@@ -29,6 +29,22 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "icones/captura-computador.jpg",
+   "sizes": "1366x768",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "A página no computador"
+  },
+  {
+   "src": "icones/captura-celular.jpg",
+   "sizes": "780x1688",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "A página no celular"
   }
  ]
 }

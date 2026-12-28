@@ -1,22 +1,22 @@
-# Multiplica: página de homologação
+# MultipliqueAi: página de homologação
 
-Página estática para o cliente ver, testar e homologar a Multiplica. As 34 telas são as do produto: o código da web da Multiplica roda dentro da página, em modo de exemplo. Nenhuma tela foi redesenhada.
+Página estática para o cliente ver, testar e homologar a MultipliqueAi. As 35 telas são as do produto: o código da web da MultipliqueAi roda dentro da página, em modo de exemplo. Nenhuma tela foi redesenhada.
 
-Todo dado da página é fictício. As contas de demonstração usam o domínio `multiplica.example`. A página não chama o banco da Multiplica.
+Todo dado da página é fictício. As contas de demonstração usam o domínio `multipliqueai.example`. A página não chama o banco da MultipliqueAi.
 
-Versão 1.4, de 28/12/2026.
+Versão 1.5, de 28/12/2026.
 
 ## O que a página mostra
 
 A página inteira cabe numa tela só, de 280 a 3.840 px de largura, em pé e deitada. Ela não rola. Só rola o miolo da tela do produto ou de uma janela. Ela tem 3 áreas, cada uma com um rótulo fixo.
 
-- Topo: "Homologação da Multiplica", a versão, a data, o perfil e "Mais" (parte técnica, lista de telas, meus comentários, guia e tema). O fim de "Mais" tem a linha de autoria.
-- CAMINHO: o uso do produto em 10 capítulos. Só o capítulo atual fica aberto. Cada passo mostra se tem tela ou se acontece sozinho, e a marca de aprovado, ajuste pedido ou comentado. "Anterior", "Próximo" e as setas do teclado andam na ordem do uso.
+- Topo: "Homologação da MultipliqueAi", a versão, a data, o perfil e "Mais" (parte técnica, lista de telas, meus comentários, guia e tema). O fim de "Mais" tem a linha de autoria.
+- CAMINHO: o uso do produto em 11 capítulos. Só o capítulo atual fica aberto. Cada passo mostra se tem tela ou se acontece sozinho, e a marca de aprovado, ajuste pedido ou comentado. "Anterior", "Próximo" e as setas do teclado andam na ordem do uso.
 - TELA DO PRODUTO: a linha do passo e a mesa com a moldura. O seletor de aparelho tem "Computador", "iPhone", "Android" e, quando as 3 cabem com leitura boa, "Lado a lado". Passo sem tela mostra um cartão: o que acontece, quando e o que a pessoa percebe.
 - POR TRÁS DESTA TELA: 5 caixas, sempre na mesma ordem e cor (De fora, Regras, Banco, Avisos, Tela). A camada que não participa do passo fica apagada. Cada caixa abre a explicação, as tabelas e os passos vizinhos.
 - Mapa completo: o fluxograma inteiro, em janela. O texto de cada cartão encolhe e cresce junto com o cartão e nunca some. O máximo é 200%.
 - Janela única: nunca abre uma janela sobre outra. Ela fecha por "Fechar e voltar", pela tecla Esc, pelo clique fora e pelo Voltar do navegador.
-- Estados: o "?" da linha do passo abre "Sobre", que mostra a tela carregando, vazia, com erro e sem permissão. As telas usam o quadro padrão da Multiplica. Quando um estado não existe na tela, ou tem forma própria, a página diz o motivo.
+- Estados: o "?" da linha do passo abre "Sobre", que mostra a tela carregando, vazia, com erro e sem permissão. As telas usam o quadro padrão da MultipliqueAi. Quando um estado não existe na tela, ou tem forma própria, a página diz o motivo.
 - Parte técnica, em 8 abas. "Campos e cálculos" diz onde cada campo dos cadastros é usado e de onde vem cada conta.
 - Guia de 3 passos na primeira visita.
 
@@ -34,16 +34,16 @@ A tela Entrar também abre um perfil preso à região, que não tem caminho pró
 
 | Perfil | Passos | Passos com tela | Passos sem tela |
 |---|---|---|---|
-| Jornada completa | 56 | 34 | 22 |
-| Acesso total | 42 | 23 | 19 |
-| Administração da plataforma | 15 | 8 | 7 |
-| Frente ou Partido | 19 | 11 | 8 |
-| Liderança | 19 | 9 | 10 |
-| Equipe sem dado pessoal | 22 | 14 | 8 |
+| Jornada completa | 62 | 36 | 26 |
+| Acesso total | 48 | 25 | 23 |
+| Administração da plataforma | 20 | 10 | 10 |
+| Frente ou Partido | 25 | 13 | 12 |
+| Liderança | 24 | 11 | 13 |
+| Equipe sem dado pessoal | 27 | 16 | 11 |
 | Pessoa que recebe o convite | 10 | 3 | 7 |
 | Apoiador | 8 | 2 | 6 |
 
-A tela "Equipe" aparece em 2 passos. Por isso a jornada completa tem 34 passos com tela e 33 telas. Com os gastos, o modelo tem 57 passos, 35 deles com tela, e 34 telas.
+As telas "Equipe" e "Esqueci a senha" aparecem em 2 passos cada uma. Por isso a jornada completa tem 36 passos com tela e 34 telas. Com os gastos, o modelo tem 63 passos, 37 deles com tela, e 35 telas.
 
 ## Comentários do revisor
 
@@ -58,7 +58,7 @@ A tela "Equipe" aparece em 2 passos. Por isso a jornada completa tem 34 passos c
 
 ## Aplicativo instalável
 
-Nome: "Homologação Multiplica". O `sw.js` guarda 6 arquivos públicos: a página, o manifesto e 4 ícones. Nunca guarda resposta do banco nem o que a pessoa escreve. O `scope` é a pasta da página. Com versão nova, a página mostra "Atualizar". Sem rede, o topo mostra "Sem rede", as telas continuam e o comentário espera a rede voltar.
+Nome: "Homologação MultipliqueAi". O manifesto traz 2 capturas da página, 1 de computador e 1 de celular, para o quadro de instalação. Depois de mudança visual, gere de novo com `py -3.12 ferramentas/capturas_manifesto.py`. O `sw.js` guarda 6 arquivos públicos: a página, o manifesto e 4 ícones. Nunca guarda resposta do banco nem o que a pessoa escreve. O `scope` é a pasta da página. Com versão nova, a página mostra "Atualizar". Sem rede, o topo mostra "Sem rede", as telas continuam e o comentário espera a rede voltar.
 
 A política de segurança (CSP) só deixa rodar o código desta página, por hash. A única saída para a rede é o envio de comentário.
 
@@ -70,20 +70,20 @@ py -3.12 montar.py
 
 O `montar.py` confere o modelo, a identidade e a origem do código das telas. Depois grava `index.html`, `manifest.webmanifest` e `sw.js`. Montar 2 vezes gera arquivos idênticos. Erro no modelo para a montagem. O `index.html` nunca é editado à mão.
 
-Quando a web da Multiplica mudar:
+Quando a web da MultipliqueAi mudar:
 
 ```
-node ferramentas/embutir_web.mjs <pasta do repositório da Multiplica>
+node ferramentas/embutir_web.mjs <pasta do repositório da MultipliqueAi>
 py -3.12 montar.py
 ```
 
-O `embutir_web.mjs` só lê o repositório da Multiplica. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. A versão 1.4 usa o commit `517f194`.
+O `embutir_web.mjs` só lê o repositório da MultipliqueAi. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. Copia também a marca, sem mudança: 4 logos, o símbolo e os 4 ícones. A versão 1.5 usa o commit `50d2783`.
 
 Ele faz só estas trocas. Se um trecho ou um nome a trocar não existe mais, ele para.
 
 | Troca | Motivo |
 |---|---|
-| Nomes de pessoa e de entidade, e o domínio dos e-mails | Alguns nomes lembram pessoa ou entidade real. O domínio de exemplo é reservado |
+| Nomes de pessoa e de entidade, e o domínio dos e-mails | Alguns nomes lembram pessoa ou entidade real. O domínio de exemplo é reservado e não recebe e-mail |
 | Endereço e chave do banco, em `config.js` | A página nunca chama o banco do produto e roda sempre em modo de exemplo |
 | Lista de partidos, em `referencias.js` | Nenhuma sigla de partido real aparece na página |
 | Service worker, em `servico.js` | Quem instala é esta página, não o produto |
@@ -99,6 +99,7 @@ py -3.12 -m pytest -q
 |---|---|
 | `testes/test_modelo.py` | Coerência e contagens do modelo, perfis, textos em linguagem do cliente, campos e cálculos, fornecedor só no Ecossistema, erro no modelo para a montagem |
 | `testes/test_pagina.py` | 2 montagens idênticas, nenhum segredo, nenhum e-mail real, nenhum sobrenome, partido ou caminho local, CSP, manifesto, service worker e peso |
+| `testes/test_nome.py` | O nome antigo não volta ao texto lido da página, do manifesto, do service worker, das ajudas nem deste README. A logo é a do produto |
 | `testes/test_identidade.py` | Bloco do CSS igual ao json, nenhuma cor fora dele, contraste nos 2 temas, fonte única, autoria |
 | `testes/test_gastos.py` | Com cada perfil sem a permissão, nenhum texto visível traz gasto, pagamento ou "financeiro", na página, nas janelas e dentro da moldura. Com o Acesso total, eles aparecem. No Chromium |
 | `testes/test_revisores.py` | Registros por revisor, "Não sou eu", fila e migração, no Chromium, com envio simulado |
@@ -110,20 +111,22 @@ Provas no navegador, 1 por vez:
 powershell -File ferramentas/na_vez.ps1 py -3.12 -X utf8 ferramentas/conferir.py pagina
 ```
 
-Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo`, `novidades`, `mudancas` e `mudancas14`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12`, `novidades:web`, `mudancas:ios/filtros/claro` e `mudancas14:web/convite/claro`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
+Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo`, `novidades`, `mudancas`, `mudancas14` e `mudancas15`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12`, `novidades:web`, `mudancas:ios/filtros/claro`, `mudancas14:web/convite/claro` e `mudancas15:ios/senha/escuro`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
 
 A prova `novidades` usa, dentro da moldura, o que mudou no produto na versão 1.2: autorização de mensagens, seleção da Lista, ritmo da meta, marca do gasto, fontes de Cenários e a área da Liderança.
 
-A prova `mudancas` usa o que mudou na versão 1.3: perfil preso à região na Rede, na ficha, na árvore e no Mapa, Histórico sem quem está fora da área, planilha de cenários, pagamentos no celular e filtros ligados na Rede e em 15 telas. O pedaço `encaixe` abre as 34 telas no iPhone inteiro e confere que a moldura cabe na mesa.
+A prova `mudancas` usa o que mudou na versão 1.3: perfil preso à região na Rede, na ficha, na árvore e no Mapa, Histórico sem quem está fora da área, planilha de cenários, pagamentos no celular e filtros ligados na Rede e em 15 telas. O pedaço `encaixe` abre as 35 telas no iPhone inteiro e confere que a moldura cabe na mesa.
 
 A prova `mudancas14` usa o que mudou na versão 1.4: convite com CEP, idade e ano da eleição, filtro Área de atuação, "Pediu para sair", entradas por link e por QR, população de 2026 no Mapa, e Hoje, Gestão e Planilhas com e sem a permissão de gastos.
 
+A prova `mudancas15` usa o que mudou na versão 1.5: Esqueci a senha com o código, o aviso de e-mail nas 4 janelas da senha inicial, "Final do link" ao criar Frente, Partido, candidatura e convite, links e QR com o domínio do produto, prévia única, limites do e-mail e a logo.
+
 A prova `estados` exige o quadro padrão. Estado com forma própria está em `estado_proprio`, em `modelo/telas.json`, com o motivo e o elemento que a prova procura.
 
-A parte técnica é conferida contra as 73 migrações da Multiplica: tabelas, campos, o que cada passo lê e grava, 12 contagens de listas e a base da população.
+A parte técnica é conferida contra as 77 migrações da MultipliqueAi: tabelas, campos, o que cada passo lê e grava, 12 contagens de listas e a base da população.
 
 ```
-py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multiplica>
+py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da MultipliqueAi>
 ```
 
 ## Estrutura
@@ -131,9 +134,9 @@ py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multipl
 | Caminho | Conteúdo |
 |---|---|
 | `modelo/produto.json` | Nome, versão, data, perfis, revisores e serviço de comentários |
-| `modelo/telas.json` | 34 telas: nome, endereço no produto, perfis, funcionalidades e seções |
-| `modelo/fluxo.json` | 57 passos, 64 ligações, 10 capítulos, faixas, tipos e camadas |
-| `modelo/banco.json` | 43 tabelas: para que serve, campos, quem lê e quem grava |
+| `modelo/telas.json` | 35 telas: nome, endereço no produto, perfis, funcionalidades e seções |
+| `modelo/fluxo.json` | 63 passos, 72 ligações, 11 capítulos, faixas, tipos e camadas |
+| `modelo/banco.json` | 46 tabelas: para que serve, campos, quem lê e quem grava |
 | `modelo/ecossistema.json` | Serviços com situação e custo, integrações, avisos, limites e o que falta decidir |
 | `modelo/usos.json` | Onde cada campo dos cadastros é usado e de onde vem cada conta |
 | `modelo/identidade.json` | Cores dos 2 temas, fonte, tamanhos, forma, símbolo e efeitos |
@@ -142,12 +145,13 @@ py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multipl
 | `src/app/` | Base, layout, palco, caminho, por trás, mapa, comentários e parte técnica |
 | `src/produto/` | Liga o código das telas ao quadro: conta de exemplo, tema, aparelho e estado |
 | `src/sw.js` | Modelo do service worker |
-| `fonts/`, `marca/`, `icones/` | Fonte Geist (licença OFL), símbolo e ícones |
+| `fonts/`, `marca/`, `icones/` | Fonte Geist (licença OFL), símbolo, logos, ícones e capturas do manifesto |
 
 ## Histórico de versões
 
 | Versão | Data | Mudança | Autor |
 |---|---|---|---|
+| 1.5 | 28/12/2026 | Web `50d2783`: o produto passa a se chamar MultipliqueAi, com logo, ícones e domínio `multipliqueai.com.br`. Tela nova "Esqueci a senha", com código por e-mail. Aviso por e-mail de conta criada e de senha nova. "Final do link" ao criar Frente, Partido, candidatura e convite. Prévia única do link e site fora dos buscadores. Capítulo novo "Entrar e recuperar a senha" e 6 passos novos. Serviço de e-mail e domínio no Ecossistema. Capturas no manifesto. Parte técnica conferida contra as migrações 1 a 77 | Bruno-LSO |
 | 1.4 | 28/12/2026 | Web `517f194`: gastos só com o perfil Acesso total, "Pediu para sair" retira a autorização de mensagens, população de 2026 em tabela com ano e fonte, convite com CEP, idade e ano da eleição, filtro Área de atuação, entradas por link e por QR, e botão "Coordenação regional" em Entrar. O perfil "Coordenação da candidatura" passa a se chamar "Acesso total", como no produto. Passo novo "Autorização de mensagens retirada". Em tela estreita, "Perfis e telas" vira lista. Parte técnica conferida contra as migrações 1 a 73 | Bruno-LSO |
 | 1.3 | 27/12/2026 | Web `bb9902b`: Histórico e Quem trouxe sem identificar quem está fora da área, árvore com a mesma soma da Lista, planilha de cenários com 1 linha por número, filtros ligados à vista em toda tela com filtros, pagamentos em lista no celular e perfil preso à região no exemplo. O Caminho e o Por trás acompanham toda conta do exemplo, e a moldura é medida de novo quando a mesa muda de altura. Parte técnica conferida contra as migrações 1 a 66 | Bruno-LSO |
 | 1.2 | 27/12/2026 | Web `4a0acef`: mensagem só para quem autorizou, ritmo da meta até o prazo, marca da prestação de contas em Gastos, fonte e lei das sobras em Cenários, e seleção da Lista só com quem está à vista. Parte técnica conferida contra as migrações 1 a 64, com a área de cada perfil. "Campos e cálculos" ganhou Cenário e Ritmo até o prazo | Bruno-LSO |
