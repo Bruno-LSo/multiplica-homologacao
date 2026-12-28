@@ -13,11 +13,14 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 import montar  # noqa: E402
 
-M = montar.carregar()
+INTEIRO = montar.carregar()
+M = montar.vista(INTEIRO, True)  # a vista do perfil Acesso total, com gastos
+SEM = montar.vista(INTEIRO, False)  # a vista de todos os outros
 TELAS = {t['numero']: t for t in M['telas']}
 TABELAS = {t['nome'] for t in M['banco']['tabelas']}
 PASSOS = {p['id']: p for p in M['fluxo']['passos']}
 PERFIS = {p['id']: p for p in M['produto']['perfis']}
+ASSUNTO = re.compile(r'gast[oa]|pagament|financeir|dinheiro|presta\w+ de contas|spce|\bpag[oa]s?\b|\bpagar\b', re.I)
 FORNECEDORES = {'supabase', 'cloudflare', 'viacep', 'github', 'google', 'apple', 'microsoft', 'postgres', 'claude', 'openai', 'anthropic', 'gemini'}
 
 
@@ -26,7 +29,7 @@ def palavras(texto):
 
 
 def test_modelo_sem_erro():
-    assert montar.validar(M) == []
+    assert montar.validar(M) == [] and montar.validar(SEM) == []
 
 
 def test_contagens(capsys):
@@ -35,7 +38,7 @@ def test_contagens(capsys):
     medido = (len(TELAS), len(PASSOS), len(com_tela), len(fl['ligacoes']), len(TABELAS), len(fl['capitulos']), len(PERFIS))
     with capsys.disabled():
         print('\ntelas %d, passos %d (com tela %d), ligações %d, tabelas %d, capítulos %d, perfis %d' % medido)
-    assert medido == (34, 56, 35, 62, 42, 10, 7)
+    assert medido == (34, 57, 35, 64, 43, 10, 7)
 
 
 def test_toda_tela_citada_por_passo_existe_e_toda_tela_tem_passo():
@@ -72,7 +75,7 @@ def test_telas_e_passos_de_cada_perfil(capsys):
     medido = {i: (sum(i in p['perfis'] for p in PASSOS.values()), sum(i in p['perfis'] and p['tela'] is not None for p in PASSOS.values())) for i in PERFIS}
     with capsys.disabled():
         print('\npassos e passos com tela por perfil:', medido)
-    assert medido == {'plataforma': (15, 8), 'organizacao': (19, 11), 'coordenacao': (41, 23), 'lideranca': (18, 9), 'semnomes': (22, 14), 'convidado': (10, 3), 'apoiador': (7, 2)}
+    assert medido == {'plataforma': (15, 8), 'organizacao': (19, 11), 'coordenacao': (42, 23), 'lideranca': (19, 9), 'semnomes': (22, 14), 'convidado': (10, 3), 'apoiador': (8, 2)}
 
 
 def test_capitulos_na_ordem_do_uso():
@@ -131,9 +134,42 @@ def test_campos_e_calculos(capsys):
     contas = {k: sum(x['situacao'] == k for x in u['calculos']) for k in u['situacoes_calculo']}
     with capsys.disabled():
         print('\ncampos:', len(campos), medido, 'cálculos:', contas)
-    assert medido == {'em_uso': 45, 'so_ficha': 4, 'em_parte': 3, 'sem_uso': 1}
+    assert medido == {'em_uso': 50, 'so_ficha': 0, 'em_parte': 3, 'sem_uso': 0}
     assert contas == {'com_fonte': 2, 'gravado': 2, 'sem_fonte': 3, 'fixo': 2}
     assert len({(c['titulo'], x['campo']) for c in u['cadastros'] for x in c['campos']}) == len(campos)
+
+
+# ---------- as 2 vistas do modelo
+def test_vista_sem_gastos_tira_so_o_que_depende_da_permissao():
+    fl, sem = M['fluxo'], SEM['fluxo']
+    assert {t['numero'] for t in M['telas']} - {t['numero'] for t in SEM['telas']} == {30}
+    assert {p['id'] for p in fl['passos']} - {p['id'] for p in sem['passos']} == {'gastos'}
+    assert TABELAS - {t['nome'] for t in SEM['banco']['tabelas']} == {'gasto', 'pagamento', 'tipo_gasto'}
+    assert {c['titulo'] for c in M['usos']['cadastros']} - {c['titulo'] for c in SEM['usos']['cadastros']} == {'Gasto e pagamento'}
+    # a jornada pula o passo que saiu, sem ficar partida
+    assert {tuple(x) for x in sem['ligacoes']} - {tuple(x) for x in fl['ligacoes']} == {('conta-votos', 'planilhas')}
+    assert len(sem['ligacoes']) == 63
+    # marca nenhuma sobra nas vistas, e o texto que muda não perde o resto do passo
+    for v in (M, SEM):
+        assert 'com_gastos' not in json.dumps(v)
+        assert all(isinstance(f, str) for t in v['telas'] for f in t['funcionalidades'])
+        assert all({'regras', 'banco', 'tela'} <= set(p['por_tras']) for p in v['fluxo']['passos'] if p['id'] in ('perfis', 'historico'))
+
+
+def test_vista_sem_gastos_nao_cita_o_assunto():
+    textos = []
+
+    def andar(v):
+        if isinstance(v, str):
+            textos.append(v)
+        for x in v.values() if isinstance(v, dict) else v if isinstance(v, list) else []:
+            andar(x)
+    andar({k: v for k, v in SEM.items() if k != 'fluxo'})
+    andar([{k: v for k, v in x.items() if k != 'funcoes'} for x in SEM['fluxo']['passos']] + SEM['fluxo']['capitulos'])  # funções não vão para a página
+    textos.append(montar.gerar_svg(SEM)[0])
+    achados = [t[:90] for t in textos if ASSUNTO.search(t)]
+    assert len(textos) > 1000 and not achados, achados
+    assert ASSUNTO.search(montar.gerar_svg(M)[0])
 
 
 # ---------- erro no modelo para a montagem
@@ -149,7 +185,7 @@ def estragar_cor(m): m['identidade']['cores'][0]['claro'] = '#123456'
 
 @pytest.mark.parametrize('estrago', [estragar_tela, estragar_tabela, estragar_ligacao, estragar_ajuda, estragar_perfil, estragar_capitulo, estragar_uso, estragar_cor], ids=lambda f: f.__name__)
 def test_erro_no_modelo_para_a_montagem(estrago, monkeypatch, capsys):
-    ruim = copy.deepcopy(M)
+    ruim = copy.deepcopy(INTEIRO)
     estrago(ruim)
     gravados = []
     monkeypatch.setattr(montar, 'carregar', lambda: ruim)

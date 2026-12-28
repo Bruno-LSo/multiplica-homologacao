@@ -83,7 +83,7 @@ def test_noindex_versao_e_data():
     t = texto()
     prod = json.loads((RAIZ / 'modelo' / 'produto.json').read_text(encoding='utf-8'))
     assert re.search(r'<meta name="robots" content="noindex', t)
-    assert prod['versao'] == '1.3' and re.fullmatch(r'\d{2}/\d{2}/\d{4}', prod['data'])
+    assert prod['versao'] == '1.4' and re.fullmatch(r'\d{2}/\d{2}/\d{4}', prod['data'])
     assert prod['data'] in t
 
 
