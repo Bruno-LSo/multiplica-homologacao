@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14
+#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15
 #      (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
 #      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
@@ -268,7 +268,7 @@ def pagina(b, con, filtro):
     return pv
 
 
-# ---------------------------------------------------------------------- as 34 telas, no computador e no celular
+# ---------------------------------------------------------------------- as 35 telas, no computador e no celular
 def telas(b, con, filtro):
     pv = Prova('telas')
     feitas = 0
@@ -1080,7 +1080,7 @@ def mudancas(b, con, filtro):
                 g = outro['exemplo']['gestao']
                 next(p for p in g['perfis'] if p['id'] == 'pf-renata-reg')['destinos'].append('historico')
                 for p, hora in ((longe, '10'), (perto, '11')):
-                    g['auditoria'].append({'quando': f'2026-12-05T{hora}:00:00-03:00', 'conta': 'regiao@multiplica.example', 'campanha_id': 'c-renata', 'organizacao_id': None,
+                    g['auditoria'].append({'quando': f'2026-12-05T{hora}:00:00-03:00', 'conta': 'regiao@multipliqueai.example', 'campanha_id': 'c-renata', 'organizacao_id': None,
                                            'acao': 'pessoa_registrar_contato', 'alvo_tipo': 'pessoa', 'alvo_id': p['id'], 'detalhe': {'afetadas': 1}})
                 corpo = pagina_html[:achado.start(2)] + json.dumps(outro, ensure_ascii=False).replace('</', '<\\/') + pagina_html[achado.end(2):]
                 rota = re.compile(re.escape(ORIGEM) + r'/index\.html')
@@ -1218,7 +1218,7 @@ def mudancas14(b, con, filtro):
                 q.locator('[name=cons-idade]').check()
                 q.locator('.form-convite [type=submit]').click()
                 pg.wait_for_timeout(1200)
-                caso('convite: com a marca, entra na rede', q.locator('.form-convite').count() == 0 and 'multiplica.example/' in texto(), texto()[:200])
+                caso('convite: com a marca, entra na rede', q.locator('.form-convite').count() == 0 and 'multipliqueai.com.br/' in texto(), texto()[:200])
             if pedaco in ('', 'rede'):
                 tela(21, tema)
                 q.locator('[data-mais]').click()
@@ -1301,8 +1301,168 @@ def mudancas14(b, con, filtro):
     return pv
 
 
+# ---------------------------------------------------------------------- o que mudou no produto na versão 1.5
+def mudancas15(b, con, filtro):
+    """Filtro: aparelho, pedaço e tema, como web/senha/claro. Pedaços: senha, criar, equipe, links, previa e janelas."""
+    pv = Prova('mudancas15')
+    slug = next(c['slug'] for c in json.loads((RAIZ / 'produto' / 'dados.json').read_text(encoding='utf-8'))['exemplo']['base']['campanhas'] if c['id'] == 'c-renata')
+    site = 'multipliqueai.com.br/'
+    aparelho, pedaco, so_tema = (filtro.split('/') + ['', ''])[:3]
+    for (w, h, plat) in [(1366, 768, 'web'), (390, 844, 'ios')]:
+        if aparelho and plat != aparelho:
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        q = pg.frame_locator('#palco .moldura-caixa:not([hidden]) iframe')
+        jan = q.locator('dialog.janela[open]')
+        d = pv.dados[plat] = {'casos': 0}
+
+        def caso(nome, cond, detalhe=''):
+            d['casos'] += 1
+            pv.conferir(cond, f'{con.onde}: {nome}: {detalhe}')
+
+        def alvo(hash_, tema, perfil='todos'):
+            con.onde = f'mudancas15 {plat} {hash_} {tema}'
+            abrir(pg, hash_, {'tema': tema, 'plataforma': plat, 'perfil': perfil})
+            pg.wait_for_timeout(300)
+
+        def aviso_da_senha(nome):
+            jan.locator('.senha-caixa').wait_for()
+            t = jan.inner_text().replace('\u2011', '-')
+            caso(f'{nome}: a janela da senha diz que a pessoa também recebeu um e-mail', 'também mandou um e-mail à pessoa' in t and 'aparece só agora' in t, t)
+            jan.locator('[data-aviso]').scroll_into_view_if_needed()
+            foto(pg, f'v15-{plat}-{tema}-senha-inicial-{nome}')
+
+        for tema in [x for x in TEMAS if so_tema in ('', x)]:
+            if pedaco in ('', 'senha'):
+                alvo('passo-senha-pedir', tema)
+                form = q.locator('[data-senha-codigo]')
+                caso('Esqueci a senha: passo do e-mail', form.get_by_role('button', name='Enviar código').is_visible() and form.locator('input').count() == 1)
+                foto(pg, f'v15-{plat}-{tema}-senha-1-email')
+                vez = pg.evaluate('S.quadro.vez')
+                ir(pg, 'passo-codigo-enviado')
+                cartao = pg.locator('#palco .cartao-passo').inner_text()
+                caso('código enviado: o cartão diz a validade', all(x in cartao for x in ('15 minutos', '5 tentativas', '1 uso')), cartao)
+                foto(pg, f'v15-{plat}-{tema}-senha-2-sozinho')
+                ir(pg, 'passo-senha-codigo')
+                caso('o passo do código abre a tela de novo, já no código', pg.evaluate('S.quadro.vez') != vez and form.locator('input[autocomplete=one-time-code]').is_visible())
+                t = form.inner_text()
+                caso('passo do código: diz o código do exemplo e a regra da senha', 'No exemplo, o código é 000000.' in t and form.locator('#senha-nova').is_visible(), t)
+                foto(pg, f'v15-{plat}-{tema}-senha-3-codigo')
+                form.locator('input[autocomplete=one-time-code]').fill('111111')
+                form.locator('#senha-nova').fill('exemplo-2027')
+                form.locator('[type=submit]').click()
+                q.locator('[data-senha-codigo] > .passo > [role=alert]:not(:empty)').wait_for()
+                caso('código errado é recusado', 'não confere ou venceu' in form.inner_text(), form.inner_text())
+                foto(pg, f'v15-{plat}-{tema}-senha-4-recusa')
+                form.locator('input[autocomplete=one-time-code]').fill('000000')
+                form.locator('[type=submit]').click()
+                pg.wait_for_timeout(1500)
+                caso('código certo: grava a senha e sai do formulário', form.count() == 0 and 'não confere' not in q.locator('body').inner_text(), q.locator('body').inner_text()[:200])
+                foto(pg, f'v15-{plat}-{tema}-senha-5-entrou')
+                ir(pg, 'passo-sessoes-terminam')
+                caso('as sessões abertas terminam', 'todas as sessões abertas da conta terminam' in pg.locator('#palco .cartao-passo').inner_text())
+            if pedaco in ('', 'criar'):
+                for tipo, de, nome in (('Frente', 'a esta Frente', 'Frente Amostra'), ('Partido', 'a este Partido', 'Partido Amostra')):
+                    alvo('tela-3', tema)
+                    q.get_by_role('button', name=f'Criar {tipo}').first.click()
+                    jan.locator('#og-nome').fill(nome)
+                    if tipo == 'Partido':
+                        jan.locator('#og-partido').press_sequentially('PEX')
+                        jan.get_by_role('option').first.click()
+                    for _ in range(2):
+                        jan.locator('[data-continuar]').click()
+                    esperado = site + nome.lower().replace(' ', '-')
+                    caso(f'Criar {tipo}: o link já vem pronto', f'Link para ligar candidaturas {de}' in jan.inner_text() and jan.locator('.link-endereco').inner_text() == esperado, jan.locator('.link-endereco').inner_text())
+                    foto(pg, f'v15-{plat}-{tema}-criar-{tipo.lower()}-link')
+                    jan.get_by_role('button', name='Mudar o final do link').click()
+                    jan.get_by_label('Final do link').fill('amostra-nova')
+                    caso(f'Criar {tipo}: o final do link muda', jan.locator('.link-endereco').inner_text() == site + 'amostra-nova')
+                    foto(pg, f'v15-{plat}-{tema}-criar-{tipo.lower()}-final')
+                    jan.locator('#og-adm-nome').fill('Lia Amostra')
+                    jan.locator('#og-adm-email').fill('lia.amostra@multipliqueai.example')
+                    jan.get_by_role('button', name=f'Criar {tipo}').click()
+                    aviso_da_senha(tipo.lower())
+                alvo('tela-7', tema)
+                q.get_by_role('button', name='Nova candidatura').first.click()
+                jan.locator('#nc-nome').fill('Olga Amostra')
+                jan.locator('#nc-urna').fill('Olga Amostra')
+                jan.locator('[data-continuar]').click()
+                jan.locator('#nc-cargo').select_option('depest')
+                jan.locator('#nc-uf').select_option('SP')
+                jan.locator('[data-continuar]').click()
+                caso('Nova candidatura: o link já vem pronto', 'Link para as pessoas entrarem na rede desta candidatura' in jan.inner_text() and jan.locator('.link-endereco').inner_text() == site + 'olga-amostra', jan.inner_text()[:200])
+                jan.get_by_role('button', name='Mudar o final do link').click()
+                caso('Nova candidatura: Mudar o final do link abre o campo', jan.get_by_label('Final do link').input_value() == 'olga-amostra')
+                foto(pg, f'v15-{plat}-{tema}-criar-candidatura-link')
+                jan.locator('#nc-adm-nome').fill('Ivo Amostra')
+                jan.locator('#nc-adm-email').fill('ivo.amostra@multipliqueai.example')
+                jan.get_by_role('button', name='Criar candidatura').click()
+                aviso_da_senha('candidatura')
+            if pedaco in ('', 'equipe'):
+                alvo('tela-15', tema)
+                q.get_by_role('button', name='Incluir pessoa').first.click()
+                jan.locator('#eq-nome').fill('Rui Amostra')
+                jan.locator('#eq-email').fill('rui.amostra@multipliqueai.example')
+                jan.locator('[type=submit], .bt.cheio').last.click()
+                aviso_da_senha('equipe')
+            if pedaco in ('', 'links'):
+                alvo('tela-24', tema)
+                links = q.locator('.conteudo .link-endereco').all_inner_texts()
+                caso('Convites: todo link sai com o domínio do produto', links and all(x.startswith(site) for x in links), links)
+                q.get_by_role('button', name=re.compile('^QR|Mostrar o QR|QR')).first.click()
+                jan.locator('svg, canvas, img').first.wait_for()
+                caso('QR: a janela diz o link com o domínio do produto', site in jan.inner_text(), jan.inner_text())
+                foto(pg, f'v15-{plat}-{tema}-qr')
+                q.locator('body').press('Escape')
+                pg.wait_for_timeout(400)
+                q.get_by_role('button', name='Criar convite').first.click()
+                jan.locator('#lk-rotulo').fill('Festa da amostra')
+                pg.wait_for_timeout(900)
+                caso('Criar convite: o termo é Final do link', jan.get_by_label('Final do link').input_value() == 'festa-da-amostra' and f'Link: {site}festa-da-amostra' in jan.inner_text().replace('\u200b', ''), jan.inner_text())
+                foto(pg, f'v15-{plat}-{tema}-criar-convite')
+                alvo('tela-12', tema)
+                caso('Ajustes: o link de convite inteiro', q.locator('.ficha-dados .link-endereco').inner_text() == site + slug)
+                foto(pg, f'v15-{plat}-{tema}-ajustes')
+                alvo('tela-11', tema)
+                caso('Ligação: pede o link de convite da organização', q.get_by_label('Link de convite da organização').is_visible())
+                foto(pg, f'v15-{plat}-{tema}-ligacao')
+                caso('barra de endereço da moldura com o domínio do produto', pg.evaluate("P.dominio") + '/' == site)
+            if pedaco in ('', 'previa'):
+                alvo('passo-link-reservado', tema)
+                t = pg.locator('#palco .cartao-passo').inner_text()
+                caso('prévia única e site fora dos buscadores', 'mesma figura e o mesmo texto para todo convite' in t and 'não aparecer na busca' in t, t)
+                foto(pg, f'v15-{plat}-{tema}-previa')
+                alvo('passo-aviso-conta', tema)
+                t = pg.locator('#palco .cartao-passo').inner_text().replace('\u2011', '-')
+                caso('e-mail de conta criada: não leva a senha', 'O e-mail não leva a senha' in t, t)
+                foto(pg, f'v15-{plat}-{tema}-aviso-conta')
+            if pedaco in ('', 'janelas'):
+                alvo('passo-codigo-enviado', tema)
+                pg.evaluate("ACOES.portras('avisos')")
+                parado(pg)
+                caso('Por trás, Avisos: os limites do e-mail', '80 por dia no total' in pg.inner_text('#janela-corpo'), pg.inner_text('#janela-corpo')[:300])
+                foto(pg, f'v15-{plat}-{tema}-portras-avisos')
+                for aba in ['ecossistema', 'integracao', 'identidade', 'falta', 'usos', 'tabelas', 'perfis', 'telas']:
+                    pg.evaluate(f"ACOES.tecnica('{aba}')")
+                    parado(pg)
+                    t = pg.inner_text('#janela-corpo')
+                    caso(f'{aba}: o fornecedor do e-mail só no Ecossistema', ('Resend' in t) == (aba == 'ecossistema'))
+                    if aba == 'identidade':
+                        logos = pg.eval_on_selector_all('#janela .marca-logo', "(l) => l.map((e) => [e.getBoundingClientRect().width, /^url\\(.data:image/.test(getComputedStyle(e).backgroundImage)])")
+                        caso('identidade: as 2 logos à vista', len(logos) == 2 and all(x[0] > 100 and x[1] for x in logos), logos)
+                    if aba == 'ecossistema':
+                        caso('ecossistema: plano do e-mail e domínio', '100 por dia e 3.000 por mês' in t and 'valor não informado' in t)
+                        pg.locator('#janela .eco-servico', has_text='Resend').last.scroll_into_view_if_needed()
+                    foto(pg, f'v15-{plat}-{tema}-tecnica-{aba}')
+                    pg.click('#janela-fechar')
+                    pg.wait_for_timeout(250)
+        ctx.close()
+        print('  ', plat, d)
+    return pv
+
+
 PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
-          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14}
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15}
 
 
 def main():

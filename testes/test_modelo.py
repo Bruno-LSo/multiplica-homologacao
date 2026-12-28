@@ -21,7 +21,7 @@ TABELAS = {t['nome'] for t in M['banco']['tabelas']}
 PASSOS = {p['id']: p for p in M['fluxo']['passos']}
 PERFIS = {p['id']: p for p in M['produto']['perfis']}
 ASSUNTO = re.compile(r'gast[oa]|pagament|financeir|dinheiro|presta\w+ de contas|spce|\bpag[oa]s?\b|\bpagar\b', re.I)
-FORNECEDORES = {'supabase', 'cloudflare', 'viacep', 'github', 'google', 'apple', 'microsoft', 'postgres', 'claude', 'openai', 'anthropic', 'gemini'}
+FORNECEDORES = {'supabase', 'cloudflare', 'viacep', 'github', 'google', 'apple', 'microsoft', 'postgres', 'claude', 'openai', 'anthropic', 'gemini', 'resend'}
 
 
 def palavras(texto):
@@ -38,7 +38,7 @@ def test_contagens(capsys):
     medido = (len(TELAS), len(PASSOS), len(com_tela), len(fl['ligacoes']), len(TABELAS), len(fl['capitulos']), len(PERFIS))
     with capsys.disabled():
         print('\ntelas %d, passos %d (com tela %d), ligações %d, tabelas %d, capítulos %d, perfis %d' % medido)
-    assert medido == (34, 57, 35, 64, 43, 10, 7)
+    assert medido == (35, 63, 37, 72, 46, 11, 7)
 
 
 def test_toda_tela_citada_por_passo_existe_e_toda_tela_tem_passo():
@@ -75,11 +75,11 @@ def test_telas_e_passos_de_cada_perfil(capsys):
     medido = {i: (sum(i in p['perfis'] for p in PASSOS.values()), sum(i in p['perfis'] and p['tela'] is not None for p in PASSOS.values())) for i in PERFIS}
     with capsys.disabled():
         print('\npassos e passos com tela por perfil:', medido)
-    assert medido == {'plataforma': (15, 8), 'organizacao': (19, 11), 'coordenacao': (42, 23), 'lideranca': (19, 9), 'semnomes': (22, 14), 'convidado': (10, 3), 'apoiador': (8, 2)}
+    assert medido == {'plataforma': (20, 10), 'organizacao': (25, 13), 'coordenacao': (48, 25), 'lideranca': (24, 11), 'semnomes': (27, 16), 'convidado': (10, 3), 'apoiador': (8, 2)}
 
 
 def test_capitulos_na_ordem_do_uso():
-    assert [c['id'] for c in M['fluxo']['capitulos']] == ['organizacao', 'candidatura', 'preparar', 'convite', 'rede', 'acesso', 'exclusao', 'votos', 'planilhas', 'instalar']
+    assert [c['id'] for c in M['fluxo']['capitulos']] == ['entrada', 'organizacao', 'candidatura', 'preparar', 'convite', 'rede', 'acesso', 'exclusao', 'votos', 'planilhas', 'instalar']
     assert sorted(x for c in M['fluxo']['capitulos'] for x in c['passos']) == sorted(PASSOS)
 
 
@@ -102,8 +102,8 @@ def test_fornecedor_nosso_so_no_ecossistema():
         elif isinstance(v, str) and '://' not in v and palavras(v) & FORNECEDORES:
             achados.append(f'{onde}: {v[:80]}')
     for chave, valor in M.items():
-        if chave != 'ecossistema':
-            andar(valor, chave)
+        # a aba Ecossistema mostra só os serviços; o resto do arquivo aparece em outras abas
+        andar({k: v for k, v in valor.items() if k != 'servicos'} if chave == 'ecossistema' else valor, chave)
     assert not achados, achados
 
 
@@ -148,7 +148,7 @@ def test_vista_sem_gastos_tira_so_o_que_depende_da_permissao():
     assert {c['titulo'] for c in M['usos']['cadastros']} - {c['titulo'] for c in SEM['usos']['cadastros']} == {'Gasto e pagamento'}
     # a jornada pula o passo que saiu, sem ficar partida
     assert {tuple(x) for x in sem['ligacoes']} - {tuple(x) for x in fl['ligacoes']} == {('conta-votos', 'planilhas')}
-    assert len(sem['ligacoes']) == 63
+    assert len(sem['ligacoes']) == 71
     # marca nenhuma sobra nas vistas, e o texto que muda não perde o resto do passo
     for v in (M, SEM):
         assert 'com_gastos' not in json.dumps(v)

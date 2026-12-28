@@ -163,7 +163,7 @@ def test_conta_regional_na_moldura_tira_o_assunto_da_pagina(navegador):
     q.locator('.form-entrar [type=submit]').click()
     pg.wait_for_timeout(1500)
     esperar_tela(pg)
-    assert pg.evaluate('[S.perfil, S.quadro.conta, telaDaRota()]') == ['todos', 'regiao@multiplica.example', 20]
+    assert pg.evaluate('[S.perfil, S.quadro.conta, telaDaRota()]') == ['todos', 'regiao@multipliqueai.example', 20]
     assert not achados(pg.evaluate(LER)) and not achados(pg.evaluate(LER_QUADRO))
     # sem sair da moldura, a conta Acesso total entra: fora do perfil escolhido, ela também abre sem a permissão
     pg.evaluate('irTela(1)')
@@ -174,7 +174,7 @@ def test_conta_regional_na_moldura_tira_o_assunto_da_pagina(navegador):
     if q.locator('.form-entrar').count() or not q.locator('.conteudo').count():
         q.locator('button', has_text='Renata Lobo').first.click()
         pg.wait_for_timeout(900)
-    assert pg.evaluate('S.quadro.conta') == 'total@multiplica.example'
+    assert pg.evaluate('S.quadro.conta') == 'total@multipliqueai.example'
     pg.evaluate("falarCom(quadros()[0], { tipo: 'hash', hash: '#/gestao' })")
     pg.wait_for_timeout(900)
     assert 'Equipe' in pg.evaluate(LER_QUADRO) and not achados(pg.evaluate(LER_QUADRO))

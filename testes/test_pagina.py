@@ -83,7 +83,7 @@ def test_noindex_versao_e_data():
     t = texto()
     prod = json.loads((RAIZ / 'modelo' / 'produto.json').read_text(encoding='utf-8'))
     assert re.search(r'<meta name="robots" content="noindex', t)
-    assert prod['versao'] == '1.4' and re.fullmatch(r'\d{2}/\d{2}/\d{4}', prod['data'])
+    assert prod['versao'] == '1.5' and re.fullmatch(r'\d{2}/\d{2}/\d{4}', prod['data'])
     assert prod['data'] in t
 
 
@@ -119,12 +119,22 @@ def test_politica_so_deixa_rodar_o_codigo_da_pagina():
 # ---------- aplicativo instalável
 def test_manifesto():
     m = json.loads((RAIZ / 'manifest.webmanifest').read_text(encoding='utf-8'))
-    assert m['name'] == 'Homologação Multiplica' and m['display'] == 'standalone'
+    assert m['name'] == 'Homologação MultipliqueAi' and m['display'] == 'standalone'
     assert (m['id'], m['start_url'], m['scope']) == ('./', './', './')
     assert {(i['sizes'], i['purpose']) for i in m['icons']} == {('192x192', 'any'), ('512x512', 'any'), ('512x512', 'maskable')}
     for i in m['icons']:
         cabeca = (RAIZ / i['src']).read_bytes()[:24]
         assert cabeca[:8] == b'\x89PNG\r\n\x1a\n' and '%dx%d' % struct.unpack('>II', cabeca[16:24]) == i['sizes'], i
+
+
+def test_capturas_do_manifesto():
+    from PIL import Image
+    capturas = json.loads((RAIZ / 'manifest.webmanifest').read_text(encoding='utf-8'))['screenshots']
+    assert {c['form_factor'] for c in capturas} == {'wide', 'narrow'} and all(c['label'] for c in capturas)
+    for c in capturas:
+        with Image.open(RAIZ / c['src']) as im:
+            assert im.format == 'JPEG' and '%dx%d' % im.size == c['sizes'], c
+        assert (RAIZ / c['src']).stat().st_size < 300 * 1024, c
 
 
 def test_service_worker_guarda_so_a_casca():
