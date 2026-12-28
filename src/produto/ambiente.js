@@ -1,5 +1,5 @@
 // src/produto/ambiente.js
-// O endereço, o histórico e a rede que o código da web da Multiplica vê dentro da moldura.
+// O endereço, o histórico e a rede que o código da web da MultipliqueAi vê dentro da moldura.
 // O esbuild troca location, history e fetch da web por estes objetos: a tela real roda sem servidor e sem sair da página.
 const real = window.location;
 const parametros = new URLSearchParams(real.search);
@@ -8,7 +8,8 @@ export const quadro = {
   instalado: parametros.get('inst') === '1', roteiro: parametros.get('roteiro') || '', vazio: parametros.get('vazio') || '',
   semGastos: parametros.get('gastos') === '0'
 };
-const SITE = 'https://multiplica.example';
+// o endereço do produto: os links de convite saem com ele. Nenhum pedido sai da página
+const SITE = 'https://multipliqueai.com.br';
 const PAGINAS = ['app', 'entrar', 'convite', 'sem-conexao'];
 const caminhoDe = (pagina) => (pagina === 'convite' ? '/convite.html' : `/app/${pagina}.html`);
 const enderecoAtual = () => new URL(caminhoDe(quadro.pagina) + quadro.busca + real.hash, SITE);

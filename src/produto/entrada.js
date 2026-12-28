@@ -1,11 +1,11 @@
 // src/produto/entrada.js
-// Abre, dentro da moldura, a página da web da Multiplica pedida no endereço (?produto=), com o código real em modo exemplo.
+// Abre, dentro da moldura, a página da web da MultipliqueAi pedida no endereço (?produto=), com o código real em modo exemplo.
 import { LEITURAS } from '@web/gravacao.js';
 import { quadro, navegar, contar, contarRota, __endereco } from './ambiente.js';
 
 const PAGINAS = { app: () => import('@web/app.js'), entrar: () => import('@web/entrar.js'), convite: () => import('@web/convite.js'), 'sem-conexao': () => import('@web/sem-conexao.js') };
 const raiz = document.documentElement;
-// A transição de vista dentro de um quadro derruba a página no Chromium (visto em 4 de 8 aberturas). A web da Multiplica já troca a tela direto quando ela não existe.
+// A transição de vista dentro de um quadro derruba a página no Chromium (visto em 4 de 8 aberturas). A web da MultipliqueAi já troca a tela direto quando ela não existe.
 delete Document.prototype.startViewTransition;
 const parametros = new URLSearchParams(window.location.search);
 
@@ -13,7 +13,7 @@ const parametros = new URLSearchParams(window.location.search);
 // gasto_listar só entra na lista da web depois da permissão conferida: aqui ela vai escrita.
 // A conta, os acessos e as listas de apoio seguem normais, para a casca do aplicativo aparecer.
 const FALHAS = { carregando: 'segurar', erro: 'rede', sem_permissao: 'sem_permissao' };
-const LEEM = [...LEITURAS].filter((f) => !['conta_minha', 'meus_acessos', 'metricas', 'listas_cadastro'].includes(f)).concat('gasto_listar', 'convite_abrir', 'titular_listar', 'titular_pedir', 'entrar', 'senha_trocar');
+const LEEM = [...LEITURAS].filter((f) => !['conta_minha', 'meus_acessos', 'metricas', 'listas_cadastro'].includes(f)).concat('gasto_listar', 'convite_abrir', 'titular_listar', 'titular_pedir', 'entrar', 'senha_trocar', 'senha_codigo_pedir', 'senha_codigo_usar');
 
 // A conta e o estado pedidos valem 1 vez por pedido: depois, quem manda é o uso da tela.
 function prepararSessao() {
@@ -79,12 +79,24 @@ const ROTEIROS = {
     const atual = form.querySelector('#senha-atual');
     if (atual) {
       digitar(atual, 'exemplo-2026');
-      for (const id of ['#senha-nova', '#senha-repetir']) digitar(form.querySelector(id), 'multiplica-2027');
+      for (const id of ['#senha-nova', '#senha-repetir']) digitar(form.querySelector(id), 'exemplo-2027');
     } else document.querySelector('.perfil-teste').click();
     const botao = form.querySelector('[type="submit"]');
     botao.click();
     await esperar(() => form.querySelector('[role="alert"]:not(:empty)'), 700).catch(() => {});
     botao.scrollIntoView({ block: 'end' });
+  },
+  // "Esqueci a senha": o passo do e-mail e, em codigo, o passo do código. Com um estado pedido, o envio fica à espera ou falha ali
+  async esqueci() {
+    (await esperar(() => [...document.querySelectorAll('.form-entrar button.link')].find((b) => /^Esqueci/.test(b.textContent)))).click();
+    const form = await esperar(() => document.querySelector('[data-senha-codigo]'));
+    digitar(form.querySelector('input[type="email"]'), 'total@multipliqueai.example');
+    return form;
+  },
+  async codigo() {
+    const form = await ROTEIROS.esqueci();
+    form.querySelector('[type="submit"]').click();
+    await esperar(() => form.querySelector('input[autocomplete="one-time-code"], [role="alert"]:not(:empty)'), FALHAS[parametros.get('estado')] ? 700 : 8000).catch(() => {});
   },
   async instalar() {
     const botao = await esperar(() => document.querySelector('[data-instalar]:not([hidden])'));

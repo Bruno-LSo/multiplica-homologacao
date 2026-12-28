@@ -1,6 +1,6 @@
 # montar.py
 # Gera a página de homologação (index.html) a partir do modelo único (modelo/*.json), de src/ e do código real das telas
-# da Multiplica (produto/, feito por ferramentas/embutir_web.mjs). Gera também o manifesto e o service worker do aplicativo.
+# da MultipliqueAi (produto/, feito por ferramentas/embutir_web.mjs). Gera também o manifesto e o service worker do aplicativo.
 # Uso: py -3.12 montar.py
 import base64
 import hashlib
@@ -15,7 +15,7 @@ MODELO = RAIZ / 'modelo'
 SRC = RAIZ / 'src'
 PRODUTO = RAIZ / 'produto'
 SAIDA = RAIZ / 'index.html'
-NOME_APP = 'Homologação Multiplica'
+NOME_APP = 'Homologação MultipliqueAi'
 ORDEM_JS = ['app/base.js', 'app/componentes.js', 'app/layout.js', 'app/palco.js', 'app/fluxo.js', 'app/comentarios.js',
             'app/caminho.js', 'app/portras.js', 'app/tecnica.js', 'app/inicio.js']
 PAGINAS_PRODUTO = ['app', 'entrar', 'convite', 'sem-conexao']
@@ -27,6 +27,9 @@ CARAC_LINHA = 16
 CAMADAS = ['fora', 'regras', 'banco', 'avisos', 'tela']
 MAX_POR_TRAS = 60
 MAX_PASSOS_CAPITULO = 7
+# capturas que o navegador mostra na instalação; os arquivos saem de ferramentas/capturas_manifesto.py
+CAPTURAS = [{'arquivo': 'captura-computador.jpg', 'tela': (1366, 768), 'escala': 1, 'forma': 'wide', 'aparelho': 'web', 'rotulo': 'A página no computador'},
+            {'arquivo': 'captura-celular.jpg', 'tela': (390, 844), 'escala': 2, 'forma': 'narrow', 'aparelho': 'ios', 'rotulo': 'A página no celular'}]
 PERFIL_COM_GASTOS = 'coordenacao'  # o perfil Acesso total: só com ele escolhido a página mostra gastos
 
 
@@ -426,7 +429,9 @@ def manifesto(m):
     icone = [{'src': f'icones/icone-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': 'any'} for n in (192, 512)]
     return {'id': './', 'name': NOME_APP, 'short_name': 'Homologação', 'description': 'Página de homologação, com dados fictícios.', 'lang': 'pt-BR', 'dir': 'ltr',
             'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'any', 'background_color': cor(m, '--fundo'), 'theme_color': cor(m, '--fundo'),
-            'icons': icone + [{'src': 'icones/icone-adaptavel-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
+            'icons': icone + [{'src': 'icones/icone-adaptavel-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}],
+            'screenshots': [{'src': f"icones/{c['arquivo']}", 'sizes': '%dx%d' % tuple(x * c['escala'] for x in c['tela']), 'type': 'image/jpeg',
+                             'form_factor': c['forma'], 'label': c['rotulo']} for c in CAPTURAS]}
 
 
 if __name__ == '__main__':

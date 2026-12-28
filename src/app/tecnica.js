@@ -79,14 +79,14 @@ function tecFalta() {
 }
 
 // ---------- lista de telas com a situação de cada uma
-// Identidade visual: lida de modelo/identidade.json, a mesma fonte do bloco "Identidade" do estilo. Cores, fonte e símbolo da própria Multiplica.
+// Identidade visual: lida de modelo/identidade.json, a mesma fonte do bloco "Identidade" do estilo. Cores, fonte e símbolo da própria MultipliqueAi.
 function tecIdentidade() {
   const I = M.identidade;
   const amostra = (v) => `<span class="amostra-cor" style="background:${esc(v)}" aria-hidden="true"></span><code>${esc(v)}</code>`;
   const cores = I.cores.map((c) => `<tr><td data-rotulo="Papel">${esc(c.papel)}</td><td data-rotulo="Variável"><code>${esc(c.var)}</code></td><td data-rotulo="Claro" class="tabular">${amostra(c.claro)}</td><td data-rotulo="Escuro" class="tabular">${amostra(c.escuro)}</td></tr>`).join('');
   const simbolo = [16, 32, 64].map((s) => `<span class="marca-simbolo" style="width:${s}px;height:${s}px" aria-hidden="true"></span>`).join('');
   return `<section class="tec-grupo"><h3>Caráter</h3><p>${esc(I.carater)} ${esc(I.origem)}</p></section>
-    <section class="tec-grupo"><h3>Símbolo e nome</h3><div class="ident-simbolo"><div class="ident-simbolo-amostra">${simbolo}<span class="forte">${esc(I.nome)}</span></div><p>${esc(I.simbolo)}</p></div></section>
+    <section class="tec-grupo"><h3>Símbolo e logo</h3><div class="ident-simbolo"><div class="ident-simbolo-amostra">${simbolo}<span class="marca-logo" role="img" aria-label="Logo ${esc(I.nome)}, ao lado"></span><span class="marca-logo empilhada" role="img" aria-label="Logo ${esc(I.nome)}, empilhada"></span></div><p>${esc(I.simbolo)} ${esc(I.logo)}</p></div></section>
     <section class="tec-grupo"><h3>Cores, nos 2 temas</h3><table class="tabela tabela-lista ident-cores"><thead><tr><th scope="col">Papel</th><th scope="col">Variável</th><th scope="col">Tema claro</th><th scope="col">Tema escuro</th></tr></thead><tbody>${cores}</tbody></table></section>
     <section class="tec-grupo"><h3>Fonte</h3><p><b>${esc(I.fonte.familia)}</b>, licença ${esc(I.fonte.licenca)}. Pesos ${I.fonte.pesos.join(', ')}. ${esc(I.fonte.numeros)}</p>
       <p class="ident-pesos">${I.fonte.pesos.map((w) => `<span style="font-weight:${w}">160 pessoas na rede, 80,0% da meta (${w})</span>`).join('')}</p>

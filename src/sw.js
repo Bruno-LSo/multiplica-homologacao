@@ -1,4 +1,4 @@
-// sw.js, gerado por montar.py a partir de src/sw.js. Aplicativo "Homologação Multiplica".
+// sw.js, gerado por montar.py a partir de src/sw.js. Aplicativo "Homologação MultipliqueAi".
 // Guarda só a casca pública: a página, o manifesto e os ícones. Nunca guarda resposta do banco nem o que a pessoa escreve.
 const PREFIXO = 'homologacao-multiplica-';
 const CACHE = PREFIXO + '{{RESUMO}}';

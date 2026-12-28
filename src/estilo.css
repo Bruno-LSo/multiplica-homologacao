@@ -1,5 +1,5 @@
 /* src/estilo.css
-   Página de homologação da Multiplica. A identidade é a do produto (bloco "Identidade" abaixo): vidro, turquesa e coral.
+   Página de homologação da MultipliqueAi. A identidade é a do produto (bloco "Identidade" abaixo): vidro, turquesa e coral.
    A página cabe numa tela só: nada rola na página; rolam só as janelas e o que está dentro da moldura.
    Texto da página com no mínimo 11 px. A tela do produto tem estilo próprio (produto/tela.css) e roda num quadro separado. */
 
@@ -422,10 +422,14 @@ body[data-modo="estreito"] .pt-curto, body[data-modo="deitado"] .pt-curto { disp
 .nav-circ { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--texto-suave); }
 .nav-quad { width: 14px; height: 14px; border-radius: 3px; border: 2px solid var(--texto-suave); }
 
-/* símbolo da Multiplica: só na janela do aplicativo e na aba Identidade visual */
+/* símbolo e logo da MultipliqueAi: só na janela do aplicativo e na aba Identidade visual */
 .marca-simbolo { width: 16px; height: 16px; flex: none; background: url("marca/simbolo-claro.svg") center / contain no-repeat; }
 [data-tema="escuro"] .marca-simbolo { background-image: url("marca/simbolo-escuro.svg"); }
 .marca-simbolo.grande { width: 44px; height: 44px; }
+.marca-logo { width: 166px; height: 32px; flex: none; background: url("marca/logo-claro.svg") center / contain no-repeat; }
+.marca-logo.empilhada { width: 132px; height: 72px; background-image: url("marca/logo-empilhada-claro.svg"); }
+[data-tema="escuro"] .marca-logo { background-image: url("marca/logo-escuro.svg"); }
+[data-tema="escuro"] .marca-logo.empilhada { background-image: url("marca/logo-empilhada-escuro.svg"); }
 
 /* textos, listas e cartões da página */
 .alerta { padding: 10px 12px; border-radius: var(--raio); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

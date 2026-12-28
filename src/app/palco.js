@@ -1,6 +1,6 @@
 // src/app/palco.js
 // TELA DO PRODUTO: a mesa com a moldura do Computador, do iPhone ou do Android. Dentro da moldura roda o código real da web
-// da Multiplica, em modo exemplo, num quadro separado (este mesmo arquivo aberto com ?produto=). A página e o quadro só trocam mensagens.
+// da MultipliqueAi, em modo exemplo, num quadro separado (este mesmo arquivo aberto com ?produto=). A página e o quadro só trocam mensagens.
 // Os controles da página (aparelho, "Ampliar a tela", "Homologar") ficam na borda da mesa, fora da moldura.
 'use strict';
 
@@ -16,13 +16,13 @@ function prepararQuadro(forcar) {
   const passo = passoPorId.get(S.passoAtual);
   const perfil = S.perfil !== TODOS && t.perfis.includes(S.perfil) ? S.perfil : (passo.tela === n && passo.perfil) || t.perfis[0];
   const q = S.quadro;
-  if (!forcar && q && q.tela === n && q.perfil === perfil && q.estado === S.estadoTela && q.gastos === comGastos()) return;
+  if (!forcar && q && q.tela === n && q.perfil === perfil && q.estado === S.estadoTela && q.gastos === comGastos() && q.passo_roteiro === (passo.roteiro || '')) return;
   const d = t.quadro;
   const vazio = S.estadoTela === 'vazio';
   const conta = vazio && perfil === 'coordenacao' ? P.conta_vazia : { conta: d.conta || (d.pagina === 'app' ? perfilPorId.get(perfil).conta : ''), acesso: d.pagina === 'app' ? perfilPorId.get(perfil).acesso : '' };
   S.quadro = {
-    vez: novaVez(), gastos: comGastos(), tela: n, perfil, estado: S.estadoTela, ...conta,
-    pagina: d.pagina, busca: vazio && d.pagina === 'convite' ? '?c=link-que-nao-existe' : d.busca || '', hash: d.hash || '', roteiro: S.estadoTela === 'normal' ? d.roteiro || '' : d.pagina === 'entrar' ? 'enviar' : '', instalado: d.instalado,
+    vez: novaVez(), gastos: comGastos(), passo_roteiro: passo.roteiro || '', tela: n, perfil, estado: S.estadoTela, ...conta,
+    pagina: d.pagina, busca: vazio && d.pagina === 'convite' ? '?c=link-que-nao-existe' : d.busca || '', hash: d.hash || '', roteiro: S.estadoTela === 'normal' ? passo.roteiro || d.roteiro || '' : d.roteiro_estado || (d.pagina === 'entrar' ? 'enviar' : ''), instalado: d.instalado,
     vazio: vazio ? { organizacao: 'organizacao', plataforma: 'plataforma', lideranca: 'rede', semnomes: 'rede', coordenacao: 'candidatura' }[perfil] || '' : ''
   };
 }
@@ -102,7 +102,7 @@ function seguirQuadro(d, f) {
   // a moldura aberta com a permissão de gastos abre de novo sem ela, na mesma conta e no mesmo endereço
   if (q.gastos && !comGastos()) Object.assign(q, { gastos: false, vez: novaVez() });
   if (!tela || tela.numero === q.tela) { if (trocouPerfil) renderTudo(); else renderLinhaPasso(); return; }
-  q.tela = tela.numero;
+  Object.assign(q, { tela: tela.numero, passo_roteiro: '' });
   // um estado forçado (erro, carregando) vale só para a tela em que foi pedido
   const forcado = q.estado !== 'normal';
   const rota = { tipo: 'tela', id: tela.numero };
