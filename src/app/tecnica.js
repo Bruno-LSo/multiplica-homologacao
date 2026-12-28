@@ -59,7 +59,7 @@ function tecIntegracao() {
 }
 function tecPerfis() {
   return `<p class="suave">Cada perfil vê só as próprias telas. Toque numa tela para abrir.</p><table class="tabela matriz"><thead><tr><th scope="col">Tela</th>${P.perfis.map((p) => `<th scope="col" class="centro">${esc(p.nome)}</th>`).join('')}</tr></thead><tbody>
-    ${M.telas.map((t) => `<tr><th scope="row"><button type="button" class="btn-link" data-acao="ir-tela" data-arg="${t.numero}">${t.numero}. ${esc(t.nome)}</button></th>${P.perfis.map((p) => `<td class="centro">${t.perfis.includes(p.id) ? icone('ok', 'Vê') : '<span class="so-leitor">Não vê</span><span aria-hidden="true">-</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    ${M.telas.map((t) => `<tr><th scope="row"><button type="button" class="btn-link" data-acao="ir-tela" data-arg="${t.numero}">${t.numero}. ${esc(t.nome)}</button></th>${P.perfis.map((p) => `<td class="centro${t.perfis.includes(p.id) ? '' : ' nao-ve'}" data-rotulo="${esc(p.nome)}">${t.perfis.includes(p.id) ? icone('ok', 'Vê') : '<span class="so-leitor">Não vê</span><span aria-hidden="true">-</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>
     <ul class="lista-linhas">${P.perfis.map((p) => linhaLista({ titulo: esc(p.nome), sub: `${esc(p.quem)}. Vê: ${esc(p.ve)}. Não vê: ${esc(p.nao_ve)}.` })).join('')}</ul>`;
 }
 // Campos e cálculos: o que cada campo dos cadastros alimenta e de onde sai cada conta. Lido de modelo/usos.json.

@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-tema="claro">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4ekMApUz8GYsDx3BdWhizm6cxyDWB4TLm5iEQLGp/o=' 'sha256-sSXEFoSJ4/NFlzUT22ILbG6Xgi4uUhE7bdOhcr2k3RM=' 'sha256-kx/F7j5xrZL+E01JngRQgHyQIgTKfuh4YGT4y8bo5Mk=' 'sha256-Zu56PZ3L5xagCojpwUt8fjlIlcI4Xujr0tbzNTzpTDI='; style-src 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-XdVahoDUpRbB/KrAmqTOfxiwoFA89Hhu/p6fttYvPiE=' 'sha256-7HCTESgkWDG2/4f1sZLWZ6cOlJw0akOGA8yfUwhvNQg='; style-src-elem 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-XdVahoDUpRbB/KrAmqTOfxiwoFA89Hhu/p6fttYvPiE=' 'sha256-7HCTESgkWDG2/4f1sZLWZ6cOlJw0akOGA8yfUwhvNQg='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://jhfqcuabjbcxxftuqnpi.supabase.co; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4ekMApUz8GYsDx3BdWhizm6cxyDWB4TLm5iEQLGp/o=' 'sha256-sSXEFoSJ4/NFlzUT22ILbG6Xgi4uUhE7bdOhcr2k3RM=' 'sha256-0FtdBq7vyCyPatCvFiOm77JpRmW7JGC6iYawDNm2cGM=' 'sha256-Zu56PZ3L5xagCojpwUt8fjlIlcI4Xujr0tbzNTzpTDI='; style-src 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-aGG0VSCoj2LT+m14GeEQVINtodVsns63QyQbid8qvNs=' 'sha256-7HCTESgkWDG2/4f1sZLWZ6cOlJw0akOGA8yfUwhvNQg='; style-src-elem 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-aGG0VSCoj2LT+m14GeEQVINtodVsns63QyQbid8qvNs=' 'sha256-7HCTESgkWDG2/4f1sZLWZ6cOlJw0akOGA8yfUwhvNQg='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://jhfqcuabjbcxxftuqnpi.supabase.co; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -646,8 +646,17 @@ legend { font-weight: 600; font-size: 13px; margin-bottom: 8px; padding: 0; }
 .eco-servico { padding: 10px 12px; border-radius: var(--raio); background: var(--superficie-2); display: grid; gap: 3px; font-size: 13px; }
 .eco-servico h4 { font-size: 14px; }
 .eco-liga { display: flex; gap: 6px; align-items: flex-start; font-weight: 600; }
-.matriz th, .matriz td { vertical-align: middle; }
+.matriz th, .matriz td { vertical-align: middle; overflow-wrap: break-word; }
 .matriz .ico { color: var(--bom); }
+/* sem largura para as 7 colunas, cada tela vira 1 item com os perfis que a veem */
+@media (max-width: 860px) {
+  .matriz thead, .matriz .nao-ve { display: none; }
+  .matriz, .matriz tbody { display: block; }
+  .matriz tr { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--borda); }
+  .matriz th, .matriz td { display: flex; align-items: center; gap: 4px; padding: 0; border: 0; }
+  .matriz th { flex: 1 1 100%; }
+  .matriz td::after { content: attr(data-rotulo); }
+}
 .grupo-com h3 { margin-bottom: 6px; }
 .guia { display: grid; gap: 10px; }
 .guia h3 { font-size: 18px; }
@@ -3359,7 +3368,7 @@ function tecIntegracao() {
 }
 function tecPerfis() {
   return `<p class="suave">Cada perfil vê só as próprias telas. Toque numa tela para abrir.</p><table class="tabela matriz"><thead><tr><th scope="col">Tela</th>${P.perfis.map((p) => `<th scope="col" class="centro">${esc(p.nome)}</th>`).join('')}</tr></thead><tbody>
-    ${M.telas.map((t) => `<tr><th scope="row"><button type="button" class="btn-link" data-acao="ir-tela" data-arg="${t.numero}">${t.numero}. ${esc(t.nome)}</button></th>${P.perfis.map((p) => `<td class="centro">${t.perfis.includes(p.id) ? icone('ok', 'Vê') : '<span class="so-leitor">Não vê</span><span aria-hidden="true">-</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    ${M.telas.map((t) => `<tr><th scope="row"><button type="button" class="btn-link" data-acao="ir-tela" data-arg="${t.numero}">${t.numero}. ${esc(t.nome)}</button></th>${P.perfis.map((p) => `<td class="centro${t.perfis.includes(p.id) ? '' : ' nao-ve'}" data-rotulo="${esc(p.nome)}">${t.perfis.includes(p.id) ? icone('ok', 'Vê') : '<span class="so-leitor">Não vê</span><span aria-hidden="true">-</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>
     <ul class="lista-linhas">${P.perfis.map((p) => linhaLista({ titulo: esc(p.nome), sub: `${esc(p.quem)}. Vê: ${esc(p.ve)}. Não vê: ${esc(p.nao_ve)}.` })).join('')}</ul>`;
 }
 // Campos e cálculos: o que cada campo dos cadastros alimenta e de onde sai cada conta. Lido de modelo/usos.json.
