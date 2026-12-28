@@ -17,6 +17,7 @@
     "Entrar com e-mail e senha",
     "Escolher a candidatura ou a organização, quando a conta tem mais de uma",
     "Ver quanto falta esperar depois de 5 erros de senha",
+    "Tocar em Esqueci a senha e criar outra com um código que chega no e-mail",
     "Testar um perfil preso à região: toque em Coordenação regional. Ele vê 65 das 160 pessoas"
    ],
    "quadro": {
@@ -68,7 +69,7 @@
     "pagina": "entrar",
     "busca": "?trocar=1",
     "instalado": true,
-    "conta": "novo@multiplica.example"
+    "conta": "novo@multipliqueai.example"
    },
    "secoes": [
     {
@@ -104,7 +105,8 @@
    ],
    "descricao": "A administração cria Frentes e Partidos, vê os números somados e muda a situação de cada um.",
    "funcionalidades": [
-    "Criar Frente ou Partido, com o primeiro acesso",
+    "Criar Frente ou Partido, com o primeiro acesso e o link para ligar candidaturas",
+    "Trocar o fim do link em Mudar o final do link",
     "Ver os números de todas as candidaturas, sem somar a mesma cidade 2 vezes",
     "Mudar dados, desativar e suspender, com Desfazer"
    ],
@@ -146,7 +148,7 @@
    ],
    "descricao": "Quem administra a plataforma. Sempre existe pelo menos 1 administrador.",
    "funcionalidades": [
-    "Incluir administrador, com senha inicial mostrada 1 vez",
+    "Incluir administrador, com senha inicial mostrada 1 vez e um e-mail à pessoa, sem a senha",
     "Tirar administrador; o último não sai",
     "Baixar a planilha"
    ],
@@ -174,7 +176,7 @@
    "descricao": "Quem entra em cada organização e em cada candidatura.",
    "funcionalidades": [
     "Abrir a organização ou a candidatura e ver as pessoas",
-    "Gerar senha nova",
+    "Gerar senha nova; a pessoa recebe um e-mail, sem a senha",
     "Tirar o acesso de uma pessoa"
    ],
    "quadro": {
@@ -225,7 +227,8 @@
    ],
    "descricao": "As candidaturas da organização, com os mesmos números que cada candidatura vê.",
    "funcionalidades": [
-    "Criar candidatura, com o primeiro acesso",
+    "Criar candidatura, com o primeiro acesso e o link para as pessoas entrarem na rede dela",
+    "Trocar o fim do link em Mudar o final do link",
     "Abrir a candidatura e voltar para a organização",
     "Mudar cargo, estado e cidade"
    ],
@@ -278,7 +281,7 @@
    ],
    "descricao": "Quem entra na organização e com qual perfil.",
    "funcionalidades": [
-    "Incluir pessoa, com senha inicial mostrada 1 vez",
+    "Incluir pessoa, com senha inicial mostrada 1 vez e um e-mail à pessoa, sem a senha",
     "Mudar o perfil, gerar senha nova ou desativar",
     "Baixar a planilha"
    ],
@@ -332,7 +335,7 @@
    "descricao": "A coordenação liga a candidatura a uma Frente ou a um Partido, pelo convite da organização.",
    "funcionalidades": [
     "Ver as ligações de hoje, com a data",
-    "Colar o endereço do convite e confirmar",
+    "Colar o link de convite da organização, inteiro ou só o final, e confirmar",
     "Sair de uma organização"
    ],
    "quadro": {
@@ -366,7 +369,7 @@
     "Mudar o nome que aparece e a situação",
     "Escrever o texto do convite",
     "Escolher os campos opcionais do cadastro",
-    "Ver o ano da eleição"
+    "Ver o ano da eleição e o link de convite inteiro"
    ],
    "quadro": {
     "pagina": "app",
@@ -445,7 +448,7 @@
    ],
    "descricao": "Quem entra na candidatura, com o perfil de cada pessoa. O pedido de acesso é aprovado aqui.",
    "funcionalidades": [
-    "Incluir pessoa, com senha inicial mostrada 1 vez",
+    "Incluir pessoa, com senha inicial mostrada 1 vez e um e-mail à pessoa, sem a senha",
     "Aprovar ou recusar pedido de acesso",
     "Mudar o perfil, gerar senha nova ou desativar"
    ],
@@ -768,7 +771,7 @@
    ],
    "descricao": "Cria e acompanha os convites: o da campanha, os nomeados e o da equipe.",
    "funcionalidades": [
-    "Criar convite com nome, dono e prazo",
+    "Criar convite com nome, final do link, dono e prazo",
     "Ver visitas e cadastros por dia, e quantas pessoas entraram pelo link e pelo QR",
     "Pausar e religar, com Desfazer"
    ],
@@ -1038,7 +1041,7 @@
    "funcionalidades": [
     "Filtrar por ação, tipo e período",
     "Ver a ação que cita pessoa de fora da área do perfil, sem saber quem ela é",
-    "Ver que a senha nunca aparece",
+    "Ver quem pediu código e quem criou a senha com ele. A senha e o código nunca aparecem",
     "Baixar a planilha",
     {
      "so_com_gastos": true,
@@ -1069,7 +1072,7 @@
     "lideranca",
     "semnomes"
    ],
-   "descricao": "O navegador instala a Multiplica no computador, no iPhone e no Android. Ela abre em janela própria.",
+   "descricao": "O navegador instala a MultipliqueAi no computador, no iPhone e no Android. Ela abre em janela própria.",
    "funcionalidades": [
     "Instalar pelo botão no computador e no Android",
     "Ver os 4 passos do iPhone",
@@ -1085,7 +1088,7 @@
      "id": "instalar",
      "titulo": "Instalar o aplicativo",
      "ajuda": {
-      "o_que_e": "O jeito de ter a Multiplica como aplicativo, sem loja.",
+      "o_que_e": "O jeito de ter a MultipliqueAi como aplicativo, sem loja.",
       "como_preencher": "No computador e no Android, toque em Instalar. No iPhone, siga os 4 passos da janela.",
       "exemplo": "No iPhone: Compartilhar, Adicionar à Tela de Início, Adicionar."
      }
@@ -1129,6 +1132,51 @@
    ],
    "vazio": "Esta tela não tem lista para ficar vazia.",
    "sem_permissao": "A tela Sem conexão é aberta a todos."
+  },
+  {
+   "numero": 35,
+   "nome": "Esqueci a senha",
+   "nome_curto": "Esqueci a senha",
+   "endereco": "app/entrar.html",
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "descricao": "Quem esqueceu a senha cria outra sozinho, com um código de 6 números que chega no e-mail do login.",
+   "funcionalidades": [
+    "Pedir o código com o e-mail do login",
+    "Digitar o código e a senha nova no mesmo passo, com a regra da senha à vista",
+    "Pedir outro código; vale o último",
+    "Entrar direto depois de gravar a senha nova",
+    "Testar no exemplo: o código é 000000 e nenhum e-mail sai"
+   ],
+   "quadro": {
+    "pagina": "entrar",
+    "roteiro": "esqueci",
+    "roteiro_estado": "codigo",
+    "instalado": true
+   },
+   "secoes": [
+    {
+     "id": "senhaCodigo",
+     "titulo": "Esqueci a senha"
+    }
+   ],
+   "vazio": "Esta tela é um formulário. Ela não tem lista para ficar vazia.",
+   "sem_permissao": "Esqueci a senha é aberta a todos. A tela responde igual para e-mail com conta e sem conta.",
+   "estado_proprio": {
+    "carregando": {
+     "motivo": "O botão mostra que está enviando.",
+     "mostra": "form [type=\"submit\"]:disabled .carrega"
+    },
+    "erro": {
+     "motivo": "O erro aparece no próprio formulário, acima do botão.",
+     "mostra": "form [role=\"alert\"]:not(:empty)"
+    }
+   }
   }
  ]
 }

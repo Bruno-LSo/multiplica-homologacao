@@ -1,7 +1,7 @@
 # ferramentas/conferir_banco.py
-# Confere o modelo contra as migrações da Multiplica (só leitura): as tabelas e os campos de modelo/banco.json e as tabelas
+# Confere o modelo contra as migrações da MultipliqueAi (só leitura): as tabelas e os campos de modelo/banco.json e as tabelas
 # que cada passo lê e grava em modelo/fluxo.json, pelas funções do banco citadas em "funcoes".
-# Uso: py -3.12 ferramentas/conferir_banco.py <pasta do repositório da Multiplica> [--mostrar]
+# Uso: py -3.12 ferramentas/conferir_banco.py <pasta do repositório da MultipliqueAi> [--mostrar]
 import json
 import re
 import sys

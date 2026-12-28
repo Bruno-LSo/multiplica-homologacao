@@ -1,6 +1,6 @@
 {
  "carater": "Vidro claro sobre luz turquesa e coral: leve, direto e com muito espaço. A cor da marca aparece só como destaque.",
- "origem": "Cores, fonte e símbolo tirados dos tokens da Multiplica, versão 10.",
+ "origem": "Cores, fonte e símbolo tirados dos tokens da MultipliqueAi. A logo e os ícones são os arquivos do produto.",
  "cores": [
   {
    "var": "--fundo",
@@ -328,7 +328,7 @@
  ],
  "forma": "Raio de 14 px (8 px no pequeno), borda de 1 px, sombra só na janela e na moldura do aparelho. Ícones de traço de 1,75 px, um conjunto só.",
  "simbolo": "Duas barras que se cruzam num X, a turquesa e a coral, sobre um quadrado azul-marinho: o sinal de multiplicar. A sombra de cada barra separa as 2 cores.",
- "nome": "Multiplica",
+ "nome": "MultipliqueAi",
  "rodape": "A linha de autoria fica em produto.json (assinatura) e aparece só no fim de Mais.",
  "efeitos": [
   "Troca de passo: a tela sai e a nova entra com desvanecer e deslize de 8 px na direção do avanço.",
@@ -338,5 +338,6 @@
   "Controles: realce de foco que cresce de 0 a 2 px; botão que afunda 1 px; item de lista com fundo que aparece em 120 ms; faixa Homologar que abre com altura animada.",
   "Tema: as cores trocam em 160 ms.",
   "Com movimento reduzido no aparelho, tudo vira troca imediata."
- ]
+ ],
+ "logo": "O nome vem em contorno, na fonte Geist, ao lado do símbolo ou embaixo dele. A logo tem 1 versão para cada tema."
 }

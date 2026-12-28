@@ -1,10 +1,10 @@
 {
- "nome": "Multiplica",
- "nome_curto": "Multiplica",
+ "nome": "MultipliqueAi",
+ "nome_curto": "MultipliqueAi",
  "assinatura": "Desenvolvido pela HoldUp",
- "versao": "1.4",
+ "versao": "1.5",
  "data": "28/12/2026",
- "dominio": "multiplica.example",
+ "dominio": "multipliqueai.com.br",
  "aviso_ficticio": "Todos os nomes, números e datas das telas são fictícios.",
  "comentarios": {
   "url": "https://jhfqcuabjbcxxftuqnpi.supabase.co/rest/v1/rpc/homologacao_registrar_comentario",
@@ -30,7 +30,7 @@
    "tela_inicial": 3,
    "ve": "Organizações, acessos, administradores e histórico geral",
    "nao_ve": "Nome, celular e e-mail das pessoas da rede",
-   "conta": "plataforma@multiplica.example",
+   "conta": "plataforma@multipliqueai.example",
    "acesso": "plataforma"
   },
   {
@@ -40,7 +40,7 @@
    "tela_inicial": 7,
    "ve": "Candidaturas ligadas, com os números de cada uma",
    "nao_ve": "As outras organizações",
-   "conta": "frente@multiplica.example",
+   "conta": "frente@multipliqueai.example",
    "acesso": "m-frente"
   },
   {
@@ -50,7 +50,7 @@
    "tela_inicial": 20,
    "ve": "Tudo da candidatura",
    "nao_ve": "As outras candidaturas",
-   "conta": "total@multiplica.example",
+   "conta": "total@multipliqueai.example",
    "acesso": "m-total-c1"
   },
   {
@@ -60,7 +60,7 @@
    "tela_inicial": 20,
    "ve": "A própria rede, os próprios convites e 2 planilhas",
    "nao_ve": "Pessoas de fora da própria rede, o mapa e a equipe",
-   "conta": "lideranca@multiplica.example",
+   "conta": "lideranca@multipliqueai.example",
    "acesso": "m-lider-c1",
    "com_gastos": {
     "nao_ve": "Pessoas de fora da própria rede, o mapa, a equipe e os gastos"
@@ -73,7 +73,7 @@
    "tela_inicial": 20,
    "ve": "Números, mapa, cidade e papel de cada pessoa",
    "nao_ve": "Nome, celular e e-mail",
-   "conta": "semnomes@multiplica.example",
+   "conta": "semnomes@multipliqueai.example",
    "acesso": "m-caio-sem",
    "com_gastos": {
     "nao_ve": "Nome, celular, e-mail e gastos"
@@ -97,18 +97,18 @@
   }
  ],
  "conta_vazia": {
-  "conta": "solo@multiplica.example",
+  "conta": "solo@multipliqueai.example",
   "acesso": "m-solo"
  },
  "outras_contas": {
-  "coordenacao@multiplica.example": "coordenacao",
-  "otavio@multiplica.example": "coordenacao",
-  "regiao@multiplica.example": "coordenacao",
-  "consulta@multiplica.example": "coordenacao",
-  "novo@multiplica.example": "coordenacao",
-  "solo@multiplica.example": "coordenacao",
-  "partido@multiplica.example": "organizacao",
-  "numeros@multiplica.example": "organizacao"
+  "coordenacao@multipliqueai.example": "coordenacao",
+  "otavio@multipliqueai.example": "coordenacao",
+  "regiao@multipliqueai.example": "coordenacao",
+  "consulta@multipliqueai.example": "coordenacao",
+  "novo@multipliqueai.example": "coordenacao",
+  "solo@multipliqueai.example": "coordenacao",
+  "partido@multipliqueai.example": "organizacao",
+  "numeros@multipliqueai.example": "organizacao"
  },
  "plataformas": [
   {

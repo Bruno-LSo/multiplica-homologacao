@@ -72,7 +72,7 @@
    "id": "avisos",
    "nome": "Avisos",
    "nome_longo": "Avisos",
-   "o_que_e": "O que chama a atenção da pessoa: tarefa em Hoje, aviso na tela e mensagem pronta para o WhatsApp. A plataforma não manda mensagem sozinha.",
+   "o_que_e": "O que chama a atenção da pessoa: tarefa em Hoje, aviso na tela, mensagem pronta para o WhatsApp e e-mail do sistema. O sistema só manda sozinho 2 tipos de e-mail: o código da senha e o aviso da conta.",
    "faixas": [
     "avisos"
    ]
@@ -90,13 +90,25 @@
  ],
  "capitulos": [
   {
-   "id": "organizacao",
-   "nome": "A plataforma cria a organização",
+   "id": "entrada",
+   "nome": "Entrar e recuperar a senha",
    "passos": [
     "entrar",
     "espera",
+    "trocar-senha",
+    "senha-pedir",
+    "codigo-enviado",
+    "senha-codigo",
+    "sessoes-terminam"
+   ]
+  },
+  {
+   "id": "organizacao",
+   "nome": "A plataforma cria a organização",
+   "passos": [
     "org-criar",
     "senha-inicial",
+    "aviso-conta",
     "admins",
     "plat-acessos",
     "plat-historico"
@@ -106,13 +118,13 @@
    "id": "candidatura",
    "nome": "A organização cria a candidatura",
    "passos": [
-    "trocar-senha",
     "permissao",
     "cand-criar",
     "endereco-livre",
     "marca",
     "org-acessos",
-    "org-convite"
+    "org-convite",
+    "link-reservado"
    ]
   },
   {
@@ -218,7 +230,7 @@
    "col": 0,
    "tipo": "tela",
    "tela": 1,
-   "capitulo": "organizacao",
+   "capitulo": "entrada",
    "le": [
     "conta",
     "entrada_espera"
@@ -251,7 +263,7 @@
    "col": 0,
    "tipo": "regra",
    "tela": null,
-   "capitulo": "organizacao",
+   "capitulo": "entrada",
    "le": [
     "entrada_espera"
    ],
@@ -276,17 +288,207 @@
     "quando_roda": "A cada senha errada.",
     "o_que_le": "A contagem de erros daquela origem e daquele e-mail.",
     "o_que_grava": "A contagem nova e a hora em que a espera termina.",
-    "se_falhar": "A entrada não abre. A pessoa vê o aviso e tenta de novo."
+    "se_falhar": "A entrada não abre. A pessoa vê o aviso e tenta de novo, ou cria outra senha em Esqueci a senha."
    },
    "funcoes": [
     "entrar"
    ]
   },
   {
+   "id": "trocar-senha",
+   "nome": "Trocar a senha inicial",
+   "faixa": "equipe",
+   "col": 1,
+   "tipo": "tela",
+   "tela": 2,
+   "capitulo": "entrada",
+   "le": [
+    "conta"
+   ],
+   "grava": [
+    "conta",
+    "sessao",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Confere o tamanho, a letra e o número",
+    "banco": "Troca o código e encerra as outras sessões",
+    "tela": "Só abre o resto depois da troca"
+   },
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "perfil": "organizacao",
+   "funcoes": [
+    "senha_trocar"
+   ]
+  },
+  {
+   "id": "senha-pedir",
+   "nome": "Pedir o código da senha",
+   "faixa": "equipe",
+   "col": 2,
+   "tipo": "tela",
+   "tela": 35,
+   "capitulo": "entrada",
+   "le": [
+    "conta",
+    "email_parametro",
+    "email_envio",
+    "tentativa"
+   ],
+   "grava": [
+    "senha_codigo",
+    "email_envio",
+    "tentativa",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Responde igual com conta e sem conta",
+    "banco": "Guarda o código embaralhado, 1 por conta",
+    "avisos": "O código sai por e-mail",
+    "tela": "Pede só o e-mail do login"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "perfil": "coordenacao",
+   "funcoes": [
+    "senha_codigo_pedir"
+   ]
+  },
+  {
+   "id": "codigo-enviado",
+   "nome": "Código enviado por e-mail",
+   "faixa": "avisos",
+   "col": 2,
+   "tipo": "aviso",
+   "tela": null,
+   "capitulo": "entrada",
+   "le": [
+    "conta",
+    "email_parametro",
+    "email_envio"
+   ],
+   "grava": [
+    "senha_codigo",
+    "email_envio"
+   ],
+   "por_tras": {
+    "regras": "Vale 15 minutos, 5 tentativas e 1 uso",
+    "banco": "Registra o envio, sem o corpo e sem o e-mail aberto",
+    "avisos": "Até 3 e-mails por hora e 6 por dia para cada pessoa",
+    "tela": "Diz que o código chega em alguns minutos"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "percebe_em": 35,
+   "explicacao": {
+    "o_que_faz": "O sistema sorteia 6 números e manda ao e-mail do login. O código vale 15 minutos, 5 tentativas e 1 uso. Se a pessoa pede outro, só o último vale. Todo e-mail do sistema sai de uma função única do banco.",
+    "quando_roda": "Quando a pessoa toca em Enviar código.",
+    "o_que_le": "A conta e quantos e-mails saíram: até 3 por hora e 6 por dia para cada pessoa, e 80 por dia no total.",
+    "o_que_grava": "O código embaralhado e 1 linha do envio. O registro não guarda o corpo, o código nem o e-mail aberto.",
+    "se_falhar": "O código não chega e a senha antiga continua a valer. A pessoa olha o spam, pede outro código ou pede uma senha nova à equipe."
+   },
+   "funcoes": [
+    "senha_codigo_pedir"
+   ]
+  },
+  {
+   "id": "senha-codigo",
+   "nome": "Criar a senha com o código",
+   "faixa": "equipe",
+   "col": 3,
+   "tipo": "tela",
+   "tela": 35,
+   "roteiro": "codigo",
+   "capitulo": "entrada",
+   "le": [
+    "conta",
+    "senha_codigo",
+    "tentativa"
+   ],
+   "grava": [
+    "conta",
+    "senha_codigo",
+    "sessao",
+    "entrada_espera",
+    "tentativa",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Confere os 6 números e a regra da senha",
+    "banco": "Troca a senha. O código não serve de novo",
+    "tela": "Grava e entra. No exemplo, o código é 000000"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "perfil": "coordenacao",
+   "funcoes": [
+    "senha_codigo_usar"
+   ]
+  },
+  {
+   "id": "sessoes-terminam",
+   "nome": "Outros aparelhos saem da conta",
+   "faixa": "banco",
+   "col": 3,
+   "tipo": "tabela",
+   "tela": null,
+   "capitulo": "entrada",
+   "le": [
+    "sessao"
+   ],
+   "grava": [
+    "sessao",
+    "entrada_espera"
+   ],
+   "por_tras": {
+    "regras": "Senha nova termina toda sessão aberta",
+    "banco": "Fecha as sessões e zera a espera por erro",
+    "tela": "O outro aparelho pede para entrar de novo"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "percebe_em": 1,
+   "explicacao": {
+    "o_que_faz": "Quando a senha nova é gravada com o código, todas as sessões abertas da conta terminam. A espera por erro de senha também acaba.",
+    "quando_roda": "Na mesma gravação da senha nova.",
+    "o_que_le": "As sessões abertas da conta.",
+    "o_que_grava": "A hora em que cada sessão terminou.",
+    "se_falhar": "Nada muda: a senha antiga e as sessões continuam. A pessoa repete a gravação."
+   },
+   "funcoes": [
+    "senha_codigo_usar"
+   ]
+  },
+  {
    "id": "org-criar",
    "nome": "Criar a Frente ou o Partido",
    "faixa": "equipe",
-   "col": 1,
+   "col": 4,
    "tipo": "tela",
    "tela": 3,
    "capitulo": "organizacao",
@@ -301,12 +503,13 @@
     "perfil",
     "membro",
     "conta",
-    "auditoria"
+    "auditoria",
+    "email_envio"
    ],
    "por_tras": {
-    "regras": "Confere o nome e reserva o endereço",
+    "regras": "Confere o nome e reserva o final do link",
     "banco": "Grava a organização e o primeiro acesso",
-    "avisos": "A senha inicial aparece 1 vez para copiar",
+    "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
     "tela": "A organização entra na lista"
    },
    "perfis": [
@@ -321,7 +524,7 @@
    "id": "senha-inicial",
    "nome": "Senha inicial criada",
    "faixa": "regras",
-   "col": 1,
+   "col": 4,
    "tipo": "regra",
    "tela": null,
    "capitulo": "organizacao",
@@ -335,7 +538,7 @@
    "por_tras": {
     "regras": "Sorteia palavras e número",
     "banco": "Guarda só o código da senha, nunca a senha",
-    "tela": "Mostra a senha 1 vez, com Copiar"
+    "tela": "Mostra a senha 1 vez e diz que o e-mail saiu"
    },
    "perfis": [
     "plataforma",
@@ -344,7 +547,7 @@
    ],
    "percebe_em": 3,
    "explicacao": {
-    "o_que_faz": "A plataforma sorteia uma senha fácil de ditar. Ela aparece 1 vez na tela e nunca mais.",
+    "o_que_faz": "A plataforma sorteia uma senha fácil de ditar. Ela aparece 1 vez na tela, para quem incluiu repassar, e nunca mais.",
     "quando_roda": "Quando alguém inclui uma pessoa, cria uma organização ou pede senha nova.",
     "o_que_le": "A lista de palavras.",
     "o_que_grava": "O código da senha e a marca de troca obrigatória.",
@@ -355,10 +558,51 @@
    ]
   },
   {
+   "id": "aviso-conta",
+   "nome": "E-mail de conta criada",
+   "faixa": "avisos",
+   "col": 4,
+   "tipo": "aviso",
+   "tela": null,
+   "capitulo": "organizacao",
+   "le": [
+    "conta",
+    "email_parametro",
+    "email_envio"
+   ],
+   "grava": [
+    "email_envio"
+   ],
+   "por_tras": {
+    "regras": "Só conta nova ou senha nova gera o e-mail",
+    "banco": "Registra o envio, sem o corpo e sem o e-mail aberto",
+    "avisos": "Diz como criar a senha. Nunca leva a senha",
+    "tela": "A janela da senha diz se o e-mail saiu"
+   },
+   "perfis": [
+    "plataforma",
+    "organizacao",
+    "coordenacao"
+   ],
+   "percebe_em": 3,
+   "explicacao": {
+    "o_que_faz": "A pessoa recebe um e-mail que diz que a conta foi criada, ou que a senha foi trocada, e o passo para criar a própria senha em Esqueci a senha. O e-mail não leva a senha nem cita candidatura.",
+    "quando_roda": "Quando nasce uma conta ou quando a equipe gera uma senha nova. Quem já tinha conta e ganha outro acesso não recebe.",
+    "o_que_le": "O e-mail da conta e os limites de envio.",
+    "o_que_grava": "1 linha do envio. A cada 30 minutos, o banco confere se o e-mail saiu.",
+    "se_falhar": "A conta continua criada. A janela da senha diz que o e-mail não saiu, e quem incluiu repassa a senha."
+   },
+   "funcoes": [
+    "plataforma_organizacao_criar",
+    "equipe_incluir",
+    "equipe_senha_nova"
+   ]
+  },
+  {
    "id": "admins",
    "nome": "Cuidar de quem administra",
    "faixa": "equipe",
-   "col": 2,
+   "col": 5,
    "tipo": "tela",
    "tela": 4,
    "capitulo": "organizacao",
@@ -389,7 +633,7 @@
    "id": "plat-acessos",
    "nome": "Ver quem entra em cada lugar",
    "faixa": "equipe",
-   "col": 3,
+   "col": 6,
    "tipo": "tela",
    "tela": 5,
    "capitulo": "organizacao",
@@ -403,12 +647,14 @@
    "grava": [
     "membro",
     "conta",
-    "auditoria"
+    "auditoria",
+    "email_envio"
    ],
    "por_tras": {
     "regras": "Só a administração abre esta lista",
     "banco": "Lê os acessos de cada organização",
-    "tela": "Mostra pessoas e perfis"
+    "tela": "Mostra pessoas e perfis",
+    "avisos": "Senha nova: 1 vez na tela e e-mail sem a senha"
    },
    "perfis": [
     "plataforma"
@@ -423,7 +669,7 @@
    "id": "plat-historico",
    "nome": "Conferir o histórico geral",
    "faixa": "equipe",
-   "col": 4,
+   "col": 7,
    "tipo": "tela",
    "tela": 6,
    "capitulo": "organizacao",
@@ -446,42 +692,10 @@
    ]
   },
   {
-   "id": "trocar-senha",
-   "nome": "Trocar a senha inicial",
-   "faixa": "equipe",
-   "col": 5,
-   "tipo": "tela",
-   "tela": 2,
-   "capitulo": "candidatura",
-   "le": [
-    "conta"
-   ],
-   "grava": [
-    "conta",
-    "sessao",
-    "auditoria"
-   ],
-   "por_tras": {
-    "regras": "Confere o tamanho, a letra e o número",
-    "banco": "Troca o código e encerra as outras sessões",
-    "tela": "Só abre o resto depois da troca"
-   },
-   "perfis": [
-    "organizacao",
-    "coordenacao",
-    "lideranca",
-    "semnomes"
-   ],
-   "perfil": "organizacao",
-   "funcoes": [
-    "senha_trocar"
-   ]
-  },
-  {
    "id": "permissao",
    "nome": "Perfil conferido em cada pedido",
    "faixa": "regras",
-   "col": 5,
+   "col": 7,
    "tipo": "regra",
    "tela": null,
    "capitulo": "candidatura",
@@ -523,7 +737,7 @@
    "id": "cand-criar",
    "nome": "Criar a candidatura",
    "faixa": "equipe",
-   "col": 6,
+   "col": 8,
    "tipo": "tela",
    "tela": 7,
    "capitulo": "candidatura",
@@ -541,12 +755,13 @@
     "membro",
     "conta",
     "link",
-    "auditoria"
+    "auditoria",
+    "email_envio"
    ],
    "por_tras": {
     "regras": "Pede cargo, estado e cidade conforme o caso",
     "banco": "Grava a candidatura, a ligação e o acesso",
-    "avisos": "A senha do primeiro acesso aparece 1 vez",
+    "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
     "tela": "A candidatura entra na lista"
    },
    "perfis": [
@@ -559,9 +774,9 @@
   },
   {
    "id": "endereco-livre",
-   "nome": "Endereço do convite reservado",
+   "nome": "Final do link reservado",
    "faixa": "regras",
-   "col": 6,
+   "col": 8,
    "tipo": "regra",
    "tela": null,
    "capitulo": "candidatura",
@@ -574,8 +789,8 @@
    ],
    "por_tras": {
     "regras": "Tira acento e recusa palavra reservada",
-    "banco": "Garante 1 dono por endereço",
-    "tela": "Diz quando o endereço já existe"
+    "banco": "Garante 1 dono por link",
+    "tela": "Mostra o link pronto e Mudar o final do link"
    },
    "perfis": [
     "organizacao",
@@ -584,11 +799,11 @@
    ],
    "percebe_em": 7,
    "explicacao": {
-    "o_que_faz": "O nome vira um endereço curto, sem acento e sem espaço. Endereço repetido ou reservado é recusado.",
+    "o_que_faz": "O nome vira o final do link, sem acento e sem espaço: multipliqueai.com.br/renata-lobo. A janela mostra o link inteiro já pronto. Final de link repetido ou reservado é recusado.",
     "quando_roda": "Quando nasce uma candidatura, uma pessoa ou um convite.",
-    "o_que_le": "Os endereços em uso e as palavras reservadas.",
-    "o_que_grava": "O endereço novo, com o dono.",
-    "se_falhar": "A tela diz que o endereço já existe e pede outro."
+    "o_que_le": "Os links em uso e as palavras reservadas.",
+    "o_que_grava": "O link novo, com o dono.",
+    "se_falhar": "A tela diz que o final do link já está em uso e pede outro."
    },
    "funcoes": [
     "slug_livre",
@@ -599,7 +814,7 @@
    "id": "marca",
    "nome": "Escolher o que aparece",
    "faixa": "equipe",
-   "col": 7,
+   "col": 9,
    "tipo": "tela",
    "tela": 8,
    "capitulo": "candidatura",
@@ -626,7 +841,7 @@
    "id": "org-acessos",
    "nome": "Incluir quem trabalha na organização",
    "faixa": "equipe",
-   "col": 8,
+   "col": 10,
    "tipo": "tela",
    "tela": 9,
    "capitulo": "candidatura",
@@ -638,12 +853,13 @@
    "grava": [
     "membro",
     "conta",
-    "auditoria"
+    "auditoria",
+    "email_envio"
    ],
    "por_tras": {
     "regras": "Ninguém dá mais acesso do que tem",
     "banco": "Grava o acesso e o perfil",
-    "avisos": "A senha inicial aparece 1 vez",
+    "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
     "tela": "A pessoa entra na lista"
    },
    "perfis": [
@@ -658,7 +874,7 @@
    "id": "org-convite",
    "nome": "Mandar o convite de candidatura",
    "faixa": "equipe",
-   "col": 9,
+   "col": 11,
    "tipo": "tela",
    "tela": 10,
    "capitulo": "candidatura",
@@ -673,7 +889,7 @@
     "regras": "O link não liga nada sozinho",
     "banco": "Conta as visitas do dia",
     "avisos": "Mensagem pronta para o WhatsApp",
-    "tela": "Mostra o link e o QR"
+    "tela": "Mostra o link multipliqueai.com.br e o QR"
    },
    "perfis": [
     "organizacao"
@@ -684,10 +900,40 @@
    ]
   },
   {
+   "id": "link-reservado",
+   "nome": "Link sem nome na prévia nem na busca",
+   "faixa": "regras",
+   "col": 11,
+   "tipo": "regra",
+   "tela": null,
+   "capitulo": "candidatura",
+   "le": [],
+   "grava": [],
+   "por_tras": {
+    "regras": "Toda página pede para ficar fora dos buscadores",
+    "avisos": "A prévia no WhatsApp é igual para todo convite",
+    "tela": "O nome da candidatura só aparece ao abrir o link"
+   },
+   "perfis": [
+    "organizacao",
+    "coordenacao",
+    "lideranca",
+    "semnomes"
+   ],
+   "percebe_em": 17,
+   "explicacao": {
+    "o_que_faz": "O link mostra no WhatsApp a mesma figura e o mesmo texto para todo convite: Convite para a rede de apoio. A prévia não cita candidatura nem pessoa. O site inteiro pede aos buscadores para não aparecer na busca.",
+    "quando_roda": "Quando alguém manda o link e quando um buscador visita o site.",
+    "o_que_le": "Nada do banco.",
+    "o_que_grava": "Nada.",
+    "se_falhar": "O link abre do mesmo jeito, só sem a figura. Buscador que ignora o pedido ainda pode listar a página."
+   }
+  },
+  {
    "id": "ligar",
    "nome": "Confirmar a ligação com a Frente",
    "faixa": "equipe",
-   "col": 10,
+   "col": 12,
    "tipo": "tela",
    "tela": 11,
    "capitulo": "preparar",
@@ -717,7 +963,7 @@
    "id": "ajustes",
    "nome": "Ajustar o nome e o texto do convite",
    "faixa": "equipe",
-   "col": 11,
+   "col": 13,
    "tipo": "tela",
    "tela": 12,
    "capitulo": "preparar",
@@ -745,7 +991,7 @@
    "id": "regioes",
    "nome": "Montar as regiões",
    "faixa": "equipe",
-   "col": 12,
+   "col": 14,
    "tipo": "tela",
    "tela": 13,
    "capitulo": "preparar",
@@ -778,7 +1024,7 @@
    "id": "municipios",
    "nome": "Lista oficial de municípios",
    "faixa": "fora",
-   "col": 12,
+   "col": 14,
    "tipo": "fonte",
    "tela": null,
    "capitulo": "preparar",
@@ -812,7 +1058,7 @@
    "id": "metas",
    "nome": "Definir as metas",
    "faixa": "equipe",
-   "col": 13,
+   "col": 15,
    "tipo": "tela",
    "tela": 14,
    "capitulo": "preparar",
@@ -843,7 +1089,7 @@
    "id": "equipe",
    "nome": "Incluir a equipe",
    "faixa": "equipe",
-   "col": 14,
+   "col": 16,
    "tipo": "tela",
    "tela": 15,
    "capitulo": "preparar",
@@ -856,12 +1102,13 @@
    "grava": [
     "membro",
     "conta",
-    "auditoria"
+    "auditoria",
+    "email_envio"
    ],
    "por_tras": {
     "regras": "Ninguém dá mais acesso do que tem",
     "banco": "Grava o acesso, o perfil e a região",
-    "avisos": "A senha inicial aparece 1 vez",
+    "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
     "tela": "A pessoa entra na lista"
    },
    "perfis": [
@@ -877,7 +1124,7 @@
    "id": "perfis",
    "nome": "Definir o que cada perfil vê",
    "faixa": "equipe",
-   "col": 15,
+   "col": 17,
    "tipo": "tela",
    "tela": 16,
    "capitulo": "preparar",
@@ -913,7 +1160,7 @@
    "id": "convite",
    "nome": "Abrir o convite e preencher",
    "faixa": "pessoa",
-   "col": 16,
+   "col": 18,
    "tipo": "tela",
    "tela": 17,
    "capitulo": "convite",
@@ -935,7 +1182,7 @@
    "por_tras": {
     "regras": "Mostra só o que a organização escolheu",
     "banco": "Conta a visita do dia",
-    "avisos": "O convite chega pelo WhatsApp de quem chamou",
+    "avisos": "Chega por WhatsApp, com prévia igual para todos",
     "tela": "Mostra quem chamou, o ano da eleição e 3 campos"
    },
    "perfis": [
@@ -950,7 +1197,7 @@
    "id": "limite",
    "nome": "Limite contra robô",
    "faixa": "regras",
-   "col": 16,
+   "col": 18,
    "tipo": "regra",
    "tela": null,
    "capitulo": "convite",
@@ -986,7 +1233,7 @@
    "id": "cep",
    "nome": "Cidade achada pelo CEP",
    "faixa": "fora",
-   "col": 17,
+   "col": 19,
    "tipo": "integracao",
    "tela": null,
    "capitulo": "convite",
@@ -1013,7 +1260,7 @@
    "id": "conferir",
    "nome": "Dados conferidos e padronizados",
    "faixa": "regras",
-   "col": 17,
+   "col": 19,
    "tipo": "regra",
    "tela": null,
    "capitulo": "convite",
@@ -1049,7 +1296,7 @@
    "id": "gravar-pessoa",
    "nome": "Pessoa entra na rede 1 vez só",
    "faixa": "banco",
-   "col": 18,
+   "col": 20,
    "tipo": "tabela",
    "tela": null,
    "capitulo": "convite",
@@ -1077,7 +1324,7 @@
    ],
    "percebe_em": 18,
    "explicacao": {
-    "o_que_faz": "O banco grava a pessoa, o endereço do convite dela e quem a chamou. Se a internet cai e o envio se repete, só 1 cadastro fica.",
+    "o_que_faz": "O banco grava a pessoa, o link de convite dela e quem a chamou. Se a internet cai e o envio se repete, só 1 cadastro fica.",
     "quando_roda": "Quando a pessoa envia o cadastro.",
     "o_que_le": "O convite, as pessoas da candidatura e a chave única do envio.",
     "o_que_grava": "A pessoa, as redes sociais, o link próprio e o cadastro do dia.",
@@ -1091,7 +1338,7 @@
    "id": "autorizacao",
    "nome": "Autorização guardada",
    "faixa": "banco",
-   "col": 19,
+   "col": 21,
    "tipo": "tabela",
    "tela": null,
    "capitulo": "convite",
@@ -1127,7 +1374,7 @@
    "id": "pronto",
    "nome": "Receber o próprio link",
    "faixa": "pessoa",
-   "col": 20,
+   "col": 22,
    "tipo": "tela",
    "tela": 18,
    "capitulo": "convite",
@@ -1141,7 +1388,7 @@
     "regras": "Monta a mensagem com o link da pessoa",
     "banco": "Lê o link que acabou de nascer",
     "avisos": "Mensagem pronta para o WhatsApp",
-    "tela": "Mostra o link, o botão e o QR"
+    "tela": "Mostra o link multipliqueai.com.br, o botão e o QR"
    },
    "perfis": [
     "convidado",
@@ -1153,7 +1400,7 @@
    "id": "hoje",
    "nome": "Começar o dia por Hoje",
    "faixa": "equipe",
-   "col": 21,
+   "col": 23,
    "tipo": "tela",
    "tela": 20,
    "capitulo": "rede",
@@ -1187,7 +1434,7 @@
    "id": "numeros",
    "nome": "Número e lista com o mesmo total",
    "faixa": "regras",
-   "col": 21,
+   "col": 23,
    "tipo": "regra",
    "tela": null,
    "capitulo": "rede",
@@ -1225,7 +1472,7 @@
    "id": "lista",
    "nome": "Trabalhar na lista",
    "faixa": "equipe",
-   "col": 22,
+   "col": 24,
    "tipo": "tela",
    "tela": 21,
    "capitulo": "rede",
@@ -1262,7 +1509,7 @@
    "id": "arvore",
    "nome": "Ver quem trouxe quem",
    "faixa": "equipe",
-   "col": 23,
+   "col": 25,
    "tipo": "tela",
    "tela": 22,
    "capitulo": "rede",
@@ -1293,7 +1540,7 @@
    "id": "mapa",
    "nome": "Ver a rede no mapa",
    "faixa": "equipe",
-   "col": 24,
+   "col": 26,
    "tipo": "tela",
    "tela": 23,
    "capitulo": "rede",
@@ -1324,7 +1571,7 @@
    "id": "convites",
    "nome": "Criar e acompanhar convites",
    "faixa": "equipe",
-   "col": 25,
+   "col": 27,
    "tipo": "tela",
    "tela": 24,
    "capitulo": "rede",
@@ -1339,7 +1586,7 @@
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Confere o nome, o dono e o prazo",
+    "regras": "Confere o nome, o final do link, o dono e o prazo",
     "banco": "Guarda as visitas e as entradas, por link e por QR",
     "avisos": "Mensagem pronta para o WhatsApp",
     "tela": "Mostra cada convite com os números"
@@ -1359,7 +1606,7 @@
    "id": "gestao",
    "nome": "Abrir os assuntos em Gestão",
    "faixa": "equipe",
-   "col": 26,
+   "col": 28,
    "tipo": "tela",
    "tela": 25,
    "capitulo": "rede",
@@ -1395,7 +1642,7 @@
    "id": "convite-equipe",
    "nome": "Entrar pelo convite da equipe",
    "faixa": "pessoa",
-   "col": 27,
+   "col": 29,
    "tipo": "tela",
    "tela": 26,
    "capitulo": "acesso",
@@ -1427,7 +1674,7 @@
    "id": "pedido-acesso",
    "nome": "Pedido de acesso fica à espera",
    "faixa": "banco",
-   "col": 27,
+   "col": 29,
    "tipo": "tabela",
    "tela": null,
    "capitulo": "acesso",
@@ -1464,7 +1711,7 @@
    "id": "aprovar-acesso",
    "nome": "Aprovar o pedido de acesso",
    "faixa": "equipe",
-   "col": 28,
+   "col": 30,
    "tipo": "tela",
    "tela": 15,
    "capitulo": "acesso",
@@ -1477,12 +1724,13 @@
     "pedido_acesso",
     "membro",
     "conta",
-    "auditoria"
+    "auditoria",
+    "email_envio"
    ],
    "por_tras": {
     "regras": "Só aprova perfil igual ou menor que o seu",
     "banco": "Grava a decisão e quem decidiu",
-    "avisos": "A senha inicial aparece 1 vez",
+    "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
     "tela": "A pessoa passa para a lista da equipe"
    },
    "perfis": [
@@ -1497,7 +1745,7 @@
    "id": "acesso-ativo",
    "nome": "Acesso pronto para o primeiro uso",
    "faixa": "banco",
-   "col": 28,
+   "col": 30,
    "tipo": "tabela",
    "tela": null,
    "capitulo": "acesso",
@@ -1533,7 +1781,7 @@
    "id": "meus-dados",
    "nome": "Pedir para apagar o cadastro",
    "faixa": "pessoa",
-   "col": 29,
+   "col": 31,
    "tipo": "tela",
    "tela": 19,
    "capitulo": "exclusao",
@@ -1562,7 +1810,7 @@
    "id": "parar-mensagens",
    "nome": "Autorização de mensagens retirada",
    "faixa": "banco",
-   "col": 29,
+   "col": 31,
    "tipo": "tabela",
    "tela": null,
    "capitulo": "exclusao",
@@ -1600,7 +1848,7 @@
    "id": "prazo",
    "nome": "Prazo de 48 horas começa",
    "faixa": "regras",
-   "col": 29,
+   "col": 31,
    "tipo": "regra",
    "tela": null,
    "capitulo": "exclusao",
@@ -1636,7 +1884,7 @@
    "id": "aviso-exclusao",
    "nome": "Pedido aparece no alto de Hoje",
    "faixa": "avisos",
-   "col": 30,
+   "col": 32,
    "tipo": "aviso",
    "tela": null,
    "capitulo": "exclusao",
@@ -1669,7 +1917,7 @@
    "id": "atender",
    "nome": "Atender o pedido",
    "faixa": "equipe",
-   "col": 31,
+   "col": 33,
    "tipo": "tela",
    "tela": 27,
    "capitulo": "exclusao",
@@ -1702,7 +1950,7 @@
    "id": "apagado",
    "nome": "Dados pessoais apagados",
    "faixa": "banco",
-   "col": 31,
+   "col": 33,
    "tipo": "tabela",
    "tela": null,
    "capitulo": "exclusao",
@@ -1741,7 +1989,7 @@
    "id": "aliados",
    "nome": "Registrar os aliados",
    "faixa": "equipe",
-   "col": 32,
+   "col": 34,
    "tipo": "tela",
    "tela": 28,
    "capitulo": "votos",
@@ -1770,7 +2018,7 @@
    "id": "cenarios",
    "nome": "Comparar cenários",
    "faixa": "equipe",
-   "col": 33,
+   "col": 35,
    "tipo": "tela",
    "tela": 29,
    "capitulo": "votos",
@@ -1801,7 +2049,7 @@
    "id": "conta-votos",
    "nome": "Conta do quociente eleitoral",
    "faixa": "regras",
-   "col": 33,
+   "col": 35,
    "tipo": "regra",
    "tela": null,
    "capitulo": "votos",
@@ -1834,7 +2082,7 @@
    "id": "gastos",
    "nome": "Registrar e aprovar gastos",
    "faixa": "equipe",
-   "col": 34,
+   "col": 36,
    "tipo": "tela",
    "tela": 30,
    "capitulo": "votos",
@@ -1870,7 +2118,7 @@
    "id": "planilhas",
    "nome": "Baixar as planilhas",
    "faixa": "equipe",
-   "col": 35,
+   "col": 37,
    "tipo": "tela",
    "tela": 31,
    "capitulo": "planilhas",
@@ -1908,7 +2156,7 @@
    "id": "paginas",
    "nome": "Arquivo grande em partes",
    "faixa": "regras",
-   "col": 35,
+   "col": 37,
    "tipo": "rotina",
    "tela": null,
    "capitulo": "planilhas",
@@ -1942,7 +2190,7 @@
    "id": "historico",
    "nome": "Conferir quem fez o quê",
    "faixa": "equipe",
-   "col": 36,
+   "col": 38,
    "tipo": "tela",
    "tela": 32,
    "capitulo": "planilhas",
@@ -1974,7 +2222,7 @@
    "id": "registro",
    "nome": "Cada ação fica registrada",
    "faixa": "banco",
-   "col": 36,
+   "col": 38,
    "tipo": "tabela",
    "tela": null,
    "capitulo": "planilhas",
@@ -2009,7 +2257,7 @@
    "id": "instalar",
    "nome": "Instalar no aparelho",
    "faixa": "equipe",
-   "col": 37,
+   "col": 39,
    "tipo": "tela",
    "tela": 33,
    "capitulo": "instalar",
@@ -2032,7 +2280,7 @@
    "id": "casca",
    "nome": "Telas guardadas no aparelho",
    "faixa": "regras",
-   "col": 37,
+   "col": 39,
    "tipo": "rotina",
    "tela": null,
    "capitulo": "instalar",
@@ -2062,7 +2310,7 @@
    "id": "sem-conexao",
    "nome": "Abrir sem internet",
    "faixa": "equipe",
-   "col": 38,
+   "col": 40,
    "tipo": "tela",
    "tela": 34,
    "capitulo": "instalar",
@@ -2085,7 +2333,7 @@
    "id": "versao",
    "nome": "Versão nova avisada",
    "faixa": "avisos",
-   "col": 38,
+   "col": 40,
    "tipo": "aviso",
    "tela": null,
    "capitulo": "instalar",
@@ -2120,6 +2368,26 @@
   ],
   [
    "espera",
+   "trocar-senha"
+  ],
+  [
+   "trocar-senha",
+   "senha-pedir"
+  ],
+  [
+   "senha-pedir",
+   "codigo-enviado"
+  ],
+  [
+   "codigo-enviado",
+   "senha-codigo"
+  ],
+  [
+   "senha-codigo",
+   "sessoes-terminam"
+  ],
+  [
+   "sessoes-terminam",
    "org-criar"
   ],
   [
@@ -2128,6 +2396,10 @@
   ],
   [
    "senha-inicial",
+   "aviso-conta"
+  ],
+  [
+   "aviso-conta",
    "admins"
   ],
   [
@@ -2140,10 +2412,6 @@
   ],
   [
    "plat-historico",
-   "trocar-senha"
-  ],
-  [
-   "trocar-senha",
    "permissao"
   ],
   [
@@ -2168,6 +2436,10 @@
   ],
   [
    "org-convite",
+   "link-reservado"
+  ],
+  [
+   "link-reservado",
    "ligar"
   ],
   [
@@ -2365,6 +2637,14 @@
   [
    "trocar-senha",
    "entrar"
+  ],
+  [
+   "senha-inicial",
+   "trocar-senha"
+  ],
+  [
+   "aviso-conta",
+   "senha-pedir"
   ],
   [
    "lista",

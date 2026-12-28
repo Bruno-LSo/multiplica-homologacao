@@ -1,5 +1,5 @@
 {
- "regra_custo": "Hoje nenhum serviço de fora cobra por uso. Custo novo só entra com a aprovação escrita do dono do produto.",
+ "regra_custo": "Hoje nenhum serviço de fora cobra por uso. O domínio tem custo por ano. Custo novo só entra com a aprovação escrita do dono do produto.",
  "servicos": [
   {
    "id": "aparelho",
@@ -24,9 +24,18 @@
    "grupo": "plataforma",
    "nome": "Cloudflare Workers",
    "peca": "Endereço e páginas",
-   "o_que_faz": "Entrega as páginas e o endereço curto do convite",
+   "o_que_faz": "Entrega as páginas e o link curto do convite. Toda página pede para ficar fora dos buscadores",
    "situacao": "No ar",
    "custo": "Plano grátis, com limite de 100.000 chamadas por dia"
+  },
+  {
+   "id": "dominio",
+   "grupo": "plataforma",
+   "nome": "Domínio próprio",
+   "peca": "multipliqueai.com.br",
+   "o_que_faz": "É o endereço do produto. Todo link de convite e todo QR saem com ele",
+   "situacao": "No ar",
+   "custo": "Por ano, por conta do dono, valor não informado"
   },
   {
    "id": "banco",
@@ -41,10 +50,19 @@
    "id": "cofre",
    "grupo": "plataforma",
    "nome": "Cofre do banco",
-   "peca": "Chave do CPF",
-   "o_que_faz": "Guarda a chave que cifra o CPF, separada dos dados",
+   "peca": "Chaves do CPF e do e-mail",
+   "o_que_faz": "Guarda a chave que cifra o CPF e a chave do envio de e-mail, separadas dos dados",
    "situacao": "No ar",
    "custo": "No plano já contratado"
+  },
+  {
+   "id": "email",
+   "grupo": "plataforma",
+   "nome": "Resend",
+   "peca": "Envio de e-mail",
+   "o_que_faz": "Entrega o código da senha e o aviso de conta criada ou senha nova",
+   "situacao": "No ar",
+   "custo": "Plano grátis, com limite de 100 por dia e 3.000 por mês. O sistema para em 80 por dia"
   },
   {
    "id": "cep",
@@ -81,15 +99,6 @@
    "o_que_faz": "Publicariam o aplicativo nas lojas. Hoje ele instala pelo navegador",
    "situacao": "Não iniciado",
    "custo": "Google: US$ 25, 1 vez. Microsoft: sem taxa. Apple: US$ 99 por ano"
-  },
-  {
-   "id": "dominio",
-   "grupo": "futuro",
-   "nome": "Domínio próprio",
-   "peca": "Endereço da Multiplica",
-   "o_que_faz": "Trocaria o endereço de hoje por um da marca",
-   "situacao": "Não iniciado",
-   "custo": "Valor por ano. Falta decidir"
   }
  ],
  "ligacoes": [
@@ -132,10 +141,18 @@
   [
    "dominio",
    "site"
+  ],
+  [
+   "banco",
+   "email"
+  ],
+  [
+   "email",
+   "aparelho"
   ]
  ],
- "decisao_integracao": "A Multiplica usa só 2 fontes de fora: a lista de municípios, guardada no banco, e a consulta de CEP, feita na hora.",
- "decisao_autenticador": "A entrada é própria, com e-mail e senha. A sessão termina depois de 12 horas sem uso ou de 7 dias. Quem esquece a senha pede uma nova a quem cuida da equipe.",
+ "decisao_integracao": "A MultipliqueAi usa só 2 fontes de fora: a lista de municípios, guardada no banco, e a consulta de CEP, feita na hora.",
+ "decisao_autenticador": "A entrada é própria, com e-mail e senha. A sessão termina depois de 12 horas sem uso ou de 7 dias. Quem esquece a senha cria outra com um código que chega no e-mail do login, ou pede uma nova a quem cuida da equipe.",
  "integracoes": [
   {
    "opcao": "Lista de municípios",
@@ -153,6 +170,12 @@
    "opcao": "Mensagem do WhatsApp",
    "entrega": "Texto pronto com o link do convite",
    "limite": "A plataforma não manda sozinha nem sabe se a mensagem chegou",
+   "situacao": "Em uso"
+  },
+  {
+   "opcao": "E-mail do sistema",
+   "entrega": "Código da senha, aviso de conta criada e aviso de senha nova",
+   "limite": "Até 3 por hora e 6 por dia para cada pessoa, e 80 por dia no total. O envio aceito não prova a chegada",
    "situacao": "Em uso"
   },
   {
@@ -174,6 +197,9 @@
   "Entrar: 30 tentativas em 10 minutos, por origem.",
   "Buscar município: 300 vezes em 10 minutos, por origem.",
   "Pedido em Meus dados: 10 vezes em 10 minutos, por origem.",
+  "Pedir código da senha: 10 vezes em 10 minutos, por origem.",
+  "Usar código da senha: 30 vezes em 10 minutos, por origem. Cada código aceita 5 tentativas.",
+  "E-mail do sistema: 3 por hora e 6 por dia para cada pessoa, e 80 por dia no total.",
   "Senha errada: espera de 1, 2, 4, 8 e até 15 minutos, do 5º erro em diante."
  ],
  "avisos": [
@@ -196,6 +222,18 @@
    "canal": "Janela, 1 vez"
   },
   {
+   "evento": "Conta criada ou senha nova",
+   "quando": "Ao incluir a pessoa ou gerar a senha",
+   "para": "A própria pessoa",
+   "canal": "E-mail, sem a senha"
+  },
+  {
+   "evento": "Código da senha",
+   "quando": "Ao tocar em Enviar código",
+   "para": "Quem esqueceu a senha",
+   "canal": "E-mail, com 6 números"
+  },
+  {
    "evento": "Convite",
    "quando": "Quando a pessoa toca no botão",
    "para": "Quem ela escolher",
@@ -211,7 +249,7 @@
  "falta_decidir": [
   {
    "item": "Texto da autorização",
-   "por_que": "O texto do cadastro está na versão 2, com a lista dos dados que o convite pode pedir. Falta a validação de um advogado.",
+   "por_que": "O texto do cadastro está na versão 2, com a lista dos dados que o convite pode pedir. Falta a validação de um advogado. A mesma revisão decide a frase sobre os e-mails do sistema.",
    "quem": "Dono do produto"
   },
   {
@@ -220,18 +258,8 @@
    "quem": "Dono do produto"
   },
   {
-   "item": "Domínio próprio",
-   "por_que": "O endereço do convite fica mais curto e com a marca.",
-   "quem": "Dono do produto"
-  },
-  {
    "item": "Lojas de aplicativo",
    "por_que": "O aplicativo já instala pelo navegador. As lojas têm taxa e revisão própria.",
-   "quem": "Dono do produto"
-  },
-  {
-   "item": "Senha esquecida",
-   "por_que": "Hoje a pessoa pede senha nova à equipe. Falta decidir se haverá recuperação pela própria pessoa.",
    "quem": "Dono do produto"
   },
   {

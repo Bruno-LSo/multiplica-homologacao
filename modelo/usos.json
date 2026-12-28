@@ -1,6 +1,6 @@
 {
  "resumo_campos": "Cada campo dos cadastros, com o lugar que usa o dado. Conferido no código das telas e do banco.",
- "resumo_calculos": "Cada conta mostrada nas telas, com a origem dos números. Valor de partida é o que já vem preenchido, sem fonte oficial. A Multiplica ainda não tem uma tabela de parâmetros com fonte e vigência.",
+ "resumo_calculos": "Cada conta mostrada nas telas, com a origem dos números. Valor de partida é o que já vem preenchido, sem fonte oficial. A MultipliqueAi ainda não tem uma tabela de parâmetros com fonte e vigência.",
  "situacoes_campo": {
   "em_uso": "Em uso",
   "so_ficha": "Só na ficha",
@@ -20,7 +20,7 @@
    "campos": [
     {
      "campo": "Nome completo",
-     "uso": "Lista, árvore, ficha, busca, planilhas e endereço do link próprio. O primeiro nome confirma quem já tem cadastro.",
+     "uso": "Lista, árvore, ficha, busca, planilhas e final do link próprio. O primeiro nome confirma quem já tem cadastro.",
      "situacao": "em_uso"
     },
     {
@@ -91,7 +91,7 @@
    "campos": [
     {
      "campo": "E-mail",
-     "uso": "É o login de quem for aprovado. Aparece no pedido de acesso, em Equipe.",
+     "uso": "É o login de quem for aprovado e recebe os e-mails do sistema. Aparece no pedido de acesso, em Equipe.",
      "situacao": "em_uso"
     }
    ]
@@ -132,13 +132,13 @@
      "situacao": "em_uso"
     },
     {
-     "campo": "Endereço do convite",
-     "uso": "Link que liga uma candidatura à organização.",
+     "campo": "Final do link",
+     "uso": "Link que liga uma candidatura à organização. Sai do nome e pode mudar na criação.",
      "situacao": "em_uso"
     },
     {
      "campo": "Nome e e-mail do primeiro acesso",
-     "uso": "Criam a conta de quem administra.",
+     "uso": "Criam a conta de quem administra. O e-mail recebe o aviso da conta e o código da senha.",
      "situacao": "em_uso"
     }
    ]
@@ -173,13 +173,13 @@
      "situacao": "em_uso"
     },
     {
-     "campo": "Endereço do convite",
-     "uso": "Link da campanha.",
+     "campo": "Final do link",
+     "uso": "Link para as pessoas entrarem na rede da candidatura. Sai do nome de urna e pode mudar na criação.",
      "situacao": "em_uso"
     },
     {
      "campo": "Nome e e-mail do primeiro acesso",
-     "uso": "Criam a conta da coordenação.",
+     "uso": "Criam a conta da coordenação. O e-mail recebe o aviso da conta e o código da senha.",
      "situacao": "em_uso"
     }
    ]
@@ -190,7 +190,7 @@
    "campos": [
     {
      "campo": "Nome e e-mail",
-     "uso": "Conta, login, lista da equipe e planilha.",
+     "uso": "Conta, login, lista da equipe e planilha. O e-mail recebe o aviso da conta e o código da senha.",
      "situacao": "em_uso"
     },
     {
@@ -252,8 +252,8 @@
      "situacao": "em_uso"
     },
     {
-     "campo": "Endereço",
-     "uso": "É o próprio link.",
+     "campo": "Final do link",
+     "uso": "É o que vem depois de multipliqueai.com.br no link e no QR.",
      "situacao": "em_uso"
     },
     {

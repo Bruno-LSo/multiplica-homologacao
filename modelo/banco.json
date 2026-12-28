@@ -6,8 +6,9 @@
   "O banco recusa registrar contato por mensagem com quem não autorizou mensagens.",
   "O contato com o resultado Pediu para sair retira a autorização de mensagens na mesma gravação. Só a própria pessoa volta a autorizar.",
   "O Histórico só aceita linha nova. Ninguém muda nem apaga.",
-  "O CPF fica cifrado. A senha e o código da sessão ficam só embaralhados.",
+  "O CPF fica cifrado. A senha, o código da senha e o código da sessão ficam só embaralhados.",
   "A origem de quem abre o convite fica só em código, nunca o endereço de internet.",
+  "Todo e-mail do sistema sai de uma função única. O registro de envios só aceita linha nova e não guarda o corpo nem o e-mail aberto.",
   "Cada envio leva uma chave única. Repetir o envio não grava 2 vezes.",
   "Dado fora da regra não é gravado. A tela diz a regra, nunca o texto técnico do banco.",
   {
@@ -126,7 +127,7 @@
   {
    "nome": "palavra_reservada",
    "grupo": "referencia",
-   "para_que": "50 palavras que não podem virar endereço de convite.",
+   "para_que": "50 palavras que não podem virar final de link.",
    "campos": "palavra",
    "le": "Criação de convite",
    "grava": "Carga da equipe técnica"
@@ -169,7 +170,7 @@
    "para_que": "Cada entrada aberta, com o prazo. O código da sessão fica embaralhado.",
    "campos": "conta_id, criada_em, usada_em, expira_em, encerrada_em",
    "le": "O próprio banco, em cada pedido",
-   "grava": "Entrar, sair e trocar a senha"
+   "grava": "Entrar, sair, trocar a senha e criar a senha com o código"
   },
   {
    "nome": "plataforma_admin",
@@ -188,6 +189,30 @@
    "grava": "O próprio banco, na entrada"
   },
   {
+   "nome": "senha_codigo",
+   "grupo": "acesso",
+   "para_que": "O último código de senha de cada conta, embaralhado. Vale 15 minutos, 5 tentativas e 1 uso.",
+   "campos": "conta_id, codigo_hash, tentativas, criado_em, usado_em",
+   "le": "O próprio banco",
+   "grava": "O próprio banco, em Esqueci a senha"
+  },
+  {
+   "nome": "email_envio",
+   "grupo": "acesso",
+   "para_que": "Cada e-mail pedido e o resultado do envio. Não guarda o corpo, o código nem o e-mail aberto.",
+   "campos": "envio, tipo, para_hash, situacao, http_codigo, motivo, quando",
+   "le": "O próprio banco. A consulta da administração ainda não tem tela",
+   "grava": "O próprio banco, em cada envio"
+  },
+  {
+   "nome": "email_parametro",
+   "grupo": "acesso",
+   "para_que": "O remetente e os limites: 3 e-mails por hora e 6 por dia para cada pessoa, e 80 por dia no total.",
+   "campos": "remetente, site, por_hora, por_dia, total_dia",
+   "le": "O próprio banco, em cada envio",
+   "grava": "Equipe técnica"
+  },
+  {
    "nome": "gravacao_chave",
    "grupo": "acesso",
    "para_que": "A chave única de cada envio, guardada por 24 horas, para não gravar 2 vezes.",
@@ -198,7 +223,7 @@
   {
    "nome": "tentativa",
    "grupo": "acesso",
-   "para_que": "Quantas vezes cada origem usou o convite e a entrada.",
+   "para_que": "Quantas vezes cada origem usou o convite, a entrada e o código da senha.",
    "campos": "origem_hash, funcao, janela, quantas",
    "le": "O próprio banco",
    "grava": "O próprio banco"
@@ -305,7 +330,7 @@
   {
    "nome": "link",
    "grupo": "pessoas",
-   "para_que": "Os convites, cada um com endereço próprio.",
+   "para_que": "Os convites, cada um com o próprio final de link.",
    "campos": "slug, tipo, rotulo, dono_pessoa, campanha_id, organizacao_id, perfil_id, validade, ativo",
    "le": "O convite e a equipe",
    "grava": "O cadastro e a equipe"
