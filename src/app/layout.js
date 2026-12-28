@@ -48,10 +48,12 @@ function topoMaisView() {
 }
 // Trocar o perfil troca o Caminho. Se o passo à vista não é do perfil novo, abre a tela inicial dele.
 ACOES['topo-perfil'] = (v) => {
-  S.perfil = v;
+  const { capitulo } = passoPorId.get(S.passoAtual);
+  trocarPerfil(v);
   guardar();
   log('perfil: ' + v);
-  if (passoNoCaminho(S.passoAtual)) { prepararQuadro(); renderTudo(); } else irTela(perfilPorId.get(v).tela_inicial);
+  if (passoNoCaminho(S.passoAtual)) { prepararQuadro(); renderTudo(); } else if (v === TODOS) ir({ tipo: 'passo', id: capituloPorId.get(capitulo).passos[0] });
+  else irTela(perfilPorId.get(v).tela_inicial);
 };
 ACOES.tema = () => {
   const trocar = () => { S.tema = S.tema === 'escuro' ? 'claro' : 'escuro'; guardar(); renderTudo(); };

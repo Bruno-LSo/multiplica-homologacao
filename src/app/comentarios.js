@@ -22,7 +22,9 @@ if (C.migrou) guardarComentarios();
 // Nome de exibição: código conhecido mostra o nome; código desconhecido ou nome digitado mostra o próprio texto.
 const nomeRevisor = (r) => (CC.revisores && CC.revisores[r]) || r;
 // Só os registros do revisor atual: 2 pessoas no mesmo navegador não veem os registros uma da outra como seus.
-const meusItens = () => C.lista.filter((c) => c.revisor === C.revisor);
+// O registro de uma tela que o perfil escolhido não vê continua guardado e volta a aparecer com o perfil dela.
+const alvoExiste = (c) => (c.alvo_tipo === 'tela' ? telaPorNumero.has(Number(c.alvo_id)) : passoPorId.has(c.alvo_id));
+const meusItens = () => C.lista.filter((c) => c.revisor === C.revisor && alvoExiste(c));
 const quemHtml = (arg) => (C.revisor ? `Registrando como <b>${esc(nomeRevisor(C.revisor))}</b>. <button type="button" class="btn-link" data-acao="nao-sou-eu"${arg ? ` data-arg="${arg}"` : ' aria-haspopup="dialog"'}>Não sou eu</button>` : '');
 // Revisor pelo endereço (?r=codigo), guardado neste navegador. Sem código, a janela pede o nome 1 vez.
 (function lerRevisor() {

@@ -8,6 +8,7 @@ const alvoPalco = () => (S.expandido === 'palco' && $('#expansao-palco')) || $('
 
 // ---------- o que o quadro abre: a tela, o perfil e o estado pedidos pela página
 // "vez" só muda quando a página pede outra tela. Navegar dentro da moldura não recarrega nada.
+const novaVez = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function prepararQuadro(forcar) {
   const n = telaDaRota();
   if (!n) return;
@@ -15,19 +16,19 @@ function prepararQuadro(forcar) {
   const passo = passoPorId.get(S.passoAtual);
   const perfil = S.perfil !== TODOS && t.perfis.includes(S.perfil) ? S.perfil : (passo.tela === n && passo.perfil) || t.perfis[0];
   const q = S.quadro;
-  if (!forcar && q && q.tela === n && q.perfil === perfil && q.estado === S.estadoTela) return;
+  if (!forcar && q && q.tela === n && q.perfil === perfil && q.estado === S.estadoTela && q.gastos === comGastos()) return;
   const d = t.quadro;
   const vazio = S.estadoTela === 'vazio';
   const conta = vazio && perfil === 'coordenacao' ? P.conta_vazia : { conta: d.conta || (d.pagina === 'app' ? perfilPorId.get(perfil).conta : ''), acesso: d.pagina === 'app' ? perfilPorId.get(perfil).acesso : '' };
   S.quadro = {
-    vez: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tela: n, perfil, estado: S.estadoTela, ...conta,
+    vez: novaVez(), gastos: comGastos(), tela: n, perfil, estado: S.estadoTela, ...conta,
     pagina: d.pagina, busca: vazio && d.pagina === 'convite' ? '?c=link-que-nao-existe' : d.busca || '', hash: d.hash || '', roteiro: S.estadoTela === 'normal' ? d.roteiro || '' : d.pagina === 'entrar' ? 'enviar' : '', instalado: d.instalado,
     vazio: vazio ? { organizacao: 'organizacao', plataforma: 'plataforma', lideranca: 'rede', semnomes: 'rede', coordenacao: 'candidatura' }[perfil] || '' : ''
   };
 }
 function enderecoQuadro(q, aparelho) {
   const p = new URLSearchParams({ produto: q.pagina, vez: q.vez, ap: aparelho, tema: S.tema });
-  const opcionais = { q: q.busca, conta: q.conta, acesso: q.acesso, roteiro: q.roteiro, vazio: q.vazio, inst: q.instalado ? '1' : '', estado: ['carregando', 'erro', 'sem_permissao'].includes(q.estado) ? q.estado : '' };
+  const opcionais = { q: q.busca, conta: q.conta, acesso: q.acesso, roteiro: q.roteiro, vazio: q.vazio, inst: q.instalado ? '1' : '', gastos: q.gastos ? '' : '0', estado: ['carregando', 'erro', 'sem_permissao'].includes(q.estado) ? q.estado : '' };
   Object.entries(opcionais).forEach(([k, v]) => { if (v) p.set(k, v); });
   return `${location.href.split(/[?#]/)[0]}?${p}${q.hash}`;
 }
@@ -68,11 +69,11 @@ function casaTela(t, d) {
 function telaDoQuadro(d, perfil) {
   const atual = telaPorNumero.get(S.quadro.tela);
   // a tela que muda o próprio endereço ao abrir (Regiões) continua sendo ela
-  if (casaTela(atual, d) >= 0 && atual.perfis.includes(perfil) && !atual.quadro.hash_aberto) {
+  if (atual && casaTela(atual, d) >= 0 && atual.perfis.includes(perfil) && !atual.quadro.hash_aberto) {
     const melhor = M.telas.filter((t) => t.perfis.includes(perfil)).map((t) => [casaTela(t, d), t]).sort((a, b) => b[0] - a[0])[0];
     return melhor[0] > casaTela(atual, d) ? melhor[1] : atual;
   }
-  if (atual.quadro.hash_aberto && atual.perfis.includes(perfil) && [atual.quadro.hash, atual.quadro.hash_aberto].includes(d.hash)) return atual;
+  if (atual?.quadro.hash_aberto && atual.perfis.includes(perfil) && [atual.quadro.hash, atual.quadro.hash_aberto].includes(d.hash)) return atual;
   const lista = M.telas.filter((t) => t.perfis.includes(perfil)).map((t) => [casaTela(t, d), t]).filter((x) => x[0] >= 0).sort((a, b) => b[0] - a[0]);
   return lista.length ? lista[0][1] : null;
 }
@@ -85,8 +86,11 @@ function seguirQuadro(d, f) {
   const mudouPagina = d.pagina !== q.pagina || d.busca !== q.busca;
   const mudou = mudouPagina || d.hash !== q.hash;
   const daConta = d.pagina === 'app' ? P.perfis.find((p) => p.conta === d.conta && p.acesso === d.acesso) || P.perfis.find((p) => p.conta && p.conta === d.conta) : null;
-  // conta do exemplo fora dos 7 perfis (a regional, a do financeiro): anda pelas telas do perfil mais próximo
+  // conta do exemplo fora dos 7 perfis (a regional, a de consulta): anda pelas telas do perfil mais próximo
   const perfil = daConta ? daConta.id : (d.pagina === 'app' && P.outras_contas[d.conta]) || q.perfil;
+  // outra conta, ou conta do mesmo perfil sem a permissão de gastos: a página volta para a jornada completa
+  const trocouPerfil = S.perfil !== TODOS && (perfil !== S.perfil || (comGastos() && d.pagina === 'app' && P.contas_sem_gastos.includes(d.conta)));
+  if (trocouPerfil) { trocarPerfil(TODOS); guardar(); avisar(`Outra conta entrou. O Caminho mostra a ${P.jornada.toLowerCase()}.`); }
   const tela = telaDoQuadro(d, perfil);
   Object.assign(q, { pagina: d.pagina, busca: d.busca, hash: d.hash, perfil });
   if (d.pagina === 'app') Object.assign(q, { conta: d.conta, acesso: d.acesso });
@@ -95,8 +99,8 @@ function seguirQuadro(d, f) {
     outros.forEach((x) => (mudouPagina ? abrirNoQuadro(x) : falarCom(x, { tipo: 'hash', hash: d.hash })));
   }
   enderecosNaBarra();
-  const trocouPerfil = S.perfil !== TODOS && perfil !== S.perfil;
-  if (trocouPerfil) { S.perfil = TODOS; guardar(); avisar(`Outra conta entrou. O Caminho mostra a ${P.jornada.toLowerCase()}.`); }
+  // a moldura aberta com a permissão de gastos abre de novo sem ela, na mesma conta e no mesmo endereço
+  if (q.gastos && !comGastos()) Object.assign(q, { gastos: false, vez: novaVez() });
   if (!tela || tela.numero === q.tela) { if (trocouPerfil) renderTudo(); else renderLinhaPasso(); return; }
   q.tela = tela.numero;
   // um estado forçado (erro, carregando) vale só para a tela em que foi pedido

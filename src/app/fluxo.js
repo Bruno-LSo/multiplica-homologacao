@@ -14,8 +14,8 @@ const tamFluxo = () => { const el = $('#fluxo-desenho'); return { width: el.clie
 
 function ligarFluxo() {
   const caixa = $('#fluxo-desenho');
-  const svg = $('#fluxo-svg');
-  F.cont = { w: Number(svg.dataset.largura), h: Number(svg.dataset.altura), faixa: Number(svg.dataset.faixa), col: Number(svg.dataset.col), esq: Number(svg.dataset.esq) };
+  const { dataset } = $('#fluxo-svg');
+  F.cont = { w: Number(dataset.largura), h: Number(dataset.altura), faixa: Number(dataset.faixa), col: Number(dataset.col), esq: Number(dataset.esq) };
   caixa.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     F.ponteiros.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -66,7 +66,8 @@ function ligarFluxo() {
     limitarVB(); aplicarVB();
     clearTimeout(F.rodaT); F.rodaT = setTimeout(() => encaixarColuna(true), 160);
   }, { passive: false });
-  svg.addEventListener('keydown', (e) => {
+  // na caixa, e não no desenho: o desenho muda com o perfil
+  caixa.addEventListener('keydown', (e) => {
     const g = e.target.closest('.passo');
     if (!g) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolherPasso(g.dataset.id); return; }
@@ -75,7 +76,7 @@ function ligarFluxo() {
     if (!k) return;
     e.preventDefault();
     const prox = ORDEM_PASSOS[Math.min(ORDEM_PASSOS.length - 1, Math.max(0, i + k))];
-    $(`.passo[data-id="${prox}"]`, svg).focus({ preventScroll: true });
+    $(`.passo[data-id="${prox}"]`, caixa).focus({ preventScroll: true });
     centralizarPasso(prox, true);
   });
   F.iniciado = true;

@@ -17,7 +17,7 @@
    "peca": "Mensagem pronta",
    "o_que_faz": "Abre com a mensagem e o link. Quem manda é a pessoa",
    "situacao": "No ar",
-   "custo": "Sem custo. Não usa o serviço pago de envio"
+   "custo": "Sem custo. Não usa o serviço de envio com cobrança"
   },
   {
    "id": "site",
@@ -51,7 +51,7 @@
    "grupo": "fora",
    "nome": "ViaCEP",
    "peca": "Consulta de CEP",
-   "o_que_faz": "Preenche rua, bairro e cidade",
+   "o_que_faz": "Acha a cidade pelo CEP",
    "situacao": "No ar",
    "custo": "Sem custo"
   },
@@ -60,7 +60,7 @@
    "grupo": "fora",
    "nome": "IBGE",
    "peca": "Lista oficial",
-   "o_que_faz": "Estados, municípios e população: Censo 2022 e, em 3 municípios de Mato Grosso, estimativa de 2025",
+   "o_que_faz": "Estados, municípios e população: estimativa para 2026, publicada em 28/08/2026",
    "situacao": "Carregado no banco",
    "custo": "Sem custo"
   },
@@ -139,14 +139,14 @@
  "integracoes": [
   {
    "opcao": "Lista de municípios",
-   "entrega": "Estados, 5.571 municípios e população",
-   "limite": "Muda quando a equipe técnica carrega a lista nova",
+   "entrega": "Estados, 5.571 municípios e a população de 2026",
+   "limite": "Muda 1 vez por ano, quando a equipe técnica troca a base com 1 comando",
    "situacao": "Em uso"
   },
   {
    "opcao": "Consulta de CEP",
-   "entrega": "Rua, bairro e cidade",
-   "limite": "Se cair, a pessoa preenche à mão",
+   "entrega": "A cidade do CEP",
+   "limite": "Se cair, a pessoa escolhe a cidade na lista",
    "situacao": "Em uso"
   },
   {
@@ -211,7 +211,7 @@
  "falta_decidir": [
   {
    "item": "Texto da autorização",
-   "por_que": "O texto que a pessoa aceita no convite precisa da validação de um advogado.",
+   "por_que": "O texto do cadastro está na versão 2, com a lista dos dados que o convite pode pedir. Falta a validação de um advogado.",
    "quem": "Dono do produto"
   },
   {
@@ -235,13 +235,13 @@
    "quem": "Dono do produto"
   },
   {
-   "item": "Base da população",
-   "por_que": "3 municípios de Mato Grosso usam a estimativa de 2025 e os outros usam o Censo 2022. A proposta é a estimativa de 2025 no país inteiro.",
+   "item": "CPF no convite",
+   "por_que": "Nenhuma tela mostra o CPF. Ele só evita cadastro repetido. Falta decidir se o convite continua a oferecer esse campo.",
    "quem": "Dono do produto"
   },
   {
-   "item": "Campos e números sem uso ou sem fonte",
-   "por_que": "A aba Campos e cálculos mostra os dados que quase não são usados e os valores de partida, que não têm fonte oficial.",
+   "item": "Valores de partida sem fonte oficial",
+   "por_que": "A aba Campos e cálculos mostra as contas de Cenários que já vêm com um valor de partida. A campanha troca pelo dela.",
    "quem": "Dono do produto"
   },
   {

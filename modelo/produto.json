@@ -2,8 +2,8 @@
  "nome": "Multiplica",
  "nome_curto": "Multiplica",
  "assinatura": "Desenvolvido pela HoldUp",
- "versao": "1.3",
- "data": "27/12/2026",
+ "versao": "1.4",
+ "data": "28/12/2026",
  "dominio": "multiplica.example",
  "aviso_ficticio": "Todos os nomes, números e datas das telas são fictícios.",
  "comentarios": {
@@ -45,8 +45,8 @@
   },
   {
    "id": "coordenacao",
-   "nome": "Coordenação da candidatura",
-   "quem": "Quem tem Acesso total na candidatura",
+   "nome": "Acesso total",
+   "quem": "Quem coordena a candidatura",
    "tela_inicial": 20,
    "ve": "Tudo da candidatura",
    "nao_ve": "As outras candidaturas",
@@ -59,9 +59,12 @@
    "quem": "Quem chama gente e acompanha a própria rede",
    "tela_inicial": 20,
    "ve": "A própria rede, os próprios convites e 2 planilhas",
-   "nao_ve": "Pessoas de fora da própria rede, o mapa, a equipe e os gastos",
+   "nao_ve": "Pessoas de fora da própria rede, o mapa e a equipe",
    "conta": "lideranca@multiplica.example",
-   "acesso": "m-lider-c1"
+   "acesso": "m-lider-c1",
+   "com_gastos": {
+    "nao_ve": "Pessoas de fora da própria rede, o mapa, a equipe e os gastos"
+   }
   },
   {
    "id": "semnomes",
@@ -69,9 +72,12 @@
    "quem": "Quem trabalha com os números, sem ver quem é a pessoa",
    "tela_inicial": 20,
    "ve": "Números, mapa, cidade e papel de cada pessoa",
-   "nao_ve": "Nome, celular, e-mail e dinheiro",
+   "nao_ve": "Nome, celular e e-mail",
    "conta": "semnomes@multiplica.example",
-   "acesso": "m-caio-sem"
+   "acesso": "m-caio-sem",
+   "com_gastos": {
+    "nao_ve": "Nome, celular, e-mail e gastos"
+   }
   },
   {
    "id": "convidado",
@@ -96,7 +102,7 @@
  },
  "outras_contas": {
   "coordenacao@multiplica.example": "coordenacao",
-  "financeiro@multiplica.example": "coordenacao",
+  "otavio@multiplica.example": "coordenacao",
   "regiao@multiplica.example": "coordenacao",
   "consulta@multiplica.example": "coordenacao",
   "novo@multiplica.example": "coordenacao",

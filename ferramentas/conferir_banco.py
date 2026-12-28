@@ -8,7 +8,10 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-FUNCAO = re.compile(r'create\s+or\s+replace\s+function\s+(?:multiplica\.)?(\w+)\s*\((.*?)(\$\w*\$)(.*?)\3', re.I | re.S)
+sys.path.insert(0, str(RAIZ))
+import montar  # noqa: E402
+
+FUNCAO = re.compile(r'create\s+(?:or\s+replace\s+)?function\s+(?:multiplica\.)?(\w+)\s*\((.*?)(\$\w*\$)(.*?)\3', re.I | re.S)
 
 
 def ler_migracoes(repo):
@@ -58,7 +61,7 @@ def contar_linhas(repo, tabela):
 
 
 def conferir_contagens(repo, tabelas):
-    """O número escrito em "para_que" é o da carga; a base da população é a da malha que a web usa."""
+    """O número escrito em "para_que" é o da carga; a base da população é a da migração que a carregou."""
     falhas, n = [], 0
     for nome in ['uf', 'ddd', 'municipio', 'pais', 'cargo', 'segmento', 'canal', 'rede_social', 'tipo_gasto', 'palavra_reservada', 'palavra_senha', 'metrica']:
         dito = int(re.search(r'\d[\d.]*', tabelas[nome]['para_que']).group(0).replace('.', ''))
@@ -66,11 +69,19 @@ def conferir_contagens(repo, tabelas):
         n += 1
         if dito != real:
             falhas.append(f'{nome}: o modelo diz {dito}, a carga tem {real}')
-    todos = [f for a in (repo / 'web' / 'dados' / 'geo').glob('*.json') for f in json.loads(a.read_text(encoding='utf-8'))['features']]
-    com_ano = sorted((f['properties'].get('nome'), f['properties']['ano']) for f in todos if f['properties'].get('ano'))
-    print('municípios na malha:', len(todos), '| fora do Censo 2022:', com_ano)
-    if f'{len(todos) - len(com_ano):,}'.replace(',', '.') not in tabelas['municipio']['para_que'] or len(com_ano) != 3:
-        falhas.append('municipio: a base da população difere da malha')
+    # a base da população: o ano, a soma e a contagem escritos no modelo são os da última migração que a troca
+    base = [re.search(r"\((\d{4}), '(\d{4})-(\d\d)-(\d\d)', '([^']+)', '([^']+)', (\d+), (\d+)\)", a.read_text(encoding='utf-8')) for a in sorted((repo / 'banco' / 'migracoes').glob('*_populacao_*.sql'))]
+    ano, a, m, d, fonte, endereco, municipios, soma = [b for b in base if b][-1].groups()
+    exemplo = json.loads((repo / 'web' / 'exemplo' / 'populacao.json').read_text(encoding='utf-8'))
+    somado = sum(exemplo['municipios'].values())
+    print(f'população: {fonte}, {ano}, {municipios} municípios, soma {soma}; o exemplo soma {somado} em {len(exemplo["municipios"])}')
+    if (exemplo['ano'], somado, len(exemplo['municipios'])) != (int(ano), int(soma), int(municipios)):
+        falhas.append('população: a base do exemplo difere da migração')
+    ponto = lambda x: f'{int(x):,}'.replace(',', '.')  # noqa: E731
+    modelo = {n: json.dumps(montar.vista(montar.carregar(), True)[n], ensure_ascii=False) for n in ('banco', 'fluxo', 'usos', 'ecossistema')}
+    for onde, pedacos in {'banco': [f'estimativa para {ano}', ponto(soma), ponto(municipios)], 'fluxo': [f'estimativa do IBGE para {ano}', f'população de {ano}'],
+                          'usos': [f'para {ano}', ponto(municipios), f'tabela {endereco.rsplit("/", 1)[1]}'], 'ecossistema': [f'para {ano}', f'{d}/{m}/{a}']}.items():
+        falhas += [f'população: modelo/{onde}.json não traz "{x}"' for x in pedacos if x not in modelo[onde]]
     return falhas, n
 
 
@@ -79,10 +90,10 @@ def main():
     mostrar = '--mostrar' in sys.argv
     funcoes, tabelas, gatilhos = ler_migracoes(repo)
     falhas = []
-    fluxo = json.loads((RAIZ / 'modelo' / 'fluxo.json').read_text(encoding='utf-8'))
-    arq = RAIZ / 'modelo' / 'banco.json'
-    if arq.exists():
-        banco = {t['nome']: t for t in json.loads(arq.read_text(encoding='utf-8'))['tabelas']}
+    modelo = montar.vista(montar.carregar(), True)  # a vista inteira, com gastos
+    fluxo = modelo['fluxo']
+    if modelo['banco']:
+        banco = {t['nome']: t for t in modelo['banco']['tabelas']}
         falhas += [f'tabela só no modelo: {t}' for t in set(banco) - set(tabelas)] + [f'tabela só no banco: {t}' for t in set(tabelas) - set(banco)]
         for nome in set(banco) & set(tabelas):
             citados = set(banco[nome]['campos'].split(', '))

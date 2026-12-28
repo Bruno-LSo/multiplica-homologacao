@@ -27,6 +27,7 @@ CARAC_LINHA = 16
 CAMADAS = ['fora', 'regras', 'banco', 'avisos', 'tela']
 MAX_POR_TRAS = 60
 MAX_PASSOS_CAPITULO = 7
+PERFIL_COM_GASTOS = 'coordenacao'  # o perfil Acesso total: só com ele escolhido a página mostra gastos
 
 
 def carregar():
@@ -40,6 +41,35 @@ def carregar():
                 a = ajudas[s['id']]
                 s['ajuda'] = {'o_que_e': a['oque'], 'como_preencher': a['como'], 'exemplo': a['exemplo']}
     return m
+
+
+def vista(m, com_gastos):
+    """O modelo como a página o mostra, com ou sem a permissão de gastos. No modelo, cada coisa fica escrita 1 vez, com a marca:
+    "so_com_gastos" tira o item da vista sem gastos; "com_gastos" traz os valores que só a vista com gastos usa."""
+    def andar(v):
+        if isinstance(v, list):
+            return [andar(x) for x in v if com_gastos or not (isinstance(x, dict) and x.get('so_com_gastos'))]
+        if not isinstance(v, dict):
+            return v
+        d = {k: andar(x) for k, x in v.items() if k not in ('so_com_gastos', 'com_gastos')}
+        if com_gastos:
+            d.update(v.get('com_gastos', {}))
+        return d['texto'] if v.get('so_com_gastos') and set(d) == {'texto'} else d
+    r = andar(m)
+    # quem apontava para um item que saiu deixa de apontar; a jornada pula o passo que saiu
+    fora = {t['nome'] for t in m['banco']['tabelas'] if t.get('so_com_gastos')} if not com_gastos else set()
+    pulados = [p['id'] for p in m['fluxo']['passos'] if p.get('so_com_gastos')] if not com_gastos else []
+    fl = r['fluxo']
+    for p in fl['passos']:
+        for k in ('le', 'grava'):
+            p[k] = [t for t in p[k] if t not in fora]
+    for c in fl['capitulos']:
+        c['passos'] = [x for x in c['passos'] if x not in pulados]
+    for x in pulados:
+        antes = [a for a, b in fl['ligacoes'] if b == x]
+        depois = [b for a, b in fl['ligacoes'] if a == x]
+        fl['ligacoes'] = [par for par in fl['ligacoes'] if x not in par] + [[a, b] for a in antes for b in depois]
+    return r
 
 
 def validar(m):
@@ -295,6 +325,20 @@ def json_seguro(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 
 
+def sem_quebra(texto):
+    # hífen que não quebra (U+2011): "e-mail" nunca fica partido em 2 linhas
+    return re.sub(r'\b([Ee])-mail', '\\1\u2011mail', texto)
+
+
+def contas_sem_gastos(prod):
+    """Contas do exemplo que andam pelas telas do Acesso total sem a permissão de gastos, lidas do próprio exemplo."""
+    ex = json.loads((PRODUTO / 'dados.json').read_text(encoding='utf-8'))['exemplo']
+    perfis = {p['id']: p for p in ex['gestao']['perfis'] + ex['gestao']['perfis_solo']}
+    com = {x['conta'] for x in ex['base']['membros'] if x['perfil']['tipo'] == 'acesso_total'}
+    com |= {x['conta'] for x in ex['gestao']['membros'] + ex['gestao']['membros_solo'] if perfis.get(x['perfil_id'], {}).get('financeiro')}
+    return [c for c, p in prod['outras_contas'].items() if p == PERFIL_COM_GASTOS and c not in com]
+
+
 def resumo(texto):
     return "'sha256-" + base64.b64encode(hashlib.sha256(texto.encode('utf-8')).digest()).decode('ascii') + "'"
 
@@ -308,20 +352,27 @@ def politica(estilos, codigos, url_comentarios):
 
 
 def montar():
-    m = carregar()
+    inteiro = carregar()
+    sem, m = vista(inteiro, False), vista(inteiro, True)
     css = (SRC / 'estilo.css').read_text(encoding='utf-8')
-    erros = validar(m) + validar_identidade(m['identidade'], css) + validar_origem()
+    erros = list(dict.fromkeys(validar(m) + validar(sem))) + validar_identidade(m['identidade'], css) + validar_origem()
     if erros:
         for e in erros:
             print('ERRO no modelo:', e, file=sys.stderr)
         return 1
     prod = m['produto']
-    svg, faixas = gerar_svg(m)
+    svg, faixas = gerar_svg(sem)
     # os nomes das funções do banco ficam no modelo, para ferramentas/conferir_banco.py; a página não os mostra
-    fluxo = {**m['fluxo'], 'passos': [{k: v for k, v in p.items() if k != 'funcoes'} for p in m['fluxo']['passos']]}
     # estado com forma própria: a página recebe só o motivo; o seletor da prova fica em ferramentas/conferir.py
-    telas = [{**t, 'estado_proprio': {e: x['motivo'] for e, x in t['estado_proprio'].items()}} if 'estado_proprio' in t else t for t in m['telas']]
-    modelo_js = {'produto': prod, 'telas': telas, 'fluxo': fluxo, 'banco': m['banco'], 'ecossistema': m['ecossistema'], 'identidade': m['identidade'], 'usos': m['usos']}
+    def para_pagina(v):
+        fluxo = {**v['fluxo'], 'passos': [{k: x for k, x in p.items() if k != 'funcoes'} for p in v['fluxo']['passos']]}
+        telas = [{**t, 'estado_proprio': {e: x['motivo'] for e, x in t['estado_proprio'].items()}} if 'estado_proprio' in t else t for t in v['telas']]
+        produto = {**v['produto'], 'perfil_com_gastos': PERFIL_COM_GASTOS, 'contas_sem_gastos': contas_sem_gastos(v['produto'])}
+        return {'produto': produto, 'telas': telas, 'fluxo': fluxo, 'banco': v['banco'], 'ecossistema': v['ecossistema'], 'identidade': v['identidade'], 'usos': v['usos']}
+    modelo_js, com = para_pagina(sem), para_pagina(m)
+    # a 2ª vista leva só o que muda em cada parte, e o mapa dela
+    modelo_gastos = {k: {c: x for c, x in v.items() if x != modelo_js[k][c]} if isinstance(v, dict) else v for k, v in com.items() if v != modelo_js[k]}
+    modelo_gastos['mapa'] = gerar_svg(m)[0]
 
     def uri(caminho, tipo):
         return f'data:{tipo};base64,' + base64.b64encode(caminho.read_bytes()).decode('ascii')
@@ -333,8 +384,7 @@ def montar():
         '{{CSS}}': css.strip(), '{{PRODUTO_CSS}}': (PRODUTO / 'tela.css').read_text(encoding='utf-8').strip(),
         '{{JS_CABECA}}': (SRC / 'cabeca.js').read_text(encoding='utf-8').strip(), '{{JS_PE}}': (SRC / 'pe.js').read_text(encoding='utf-8').strip(),
         '{{JS}}': '\n'.join((SRC / f).read_text(encoding='utf-8') for f in ORDEM_JS).strip(), '{{PRODUTO_JS}}': (PRODUTO / 'tela.js').read_text(encoding='utf-8').strip(),
-        # hífen que não quebra (U+2011): "e-mail" nunca fica partido em 2 linhas
-        '{{MODELO}}': re.sub(r'\b([Ee])-mail', '\\1\u2011mail', json_seguro(modelo_js)), '{{PRODUTO_DADOS}}': json_seguro(json.loads((PRODUTO / 'dados.json').read_text(encoding='utf-8'))),
+        '{{MODELO}}': sem_quebra(json_seguro(modelo_js)), '{{MODELO_GASTOS}}': sem_quebra(json_seguro(modelo_gastos)), '{{PRODUTO_DADOS}}': json_seguro(json.loads((PRODUTO / 'dados.json').read_text(encoding='utf-8'))),
     }
     for k in ['{{JS_CABECA}}', '{{JS_PE}}', '{{JS}}', '{{PRODUTO_JS}}']:
         if re.search(r'</script|<!--', textos[k], re.I):

@@ -3,7 +3,6 @@
 // Também a lista de telas e o guia de 3 passos.
 'use strict';
 
-const B = M.banco;
 const E = M.ecossistema;
 const passosDaTabela = (nome) => M.fluxo.passos.filter((p) => (p.le || []).includes(nome) || (p.grava || []).includes(nome));
 
@@ -72,7 +71,7 @@ function tecUsos() {
   const conta = Object.entries(u.situacoes_campo).map(([k, n]) => `${n}: ${todos.filter((x) => x.situacao === k).length}`).join('. ');
   return `<section class="tec-grupo"><h3>Campos dos cadastros</h3><p>${esc(u.resumo_campos)}</p><p class="tabular"><b>${todos.length} campos ou grupos de campos.</b> ${esc(conta)}.</p></section>
     ${u.cadastros.map((c) => `<section class="tec-grupo"><h3>${esc(c.titulo)}</h3><p><button type="button" class="btn-link" data-acao="ir-tela" data-arg="${c.tela}">Abrir a tela ${c.tela}</button></p><table class="tabela tabela-lista tab-usos"><thead><tr><th scope="col">Campo</th><th scope="col">Onde é usado</th><th scope="col">Situação</th></tr></thead><tbody>${c.campos.map((x) => `<tr><th scope="row">${esc(x.campo)}</th><td data-rotulo="Uso">${esc(x.uso)}</td><td>${chipUso(x.situacao, u.situacoes_campo)}</td></tr>`).join('')}</tbody></table></section>`).join('')}
-    <section class="tec-grupo"><h3>Dados que o banco aceita e a tela não pede</h3><ul class="lista-marcada">${u.sem_campo.map((x) => `<li><b>${esc(x.dado)}.</b> ${esc(x.situacao)}</li>`).join('')}</ul></section>
+    <section class="tec-grupo"><h3>Dados que ninguém pede e o banco não guarda mais</h3><ul class="lista-marcada">${u.sem_campo.map((x) => `<li><b>${esc(x.dado)}.</b> ${esc(x.situacao)}</li>`).join('')}</ul></section>
     <section class="tec-grupo"><h3>Cálculos</h3><p>${esc(u.resumo_calculos)}</p><table class="tabela tabela-lista tab-usos tab-contas"><thead><tr><th scope="col">Cálculo</th><th scope="col">Conta</th><th scope="col">De onde vêm os números</th><th scope="col">Situação</th></tr></thead><tbody>${u.calculos.map((x) => `<tr><th scope="row">${esc(x.nome)}<br>${verTela(x.tela)}</th><td data-rotulo="Conta">${esc(x.conta)}</td><td data-rotulo="Origem">${esc(x.origem)}</td><td>${chipUso(x.situacao, u.situacoes_calculo)}</td></tr>`).join('')}</tbody></table></section>`;
 }
 function tecFalta() {

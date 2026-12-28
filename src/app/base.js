@@ -2,17 +2,30 @@
 // Estado da página, utilidades, janelas no centro, rotas e ações. Lê só o modelo embutido.
 'use strict';
 
-const M = JSON.parse(document.getElementById('modelo').textContent);
-const P = M.produto;
+// O modelo chega em 2 vistas: a de todos e a com gastos, que traz só as partes que mudam. A com gastos vale só com o perfil
+// que tem a permissão escolhido. Fora dele, nenhuma parte da página sabe que a outra vista existe.
+const lerModelo = (id) => JSON.parse(document.getElementById(id).textContent);
+const VISTAS = { sem: { ...lerModelo('modelo'), mapa: document.getElementById('fluxo-svg').outerHTML } };
+VISTAS.com = { ...VISTAS.sem };
+for (const [k, v] of Object.entries(lerModelo('modelo-gastos'))) VISTAS.com[k] = Array.isArray(v) || typeof v === 'string' ? v : { ...VISTAS.sem[k], ...v };
+let M, P, B, telaPorNumero, passoPorId, capituloPorId, perfilPorId;
+// Ordem da jornada: os capítulos em sequência. Anterior, Próximo e as setas do teclado andam nesta ordem.
+let ORDEM_PASSOS;
+function usarVista(vista) {
+  if (M === vista) return;
+  M = vista;
+  P = M.produto;
+  B = M.banco;
+  telaPorNumero = new Map(M.telas.map((t) => [t.numero, t]));
+  passoPorId = new Map(M.fluxo.passos.map((p) => [p.id, p]));
+  ORDEM_PASSOS = M.fluxo.capitulos.flatMap((c) => c.passos);
+  capituloPorId = new Map(M.fluxo.capitulos.map((c, i) => [c.id, { ...c, indice: i }]));
+  perfilPorId = new Map(P.perfis.map((p) => [p.id, p]));
+  document.getElementById('fluxo-svg').outerHTML = M.mapa;
+}
+usarVista(VISTAS.sem);
 const CHAVE = 'multiplica-homologacao-v1';
 const reduzMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const telaPorNumero = new Map(M.telas.map((t) => [t.numero, t]));
-const passoPorId = new Map(M.fluxo.passos.map((p) => [p.id, p]));
-// Ordem da jornada: os capítulos em sequência. Anterior, Próximo e as setas do teclado andam nesta ordem.
-const ORDEM_PASSOS = M.fluxo.capitulos.flatMap((c) => c.passos);
-const capituloPorId = new Map(M.fluxo.capitulos.map((c, i) => [c.id, { ...c, indice: i }]));
-const perfilPorId = new Map(P.perfis.map((p) => [p.id, p]));
 
 // ---------- utilidades
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,7 +33,7 @@ const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
 // Com um perfil escolhido, o Caminho mostra só os passos dele. Na jornada completa, cada passo abre com o perfil de quem o faz.
 const TODOS = 'todos';
-const passoNoCaminho = (id, perfil = S.perfil) => perfil === TODOS || passoPorId.get(id).perfis.includes(perfil);
+const passoNoCaminho = (id, perfil = S.perfil) => passoPorId.has(id) && (perfil === TODOS || passoPorId.get(id).perfis.includes(perfil));
 const ordemDoCaminho = (perfil = S.perfil) => ORDEM_PASSOS.filter((id) => passoNoCaminho(id, perfil));
 const num = (n) => Number(n).toLocaleString('pt-BR');
 const plural = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`;
@@ -41,6 +54,12 @@ const S = {
   guiaVisto: !!salvo.guiaVisto,
   expandido: null
 };
+const comGastos = () => S.perfil === P.perfil_com_gastos;
+function trocarPerfil(id) {
+  S.perfil = id;
+  usarVista(comGastos() ? VISTAS.com : VISTAS.sem);
+}
+trocarPerfil(S.perfil);
 function guardar() {
   try {
     localStorage.setItem(CHAVE, JSON.stringify({ perfil: S.perfil, plataforma: S.plataforma, lado: S.lado, homologarAberto: S.homologarAberto, tema: S.tema, vistas: S.vistas, guiaVisto: S.guiaVisto }));
@@ -221,7 +240,7 @@ function aplicarRota(rota, opcoes = {}) {
   S.rota = rota;
   S.passoAtual = rota.tipo === 'passo' ? rota.id : passoDaTela(rota.id);
   // endereço de um passo que o perfil escolhido não vê: volta para a jornada completa, nunca para uma tela sem saída
-  if (!passoNoCaminho(S.passoAtual)) { S.perfil = TODOS; avisar(`Este passo é de outro perfil. O Caminho mostra a ${P.jornada.toLowerCase()}.`); }
+  if (!passoNoCaminho(S.passoAtual)) { trocarPerfil(TODOS); avisar(`Este passo é de outro perfil. O Caminho mostra a ${P.jornada.toLowerCase()}.`); }
   if (mudouRota(anterior, rota)) S.estadoTela = 'normal';
   if (!opcoes.doQuadro) prepararQuadro();
   const n = telaDaRota();
@@ -249,7 +268,7 @@ function aplicarRota(rota, opcoes = {}) {
 const mudouRota = (a, b) => !a || a.tipo !== b.tipo || a.id !== b.id;
 // O passo de uma tela: o atual, se já é dela; senão o primeiro que o perfil vê.
 function passoDaTela(n) {
-  if (passoPorId.get(S.passoAtual).tela === n && passoNoCaminho(S.passoAtual)) return S.passoAtual;
+  if (passoPorId.get(S.passoAtual)?.tela === n && passoNoCaminho(S.passoAtual)) return S.passoAtual;
   const l = ORDEM_PASSOS.filter((id) => passoPorId.get(id).tela === n);
   return l.find((id) => passoNoCaminho(id)) || l[0];
 }

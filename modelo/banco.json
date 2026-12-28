@@ -2,13 +2,18 @@
  "regras_gerais": [
   "O banco confere o perfil em todo pedido. A tela só mostra o que o banco devolve.",
   "Na rede, nas listas e na ficha, a Liderança e o perfil preso à região só recebem pessoas da própria área.",
-  "No Histórico desses perfis, a ação continua. No lugar de quem está fora vai o aviso pessoa fora da sua área.",
+  "No Histórico desses perfis, a ação continua. No lugar de quem está fora aparece Pessoa de fora da sua área.",
   "O banco recusa registrar contato por mensagem com quem não autorizou mensagens.",
+  "O contato com o resultado Pediu para sair retira a autorização de mensagens na mesma gravação. Só a própria pessoa volta a autorizar.",
   "O Histórico só aceita linha nova. Ninguém muda nem apaga.",
   "O CPF fica cifrado. A senha e o código da sessão ficam só embaralhados.",
   "A origem de quem abre o convite fica só em código, nunca o endereço de internet.",
   "Cada envio leva uma chave única. Repetir o envio não grava 2 vezes.",
-  "Dado fora da regra não é gravado. A tela diz a regra, nunca o texto técnico do banco."
+  "Dado fora da regra não é gravado. A tela diz a regra, nunca o texto técnico do banco.",
+  {
+   "so_com_gastos": true,
+   "texto": "Só o Acesso total dá a permissão de gastos. O banco não manda nada sobre gastos a quem não tem a permissão."
+  }
  ],
  "grupos": [
   {
@@ -48,9 +53,17 @@
   {
    "nome": "municipio",
    "grupo": "referencia",
-   "para_que": "Os 5.571 municípios, com código do IBGE e população: Censo 2022 em 5.568 e estimativa de 2025 em 3 de Mato Grosso.",
+   "para_que": "Os 5.571 municípios, com código do IBGE e a população da base em uso.",
    "campos": "cod_ibge, nome, uf, populacao, regiao_imediata, regiao_intermediaria",
    "le": "Todas as telas que usam a lista",
+   "grava": "Carga da equipe técnica"
+  },
+  {
+   "nome": "populacao_base",
+   "grupo": "referencia",
+   "para_que": "O ano e a fonte da população em uso: IBGE, estimativa para 2026. São 214.211.951 pessoas nos 5.571 municípios. A troca de ano leva 1 comando.",
+   "campos": "ano, publicada_em, fonte, endereco, municipios, soma",
+   "le": "Mapa",
    "grava": "Carga da equipe técnica"
   },
   {
@@ -82,7 +95,7 @@
    "grupo": "referencia",
    "para_que": "As 21 áreas de atuação que a pessoa pode escolher.",
    "campos": "chave, nome, ordem",
-   "le": "Convite e ficha da pessoa",
+   "le": "Convite, filtro da Rede, ficha e planilhas",
    "grava": "Carga da equipe técnica"
   },
   {
@@ -90,7 +103,7 @@
    "grupo": "referencia",
    "para_que": "Os 5 jeitos de a pessoa ter chegado.",
    "campos": "chave, nome",
-   "le": "Ficha da pessoa",
+   "le": "Convites e ficha da pessoa",
    "grava": "Carga da equipe técnica"
   },
   {
@@ -107,7 +120,8 @@
    "para_que": "Os 9 tipos de gasto.",
    "campos": "chave, nome, ordem",
    "le": "Gastos",
-   "grava": "Carga da equipe técnica"
+   "grava": "Carga da equipe técnica",
+   "so_com_gastos": true
   },
   {
    "nome": "palavra_reservada",
@@ -201,7 +215,7 @@
    "nome": "campanha",
    "grupo": "acesso",
    "para_que": "As candidaturas, com nome, cargo, lugar, meta e texto do convite.",
-   "campos": "nome, nome_urna, cargo, ufs, municipio_cod, slug, meta_pessoas, meta_ate, convite_texto, campos_cadastro, situacao",
+   "campos": "nome, nome_urna, cargo, eleicao_ano, ufs, municipio_cod, slug, meta_pessoas, meta_ate, convite_texto, campos_cadastro, situacao",
    "le": "A equipe, conforme o perfil",
    "grava": "A organização e a coordenação"
   },
@@ -217,9 +231,12 @@
    "nome": "perfil",
    "grupo": "acesso",
    "para_que": "O que cada perfil abre e pode fazer.",
-   "campos": "nome, tipo, destinos, ver_dados_pessoais, editar, financeiro, so_propria_rede, preso_a_regiao, fixo",
+   "campos": "nome, tipo, destinos, ver_dados_pessoais, editar, so_propria_rede, preso_a_regiao, fixo",
    "le": "A equipe e o próprio banco, em cada pedido",
-   "grava": "Quem cuida da equipe"
+   "grava": "Quem cuida da equipe",
+   "com_gastos": {
+    "campos": "nome, tipo, destinos, ver_dados_pessoais, editar, financeiro, so_propria_rede, preso_a_regiao, fixo"
+   }
   },
   {
    "nome": "membro",
@@ -249,7 +266,7 @@
    "nome": "pessoa",
    "grupo": "pessoas",
    "para_que": "As pessoas da rede e quem trouxe cada uma. O CPF fica cifrado.",
-   "campos": "nome, nome_exibicao, celular_e164, celular_confirmado_em, email, cpf_cifrado, nascimento, segmento, municipio_cod, papel, indicado_por, nivel, fonte_inicial, entrada_em",
+   "campos": "nome, nome_exibicao, celular_e164, celular_confirmado_em, email, cpf_cifrado, cep, segmento, municipio_cod, canal, papel, indicado_por, nivel, fonte_inicial, entrada_em",
    "le": "A equipe, conforme o perfil. Sem dado pessoal, o nome não sai do banco",
    "grava": "O convite e a equipe"
   },
@@ -267,7 +284,7 @@
    "para_que": "Cada autorização dada, com a versão do texto e a data. A de mensagens decide quem pode ser chamado.",
    "campos": "pessoa_id, tipo, termo_versao, aceito_em, link_slug, revogado_em",
    "le": "Hoje, a Rede, a ficha e as planilhas de pessoas",
-   "grava": "O convite e Meus dados"
+   "grava": "O convite, Meus dados e o contato com o resultado Pediu para sair"
   },
   {
    "nome": "contato_feito",
@@ -305,7 +322,7 @@
    "nome": "regiao",
    "grupo": "operacao",
    "para_que": "As regiões criadas pela candidatura.",
-   "campos": "nome, nivel, pai, cor",
+   "campos": "nome, nivel, pai",
    "le": "A equipe, conforme o perfil",
    "grava": "Coordenação"
   },
@@ -330,16 +347,18 @@
    "grupo": "operacao",
    "para_que": "Cada gasto combinado, quem aprovou e se já foi lançado na prestação de contas.",
    "campos": "pessoa_id, tipo_gasto, valor_combinado, registrado_por, aprovado_por, aprovado_em, lancado_spce",
-   "le": "Quem vê dinheiro",
-   "grava": "Quem vê dinheiro"
+   "le": "Quem tem a permissão de gastos",
+   "grava": "Quem tem a permissão de gastos",
+   "so_com_gastos": true
   },
   {
    "nome": "pagamento",
    "grupo": "operacao",
    "para_que": "Cada pagamento de um gasto.",
    "campos": "gasto_id, data, valor, forma, registrado_por",
-   "le": "Quem vê dinheiro",
-   "grava": "Quem vê dinheiro"
+   "le": "Quem tem a permissão de gastos",
+   "grava": "Quem tem a permissão de gastos",
+   "so_com_gastos": true
   },
   {
    "nome": "aliado",

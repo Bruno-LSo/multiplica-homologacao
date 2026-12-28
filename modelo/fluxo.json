@@ -169,6 +169,7 @@
    "nome": "A pessoa pede para sair",
    "passos": [
     "meus-dados",
+    "parar-mensagens",
     "prazo",
     "aviso-exclusao",
     "atender",
@@ -177,13 +178,16 @@
   },
   {
    "id": "votos",
-   "nome": "Votos e gastos",
+   "nome": "Votos",
    "passos": [
     "aliados",
     "cenarios",
     "conta-votos",
     "gastos"
-   ]
+   ],
+   "com_gastos": {
+    "nome": "Votos e gastos"
+   }
   },
   {
    "id": "planilhas",
@@ -782,11 +786,12 @@
    "grava": [
     "municipio",
     "uf",
-    "ddd"
+    "ddd",
+    "populacao_base"
    ],
    "por_tras": {
     "fora": "Municípios e população do IBGE",
-    "banco": "5.571 municípios guardados",
+    "banco": "5.571 municípios, com a população de 2026",
     "tela": "A cidade é escolhida na lista"
    },
    "perfis": [
@@ -796,11 +801,11 @@
    ],
    "percebe_em": 13,
    "explicacao": {
-    "o_que_faz": "A lista de estados e municípios vem do IBGE e fica guardada no banco. A tela não consulta o IBGE a cada uso. A população é a do Censo 2022. Em 3 municípios de Mato Grosso, é a estimativa de 2025.",
-    "quando_roda": "Quando a lista é carregada ou atualizada pela equipe técnica.",
+    "o_que_faz": "A lista de estados e municípios vem do IBGE e fica guardada no banco. A tela não consulta o IBGE a cada uso. A população é a estimativa do IBGE para 2026, em todos os municípios. O ano e a fonte ficam numa tabela, e as telas leem dali.",
+    "quando_roda": "Quando o IBGE publica um ano novo. A equipe técnica troca a base com 1 comando.",
     "o_que_le": "O arquivo oficial do IBGE.",
-    "o_que_grava": "O código, o nome, o estado e a população de cada município.",
-    "se_falhar": "Vale a lista que já está guardada."
+    "o_que_grava": "O código, o nome, o estado e a população de cada município. À parte, o ano, a fonte e a soma da população.",
+    "se_falhar": "Vale a base que já está guardada."
    }
   },
   {
@@ -885,9 +890,12 @@
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Nome de 3 a 40 caracteres. Limita telas, dados e dinheiro",
+    "regras": "Nome de 3 a 40 caracteres. Limita telas e dados",
     "banco": "Grava as permissões do perfil",
-    "tela": "Cada pessoa vê só o que é da área dela"
+    "tela": "Cada pessoa vê só o que é da área dela",
+    "com_gastos": {
+     "regras": "Limita telas e dados. Só o Acesso total dá gastos"
+    }
    },
    "perfis": [
     "organizacao",
@@ -928,7 +936,7 @@
     "regras": "Mostra só o que a organização escolheu",
     "banco": "Conta a visita do dia",
     "avisos": "O convite chega pelo WhatsApp de quem chamou",
-    "tela": "Mostra quem chamou e 3 campos"
+    "tela": "Mostra quem chamou, o ano da eleição e 3 campos"
    },
    "perfis": [
     "convidado"
@@ -976,7 +984,7 @@
   },
   {
    "id": "cep",
-   "nome": "Endereço preenchido pelo CEP",
+   "nome": "Cidade achada pelo CEP",
    "faixa": "fora",
    "col": 17,
    "tipo": "integracao",
@@ -986,19 +994,19 @@
    "grava": [],
    "por_tras": {
     "fora": "Consulta pública de CEP",
-    "regras": "Só completa o endereço, que é opcional",
-    "tela": "Rua, bairro e cidade aparecem sozinhos"
+    "regras": "O CEP é opcional e só serve para achar a cidade",
+    "tela": "A cidade aparece preenchida"
    },
    "perfis": [
     "convidado"
    ],
    "percebe_em": 17,
    "explicacao": {
-    "o_que_faz": "A pessoa digita o CEP e o endereço aparece preenchido. Só acontece em Mais sobre você, que é opcional.",
+    "o_que_faz": "A pessoa digita o CEP e a cidade aparece preenchida. O convite não pede rua, número, complemento nem bairro.",
     "quando_roda": "Quando o CEP tem 8 números.",
     "o_que_le": "O CEP digitado.",
-    "o_que_grava": "Nada. O endereço só é gravado com o cadastro.",
-    "se_falhar": "A pessoa preenche o endereço à mão. O cadastro continua."
+    "o_que_grava": "Nada neste passo. O CEP só fica guardado se a candidatura ligou esse campo em Ajustes.",
+    "se_falhar": "A pessoa escolhe a cidade na lista. O cadastro continua."
    }
   },
   {
@@ -1017,7 +1025,7 @@
    ],
    "grava": [],
    "por_tras": {
-    "regras": "Arruma nome, celular, e-mail e data",
+    "regras": "Arruma nome, celular e e-mail. Confere a idade mínima",
     "banco": "Confere tudo de novo antes de gravar",
     "tela": "Mostra como fica gravado"
    },
@@ -1027,7 +1035,7 @@
    ],
    "percebe_em": 17,
    "explicacao": {
-    "o_que_faz": "O nome ganha as maiúsculas certas. O celular vira número com país e DDD. A cidade vem sempre da lista oficial.",
+    "o_que_faz": "O nome ganha as maiúsculas certas. O celular vira número com país e DDD. A cidade vem sempre da lista oficial. Se a candidatura pede, a pessoa declara que tem 16 anos ou mais. A declaração não é guardada.",
     "quando_roda": "Enquanto a pessoa digita e, de novo, no banco, antes de gravar.",
     "o_que_le": "O que a pessoa digitou e as listas oficiais.",
     "o_que_grava": "Nada. O dado só entra depois de conferido.",
@@ -1105,7 +1113,7 @@
    ],
    "percebe_em": 17,
    "explicacao": {
-    "o_que_faz": "Cada autorização vira um registro próprio: guardar o cadastro e receber mensagens. O registro diz qual texto a pessoa leu. Só quem autorizou mensagens é chamado por mensagem.",
+    "o_que_faz": "Cada autorização vira um registro próprio: guardar o cadastro e receber mensagens. O registro diz qual texto a pessoa leu. Só quem autorizou mensagens é chamado por mensagem. Quem saiu das mensagens só volta por ato próprio: abre o convite de novo, com o mesmo celular e o mesmo primeiro nome.",
     "quando_roda": "No mesmo envio do cadastro.",
     "o_que_le": "O texto em vigor de cada finalidade.",
     "o_que_grava": "A finalidade, a versão do texto, a data e o convite de origem.",
@@ -1230,7 +1238,8 @@
    "grava": [
     "pessoa",
     "contato_feito",
-    "auditoria"
+    "auditoria",
+    "consentimento"
    ],
    "por_tras": {
     "regras": "Filtros nas 3 visões. Mensagem, só a quem autorizou",
@@ -1292,11 +1301,12 @@
     "pessoa",
     "municipio",
     "regiao",
-    "regiao_municipio"
+    "regiao_municipio",
+    "populacao_base"
    ],
    "grava": [],
    "por_tras": {
-    "regras": "4 medidas, com a cor mais forte no maior valor",
+    "regras": "4 medidas. A população traz o ano e a fonte",
     "banco": "Soma as pessoas por município",
     "tela": "O toque no município liga o filtro"
    },
@@ -1306,7 +1316,8 @@
    ],
    "funcoes": [
     "mapa_dados",
-    "regiao_listar"
+    "regiao_listar",
+    "populacao_listar"
    ]
   },
   {
@@ -1329,7 +1340,7 @@
    ],
    "por_tras": {
     "regras": "Confere o nome, o dono e o prazo",
-    "banco": "Guarda visitas e cadastros por dia",
+    "banco": "Guarda as visitas e as entradas, por link e por QR",
     "avisos": "Mensagem pronta para o WhatsApp",
     "tela": "Mostra cada convite com os números"
    },
@@ -1545,6 +1556,44 @@
    ],
    "funcoes": [
     "titular_pedir"
+   ]
+  },
+  {
+   "id": "parar-mensagens",
+   "nome": "Autorização de mensagens retirada",
+   "faixa": "banco",
+   "col": 29,
+   "tipo": "tabela",
+   "tela": null,
+   "capitulo": "exclusao",
+   "le": [
+    "pessoa"
+   ],
+   "grava": [
+    "contato_feito",
+    "consentimento",
+    "auditoria"
+   ],
+   "por_tras": {
+    "regras": "Só a própria pessoa volta a autorizar, pelo convite",
+    "banco": "Grava o contato e retira a autorização juntos",
+    "tela": "A ficha perde os botões de mensagem"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca",
+    "apoiador"
+   ],
+   "percebe_em": 21,
+   "explicacao": {
+    "o_que_faz": "A pessoa pede para parar as mensagens em Meus dados, ou diz isso a quem fala com ela. No 2º caso, a equipe registra o contato com o resultado Pediu para sair. Nos 2 casos, a autorização de mensagens sai na mesma gravação.",
+    "quando_roda": "Quando a pessoa envia o pedido ou quando a equipe registra o contato.",
+    "o_que_le": "O cadastro da pessoa e a autorização em vigor.",
+    "o_que_grava": "O contato e a data em que a autorização foi retirada.",
+    "se_falhar": "O contato e a retirada entram juntos ou não entram. A tela avisa e a pessoa repete a ação."
+   },
+   "funcoes": [
+    "pessoa_acao"
    ]
   },
   {
@@ -1814,7 +1863,8 @@
     "gasto_aprovar",
     "gasto_mudar",
     "pagamento_incluir"
-   ]
+   ],
+   "so_com_gastos": true
   },
   {
    "id": "planilhas",
@@ -1905,7 +1955,10 @@
    "por_tras": {
     "regras": "Sem senha e sem o nome de quem está fora da área",
     "banco": "Lê o registro do mais novo ao mais antigo",
-    "tela": "Filtra por ação, tipo e período"
+    "tela": "Filtra por ação, tipo e período",
+    "com_gastos": {
+     "regras": "Sem senha. Ação de gasto, só para quem tem a permissão"
+    }
    },
    "perfis": [
     "organizacao",
@@ -2219,6 +2272,10 @@
   ],
   [
    "meus-dados",
+   "parar-mensagens"
+  ],
+  [
+   "parar-mensagens",
    "prazo"
   ],
   [
@@ -2308,6 +2365,10 @@
   [
    "trocar-senha",
    "entrar"
+  ],
+  [
+   "lista",
+   "parar-mensagens"
   ]
  ]
 }
