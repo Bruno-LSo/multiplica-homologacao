@@ -5,8 +5,6 @@ import { quadro, navegar, contar, contarRota, __endereco } from './ambiente.js';
 
 const PAGINAS = { app: () => import('@web/app.js'), entrar: () => import('@web/entrar.js'), convite: () => import('@web/convite.js'), 'sem-conexao': () => import('@web/sem-conexao.js') };
 const raiz = document.documentElement;
-// A transição de vista dentro de um quadro derruba a página no Chromium (visto em 4 de 8 aberturas). A web da MultipliqueAi já troca a tela direto quando ela não existe.
-delete Document.prototype.startViewTransition;
 const parametros = new URLSearchParams(window.location.search);
 
 // Estado pedido pela página de homologação: o gancho de teste do modo exemplo faz falhar o que as telas leem.
