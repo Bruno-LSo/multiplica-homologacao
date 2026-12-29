@@ -78,6 +78,8 @@ const folga = (pl) => (pl.id === 'web' || window.innerWidth < 340 ? 0 : FOLGA_FO
 function encaixar(plats, boxW, boxH, gap = 12, desktop = false) {
   const legenda = plats.length > 1 ? LEGENDA_MOLDURA : 0;
   if (!plats.length) return { itens: [], w: boxW, h: boxH, cartao: true };
+  // o Computador sozinho é a janela do navegador do tamanho da mesa, na escala 1: em tela grande, a letra e o conteúdo crescem pelo próprio produto
+  if (plats.length === 1 && plats[0].id === 'web') return { itens: [{ id: 'web', s: 1, w: Math.floor(boxW), h: Math.floor(boxH), ow: Math.floor(boxW), oh: Math.floor(boxH), estreita: boxW < WEB_DESKTOP }], w: boxW, h: boxH, cartao: false };
   const altUtil = boxH - legenda;
   const gaps = gap * (plats.length - 1) + plats.reduce((s, p) => s + folga(p), 0);
   const minima = (p) => (desktop && p.id === 'web' ? WEB_DESKTOP : p.minima);

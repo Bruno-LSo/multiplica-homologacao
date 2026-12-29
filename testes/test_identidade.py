@@ -114,6 +114,21 @@ def test_holdup_so_na_linha_de_autoria():
     assert 'holdup' not in js.lower()
 
 
+def test_visual_do_produto_descrito_uma_vez():
+    R = IDENT['produto']
+    assert [m['altura'] for m in R['material']] == ['Superfície', 'Elevada', 'Janela']
+    assert R['miolo'] and R['efeitos_regras'] and R['efeitos']
+    # a aba lê do modelo: nenhuma frase do bloco está escrita no código
+    codigo = (RAIZ / 'src' / 'app' / 'tecnica.js').read_text(encoding='utf-8')
+    frases = R['material_regras'] + R['miolo'] + R['efeitos_regras'] + [e for e, _ in R['efeitos']]
+    assert [f for f in frases if f in codigo] == []
+
+
+def test_vidro_so_dentro_da_moldura():
+    # a página mantém a identidade dela: nada do material do produto no estilo da página
+    assert not re.search(r'fundo-vivo|--letra\b', CSS)
+
+
 def test_molduras_neutras():
     # a moldura do aparelho usa a cor neutra, nunca o acento
     regras = re.findall(r'\.moldura-(?:ios|android|web)[^{]*\{([^}]*)\}', CSS)

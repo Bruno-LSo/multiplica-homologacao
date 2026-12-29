@@ -85,14 +85,21 @@ function tecIdentidade() {
   const amostra = (v) => `<span class="amostra-cor" style="background:${esc(v)}" aria-hidden="true"></span><code>${esc(v)}</code>`;
   const cores = I.cores.map((c) => `<tr><td data-rotulo="Papel">${esc(c.papel)}</td><td data-rotulo="Variável"><code>${esc(c.var)}</code></td><td data-rotulo="Claro" class="tabular">${amostra(c.claro)}</td><td data-rotulo="Escuro" class="tabular">${amostra(c.escuro)}</td></tr>`).join('');
   const simbolo = [16, 32, 64].map((s) => `<span class="marca-simbolo" style="width:${s}px;height:${s}px" aria-hidden="true"></span>`).join('');
+  const R = I.produto, itens = (l) => `<ul class="lista-marcada">${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  const doProduto = `<section class="tec-grupo"><h3>Nas telas do produto: vidro em 3 alturas</h3><p>${esc(R.apresentacao)} ${esc(R.material_texto)}</p>
+      <table class="tabela tabela-lista"><thead><tr><th scope="col">Altura</th><th scope="col">Onde</th><th scope="col">O que tem</th></tr></thead><tbody>${R.material.map((x) => `<tr><th scope="row">${esc(x.altura)}</th><td data-rotulo="Onde">${esc(x.onde)}</td><td data-rotulo="Tem">${esc(x.tem)}</td></tr>`).join('')}</tbody></table>${itens(R.material_regras)}</section>
+    <section class="tec-grupo"><h3>Nas telas do produto: só o miolo rola</h3>${itens(R.miolo)}</section>
+    <section class="tec-grupo"><h3>Nas telas do produto: efeitos</h3>${itens(R.efeitos_regras)}
+      <table class="tabela tabela-lista"><thead><tr><th scope="col">Efeito</th><th scope="col">Quando</th></tr></thead><tbody>${R.efeitos.map(([e, q]) => `<tr><th scope="row">${esc(e)}</th><td data-rotulo="Quando">${esc(q)}</td></tr>`).join('')}</tbody></table></section>`;
   return `<section class="tec-grupo"><h3>Caráter</h3><p>${esc(I.carater)} ${esc(I.origem)}</p></section>
     <section class="tec-grupo"><h3>Símbolo e logo</h3><div class="ident-simbolo"><div class="ident-simbolo-amostra">${simbolo}<span class="marca-logo" role="img" aria-label="Logo ${esc(I.nome)}, ao lado"></span><span class="marca-logo empilhada" role="img" aria-label="Logo ${esc(I.nome)}, empilhada"></span></div><p>${esc(I.simbolo)} ${esc(I.logo)}</p></div></section>
-    <section class="tec-grupo"><h3>Cores, nos 2 temas</h3><table class="tabela tabela-lista ident-cores"><thead><tr><th scope="col">Papel</th><th scope="col">Variável</th><th scope="col">Tema claro</th><th scope="col">Tema escuro</th></tr></thead><tbody>${cores}</tbody></table></section>
+    <section class="tec-grupo"><h3>Cores da página, nos 2 temas</h3><table class="tabela tabela-lista ident-cores"><thead><tr><th scope="col">Papel</th><th scope="col">Variável</th><th scope="col">Tema claro</th><th scope="col">Tema escuro</th></tr></thead><tbody>${cores}</tbody></table></section>
     <section class="tec-grupo"><h3>Fonte</h3><p><b>${esc(I.fonte.familia)}</b>, licença ${esc(I.fonte.licenca)}. Pesos ${I.fonte.pesos.join(', ')}. ${esc(I.fonte.numeros)}</p>
       <p class="ident-pesos">${I.fonte.pesos.map((w) => `<span style="font-weight:${w}">160 pessoas na rede, 80,0% da meta (${w})</span>`).join('')}</p>
       <ul class="lista-marcada">${I.tamanhos.map((x) => `<li>${esc(x.uso)}: ${esc(x.px)} px</li>`).join('')}</ul></section>
-    <section class="tec-grupo"><h3>Forma</h3><p>${esc(I.forma)}</p><ul class="lista-marcada">${I.comuns.map((c) => `<li><code>${esc(c.var)}</code>: ${esc(c.valor)}. ${esc(c.papel)}.</li>`).join('')}</ul></section>
-    <section class="tec-grupo"><h3>Efeitos</h3><ul class="lista-marcada">${I.efeitos.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>`;
+    <section class="tec-grupo"><h3>Forma da página</h3><p>${esc(I.forma)}</p><ul class="lista-marcada">${I.comuns.map((c) => `<li><code>${esc(c.var)}</code>: ${esc(c.valor)}. ${esc(c.papel)}.</li>`).join('')}</ul></section>
+    <section class="tec-grupo"><h3>Efeitos da página</h3><ul class="lista-marcada">${I.efeitos.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></section>
+    ${doProduto}`;
 }
 ACOES['lista-telas'] = () => abrirJanela({ titulo: 'Lista de telas', largura: 'larga', view: listaTelasView });
 function listaTelasView() {

@@ -222,10 +222,12 @@ function expansaoRedimensionar() {
     ${E.naoCabe ? '<span class="seg-nota">As 3 não cabem com leitura boa nesta janela. Escolha o aparelho no seletor.</span>' : ''}`; restaurarFoco(f); };
   // a barra entra antes da medida: a altura dela tira espaço do palco; se a nota aparece ou some, mede de novo
   barra();
-  let r = $('#expansao-palco').getBoundingClientRect();
+  // medida sem a escala do movimento de abrir a janela
+  const caixa = () => ({ width: $('#expansao-palco').clientWidth, height: $('#expansao-palco').clientHeight });
+  let r = caixa();
   const antes = E.naoCabe;
   E.naoCabe = E.lado && !encaixar(P.plataformas, r.width - 8, r.height - 8, 12, true);
-  if (E.naoCabe !== antes) { barra(); r = $('#expansao-palco').getBoundingClientRect(); }
+  if (E.naoCabe !== antes) { barra(); r = caixa(); }
   const plats = platsExpansao();
   const borda = window.innerWidth < 340 ? 0 : 8;
   S._encExpansao = encaixar(plats, r.width - borda, r.height - borda, 12, plats.length > 1);

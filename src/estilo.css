@@ -598,7 +598,8 @@ legend { font-weight: 600; font-size: 13px; margin-bottom: 8px; padding: 0; }
 .fluxo-zoom { display: flex; align-items: center; gap: 8px; }
 .fluxo-zoom .zoom { min-width: 44px; text-align: center; }
 .expansao-barra:empty { display: none; }
-.expansao-palco { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; justify-content: center; }
+/* a mesma mesa neutra da página: a borda da moldura não some na janela */
+.expansao-palco { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; justify-content: center; background: var(--mesa); border-radius: var(--raio); }
 .expansao-palco .molduras { width: 100%; }
 .expansao-fluxo { flex: 1; min-height: 0; position: relative; display: flex; border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; container: fluxo / inline-size; }
 .expansao-fluxo .fluxo-caixa { flex: 1; }
