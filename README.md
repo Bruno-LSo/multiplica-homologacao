@@ -12,7 +12,7 @@ A página inteira cabe numa tela só, de 280 a 3.840 px de largura, em pé e dei
 
 - Topo: "Homologação da MultipliqueAi", a versão, a data, o perfil e "Mais" (parte técnica, lista de telas, meus comentários, guia e tema). O fim de "Mais" tem a linha de autoria.
 - CAMINHO: o uso do produto em 11 capítulos. Só o capítulo atual fica aberto. Cada passo mostra se tem tela ou se acontece sozinho, e a marca de aprovado, ajuste pedido ou comentado. "Anterior", "Próximo" e as setas do teclado andam na ordem do uso.
-- TELA DO PRODUTO: a linha do passo e a mesa com a moldura. O seletor de aparelho tem "Computador", "iPhone", "Android" e, quando as 3 cabem com leitura boa, "Lado a lado". O Computador sozinho ocupa a mesa inteira, na escala 1: em tela grande, a letra e o conteúdo crescem como no produto. Passo sem tela mostra um cartão: o que acontece, quando e o que a pessoa percebe.
+- TELA DO PRODUTO: a linha do passo e a mesa com a moldura. O seletor de aparelho tem "Computador", "iPhone", "Android" e, quando as 3 cabem com leitura boa, "Lado a lado". O Computador sozinho ocupa a mesa inteira, na escala 1: em tela grande, a letra e o conteúdo crescem como no produto. No celular, em janela muito baixa, as barras do aparelho saem da moldura, para o menu do produto caber inteiro. Passo sem tela mostra um cartão: o que acontece, quando e o que a pessoa percebe.
 - POR TRÁS DESTA TELA: 5 caixas, sempre na mesma ordem e cor (De fora, Regras, Banco, Avisos, Tela). A camada que não participa do passo fica apagada. Cada caixa abre a explicação, as tabelas e os passos vizinhos.
 - Mapa completo: o fluxograma inteiro, em janela. O texto de cada cartão encolhe e cresce junto com o cartão e nunca some. O máximo é 200%.
 - Janela única: nunca abre uma janela sobre outra. Ela fecha por "Fechar e voltar", pela tecla Esc, pelo clique fora e pelo Voltar do navegador.
@@ -121,7 +121,7 @@ A prova `mudancas14` usa o que mudou na versão 1.4: convite com CEP, idade e an
 
 A prova `mudancas15` usa o que mudou na versão 1.5: Esqueci a senha com o código, o aviso de e-mail nas 4 janelas da senha inicial, "Final do link" ao criar Frente, Partido, candidatura e convite, links e QR com o domínio do produto, prévia única, limites do e-mail e a logo.
 
-A prova `mudancas16` usa o que mudou na versão 1.6: vidro e fundo vivo nas 3 molduras e nos 2 temas, nenhuma animação com "reduzir movimento", botão Filtros no celular em 6 telas, Incluir acesso com todos os perfis do lugar, link pronto no alto do passo 3, botões presos no pé da janela, nome de perfil repetido, Sair sem aviso, e a moldura cheia em 1.920 e 3.840 px. O filtro é aparelho, pedaço e tema, como `mudancas16:ios/filtros/claro`.
+A prova `mudancas16` usa o que mudou na versão 1.6: vidro e fundo vivo nas 3 molduras e nos 2 temas, nenhuma animação com "reduzir movimento", botão Filtros no celular em 6 telas, Incluir acesso com todos os perfis do lugar, link pronto no alto do passo 3, botões presos no pé da janela, nome de perfil repetido, Sair sem aviso, a moldura cheia em 1.920 e 3.840 px, e o menu inteiro em janela muito baixa. O filtro é aparelho, pedaço e tema, como `mudancas16:ios/filtros/claro`.
 
 A prova `estados` exige o quadro padrão. Estado com forma própria está em `estado_proprio`, em `modelo/telas.json`, com o motivo e o elemento que a prova procura.
 
