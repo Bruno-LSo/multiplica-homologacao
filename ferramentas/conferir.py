@@ -1502,7 +1502,8 @@ COM_FILTROS = {6: 'plataforma', 21: 'coordenacao', 22: 'coordenacao', 23: 'coord
 
 def mudancas16(b, con, filtro):
     """Filtro: aparelho, pedaço e tema, como ios/filtros/claro. Pedaços: vidro, filtros, acesso, link, nome, sair e textos.
-    O aparelho larga abre a página em 1920 e em 3840 px: a moldura cheia, a letra que cresce e "Ampliar a tela"."""
+    O aparelho larga abre a página em 1920 e em 3840 px: a moldura cheia, a letra que cresce e "Ampliar a tela".
+    O aparelho baixa abre o celular em janela muito baixa: o menu inteiro e miolo para rolar."""
     pv = Prova('mudancas16')
     aparelho, pedaco, so_tema = (filtro.split('/') + ['', ''])[:3]
     temas = [x for x in TEMAS if so_tema in ('', x)]
@@ -1654,6 +1655,27 @@ def mudancas16(b, con, filtro):
                 foto(pg, f'v16-{plat}-{tema}-identidade')
         ctx.close()
         print('  ', plat, d)
+    # janela muito baixa: o menu do produto cabe inteiro na moldura do celular e sobra miolo para rolar
+    for (w, h) in [(280, 480), (360, 640), (844, 390)]:
+        if aparelho not in ('', 'baixa'):
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        d = pv.dados[f'{w}x{h}'] = {'casos': 0}
+        for tema in temas:
+            for plat in ('ios', 'android'):
+                for n in (21, 15):
+                    con.onde = f'mudancas16 baixa {w}x{h} {plat} {n} {tema}'
+                    abrir(pg, f'tela-{n}', {'tema': tema, 'plataforma': plat})
+                    pg.wait_for_timeout(500)
+                    r = pg.evaluate("""() => { const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, H = d.defaultView.innerHeight;
+                      const barra = [...d.querySelectorAll('nav')].filter((e) => e.checkVisibility() && !e.closest('.conteudo')).map((e) => e.getBoundingClientRect().bottom), m = d.querySelector('.conteudo');
+                      return { alto: H, menu: barra.length ? Math.max(...barra) : null, miolo: m.clientHeight }; }""")
+                    d['casos'] += 1
+                    d[f'{plat} {n}'] = r
+                    pv.conferir(r['menu'] is not None and r['menu'] <= r['alto'] + 1 and r['miolo'] >= 48, f'{con.onde}: menu inteiro e miolo de 48 px (1 linha de toque) ou mais: {r}')
+                    foto(pg, f'v16-baixa-{w}-{plat}-{tema}-{n}')
+        ctx.close()
+        print('  ', f'{w}x{h}', d)
     for (w, h, letra) in [(1920, 1080, 16), (3840, 2160, 24)]:
         if aparelho not in ('', 'larga'):
             continue

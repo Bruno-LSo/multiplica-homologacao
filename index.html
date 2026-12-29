@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-tema="claro">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4ekMApUz8GYsDx3BdWhizm6cxyDWB4TLm5iEQLGp/o=' 'sha256-sSXEFoSJ4/NFlzUT22ILbG6Xgi4uUhE7bdOhcr2k3RM=' 'sha256-lG5zle4096m5TJ8edCKRillpSpp/g42BRtOWVC8ljp8=' 'sha256-Y4l43fF4cO9FZPF+WZ/v32zKbWn8SI1HKzHYq5AC2O0='; style-src 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-JR042ILblEaJ9/YutcevxzOwzulymqgoVMRmKcR3mPQ=' 'sha256-euQkh4dQgv8473K+wGoXAAR56MIi3TSGQHOcRYPmkto='; style-src-elem 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-JR042ILblEaJ9/YutcevxzOwzulymqgoVMRmKcR3mPQ=' 'sha256-euQkh4dQgv8473K+wGoXAAR56MIi3TSGQHOcRYPmkto='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://jhfqcuabjbcxxftuqnpi.supabase.co; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o4ekMApUz8GYsDx3BdWhizm6cxyDWB4TLm5iEQLGp/o=' 'sha256-sSXEFoSJ4/NFlzUT22ILbG6Xgi4uUhE7bdOhcr2k3RM=' 'sha256-pbX/cidhQJcjcizDPVJ8i5mxPAA7+9nxcaNq3tEwAww=' 'sha256-Y4l43fF4cO9FZPF+WZ/v32zKbWn8SI1HKzHYq5AC2O0='; style-src 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-/faHBX2V4XrqgtMYqBfj4etnEMU2nfyWJIxSQ42PDmY=' 'sha256-euQkh4dQgv8473K+wGoXAAR56MIi3TSGQHOcRYPmkto='; style-src-elem 'sha256-VpZ4SHy4yoGANu6SZ49WWxb11hcmmOcIBRslVjTs3d8=' 'sha256-/faHBX2V4XrqgtMYqBfj4etnEMU2nfyWJIxSQ42PDmY=' 'sha256-euQkh4dQgv8473K+wGoXAAR56MIi3TSGQHOcRYPmkto='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://jhfqcuabjbcxxftuqnpi.supabase.co; frame-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -438,6 +438,8 @@ body[data-modo="estreito"] .pt-curto, body[data-modo="deitado"] .pt-curto { disp
 .sistema-base { flex: none; display: flex; align-items: center; justify-content: center; background: var(--superficie); }
 .ios-base { height: 26px; } .indicador { width: 134px; height: 5px; border-radius: 3px; background: var(--texto); }
 .android-base { height: 40px; gap: 64px; }
+.moldura.baixa .sistema-topo, .moldura.baixa .sistema-base { display: none; }
+.moldura.baixa { border-radius: 24px; }
 .nav-tri { width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 13px solid var(--texto-suave); }
 .nav-circ { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--texto-suave); }
 .nav-quad { width: 14px; height: 14px; border-radius: 3px; border: 2px solid var(--texto-suave); }
@@ -2480,6 +2482,8 @@ function aplicarEncaixe(raiz, enc) {
     mold.style.transform = `scale(${it.s})`;
     mold.style.setProperty('--s', it.s);
     mold.classList.toggle('fina', it.w < 360);
+    // celular em janela muito baixa: as barras do aparelho saem, para o menu do produto caber inteiro
+    mold.classList.toggle('baixa', it.id !== 'web' && it.h < 320);
     const casca = $('.moldura-escala', fig);
     casca.style.width = Math.round(it.w * it.s) + 'px';
     casca.style.height = Math.round(it.h * it.s) + 'px';

@@ -418,6 +418,8 @@ body[data-modo="estreito"] .pt-curto, body[data-modo="deitado"] .pt-curto { disp
 .sistema-base { flex: none; display: flex; align-items: center; justify-content: center; background: var(--superficie); }
 .ios-base { height: 26px; } .indicador { width: 134px; height: 5px; border-radius: 3px; background: var(--texto); }
 .android-base { height: 40px; gap: 64px; }
+.moldura.baixa .sistema-topo, .moldura.baixa .sistema-base { display: none; }
+.moldura.baixa { border-radius: 24px; }
 .nav-tri { width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 13px solid var(--texto-suave); }
 .nav-circ { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--texto-suave); }
 .nav-quad { width: 14px; height: 14px; border-radius: 3px; border: 2px solid var(--texto-suave); }

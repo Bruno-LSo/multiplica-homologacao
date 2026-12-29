@@ -175,6 +175,8 @@ function aplicarEncaixe(raiz, enc) {
     mold.style.transform = `scale(${it.s})`;
     mold.style.setProperty('--s', it.s);
     mold.classList.toggle('fina', it.w < 360);
+    // celular em janela muito baixa: as barras do aparelho saem, para o menu do produto caber inteiro
+    mold.classList.toggle('baixa', it.id !== 'web' && it.h < 320);
     const casca = $('.moldura-escala', fig);
     casca.style.width = Math.round(it.w * it.s) + 'px';
     casca.style.height = Math.round(it.h * it.s) + 'px';
