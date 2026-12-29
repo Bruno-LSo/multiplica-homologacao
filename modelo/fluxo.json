@@ -396,7 +396,7 @@
    ],
    "percebe_em": 35,
    "explicacao": {
-    "o_que_faz": "O sistema sorteia 6 números e manda ao e-mail do login. O código vale 15 minutos, 5 tentativas e 1 uso. Se a pessoa pede outro, só o último vale. Todo e-mail do sistema sai de uma função única do banco.",
+    "o_que_faz": "O sistema sorteia 6 números e manda ao e-mail do login. O código vale 15 minutos, 5 tentativas e 1 uso. Se a pessoa pede outro, só o último vale. Todo e-mail do sistema sai de uma função única do banco, até 80 por dia no total.",
     "quando_roda": "Quando a pessoa toca em Enviar código.",
     "o_que_le": "A conta e quantos e-mails saíram: até 3 por hora e 6 por dia para cada pessoa, e 80 por dia no total.",
     "o_que_grava": "O código embaralhado e 1 linha do envio. O registro não guarda o corpo, o código nem o e-mail aberto.",
