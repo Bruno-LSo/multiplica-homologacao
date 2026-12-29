@@ -323,7 +323,7 @@ def perfis(b, con, filtro):
                 pv.conferir(pg.locator('#palco .cartao-passo').is_visible(), f'{con.onde}: sem cartão')
             pv.conferir(pg.evaluate('S.perfil') == perfil, f'{con.onde}: o perfil mudou')
             prox = pg.locator('#caminho-pe [data-acao="passo-proximo"]')
-            if prox.is_disabled() or len(vistos) > 60:
+            if prox.is_disabled() or len(vistos) > len(ordem):
                 break
             prox.click()
             aguardar(pg, f"S.passoAtual !== '{passo}'")
@@ -438,7 +438,7 @@ def janelas(b, con, filtro):
             cont['tipos'] += 1
             if chave == 'expandir':
                 esperar_tela(pg)
-            c = pg.evaluate("(() => { const j = document.querySelector('.janela-caixa').getBoundingClientRect(); const k = document.getElementById('janela-corpo'); return { dentro: j.left >= 0 && j.top >= 0 && j.right <= innerWidth && j.bottom <= innerHeight, lado: k.scrollWidth > k.clientWidth + 1 }; })()")
+            c = pg.evaluate("(() => { const j = document.querySelector('.janela-caixa').getBoundingClientRect(); const k = document.getElementById('janela-corpo'); return { dentro: j.left >= 0 && j.top >= 0 && j.right <= innerWidth && j.bottom <= innerHeight, lado: [k, ...k.querySelectorAll('.tec-corpo')].some((e) => e.scrollWidth > e.clientWidth + 1) }; })()")
             pv.conferir(c['dentro'] and not c['lado'], f'{con.onde}: a janela sai da tela ou rola para o lado {c}')
             foto(pg, f'janela-{w}-{chave}')
             n = pg.locator(CLICAVEIS).count()
@@ -652,6 +652,7 @@ def navegacao(b, con, filtro):
     esperar_tela(pg)
     quadro('#expansao-palco').locator('body').press('Escape')
     aguardar(pg, "!document.getElementById('janela').open")
+    esperar_tela(pg)
     # tema passa para a tela sem recarregar
     vez = pg.evaluate('S.quadro.vez')
     pg.evaluate('ACOES.tema()')
@@ -1304,6 +1305,7 @@ def mudancas14(b, con, filtro):
 # ---------------------------------------------------------------------- o que mudou no produto na versão 1.5
 def mudancas15(b, con, filtro):
     """Filtro: aparelho, pedaço e tema, como web/senha/claro. Pedaços: senha, criar, equipe, links, previa e janelas."""
+    import cv2  # lê o QR como a câmera do celular
     pv = Prova('mudancas15')
     slug = next(c['slug'] for c in json.loads((RAIZ / 'produto' / 'dados.json').read_text(encoding='utf-8'))['exemplo']['base']['campanhas'] if c['id'] == 'c-renata')
     site = 'multipliqueai.com.br/'
@@ -1411,8 +1413,11 @@ def mudancas15(b, con, filtro):
                 caso('Convites: todo link sai com o domínio do produto', links and all(x.startswith(site) for x in links), links)
                 q.get_by_role('button', name=re.compile('^QR|Mostrar o QR|QR')).first.click()
                 jan.locator('svg, canvas, img').first.wait_for()
-                caso('QR: a janela diz o link com o domínio do produto', site in jan.inner_text(), jan.inner_text())
-                foto(pg, f'v15-{plat}-{tema}-qr')
+                parado(pg)
+                qr = f'v15-{plat}-{tema}-qr'
+                foto(pg, qr)
+                lido = cv2.QRCodeDetector().detectAndDecode(cv2.imread(str(FINAIS / f'{qr}.png')))[0]
+                caso('QR: a câmera lê o link com o domínio do produto', lido.startswith('https://' + site), lido)
                 q.locator('body').press('Escape')
                 pg.wait_for_timeout(400)
                 q.get_by_role('button', name='Criar convite').first.click()
@@ -1447,6 +1452,9 @@ def mudancas15(b, con, filtro):
                     parado(pg)
                     t = pg.inner_text('#janela-corpo')
                     caso(f'{aba}: o fornecedor do e-mail só no Ecossistema', ('Resend' in t) == (aba == 'ecossistema'))
+                    # o corpo da Parte técnica rola por dentro, então a medida é nele e no corpo da janela
+                    fora = pg.eval_on_selector_all('#janela-corpo, #janela-corpo .tec-corpo', "(l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => [e.className, e.scrollWidth, e.clientWidth])")
+                    caso(f'{aba}: nada cortado do lado', not fora, fora)
                     if aba == 'identidade':
                         logos = pg.eval_on_selector_all('#janela .marca-logo', "(l) => l.map((e) => [e.getBoundingClientRect().width, /^url\\(.data:image/.test(getComputedStyle(e).backgroundImage)])")
                         caso('identidade: as 2 logos à vista', len(logos) == 2 and all(x[0] > 100 and x[1] for x in logos), logos)
