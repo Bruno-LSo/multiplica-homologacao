@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15
+#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16
 #      (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
 #      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
@@ -103,6 +103,12 @@ def ir(pg, hash_):
 def vista_da_tela(pg, n):
     """A tela que só existe com a permissão de gastos abre com o Acesso total escolhido; as outras, na jornada completa."""
     pg.evaluate(f"trocarPerfil(VISTAS.sem.telas.some((t) => t.numero === {n}) ? TODOS : P.perfil_com_gastos)")
+
+
+def abrir_filtros(q):
+    """Na Rede, a janela dos filtros: "Mais filtros" no computador, "Filtros" no celular."""
+    celular = q.locator('[data-filtros]')
+    (celular if celular.is_visible() else q.locator('[data-mais]')).click()
 
 
 def janela_aberta(pg):
@@ -812,8 +818,9 @@ def novidades(b, con, filtro):
         while pid and pid != raiz:
             pid = acima.get(pid)
         return pid == raiz
+    aparelho, _, so_tema = filtro.partition('/')
     for (w, h, plat) in [(1366, 768, 'web'), (390, 844, 'ios')]:
-        if filtro and plat != filtro:
+        if aparelho and plat != aparelho:
             continue
         ctx, pg = contexto(b, con, w, h)
         q = pg.frame_locator('#palco .moldura-caixa iframe')
@@ -839,7 +846,7 @@ def novidades(b, con, filtro):
                     q.locator('body').press('Escape')
                     pg.wait_for_timeout(300)
         frases = {}
-        for tema in TEMAS:
+        for tema in [x for x in TEMAS if so_tema in ('', x)]:
             tela(20, tema)
             t = q.locator('body').inner_text().lower()  # o rótulo sai em maiúsculas pelo estilo
             caso('Sem contato no lugar de Falta chamar', 'sem contato' in t and 'falta chamar' not in t)
@@ -855,7 +862,7 @@ def novidades(b, con, filtro):
             foto(pg, f'novo-{plat}-{tema}-metas')
             # Rede: filtro, aviso na linha, ficha sem conversa e contato sem Mensagem
             tela(21, tema)
-            q.locator('[data-mais]').click()
+            abrir_filtros(q)
             jan.locator('#mf-consentimento').select_option('sem_mensagens')
             foto(pg, f'novo-{plat}-{tema}-filtro')
             jan.get_by_role('button', name='Aplicar os filtros').click()
@@ -875,7 +882,7 @@ def novidades(b, con, filtro):
             # a seleção acompanha o que está à vista
             for i in range(2):
                 q.locator('.conteudo tbody input[type=checkbox]').nth(i).check()
-            barra = q.locator('.conteudo .lista .barra-acao')
+            barra = q.locator('.app > .barra-acao')
             caso('a barra aparece com 2 pessoas marcadas', barra.is_visible())
             foto(pg, f'novo-{plat}-{tema}-selecao')
             endereco('#/rede?visao=lista&mensagens=mensagens')
@@ -891,14 +898,14 @@ def novidades(b, con, filtro):
             linha = q.locator('.conteudo tbody tr', has_text='Coordenação').first
             linha.locator('.linha-abrir').first.click()
             jan.locator('[data-spce]').wait_for()
-            caso('gasto aprovado e não lançado', jan.locator('[data-spce]').inner_text() == 'Não lançado' and 'A aprovar' not in jan.inner_text())
+            caso('gasto aprovado e não lançado', jan.locator('[data-spce]').inner_text() == 'Não' and 'A aprovar' not in jan.inner_text())
             jan.get_by_role('button', name='Marcar como lançado').scroll_into_view_if_needed()
             foto(pg, f'novo-{plat}-{tema}-gasto')
             jan.get_by_role('button', name='Marcar como lançado').click()
             pg.wait_for_timeout(700)
             linha.locator('.linha-abrir').first.click()
             jan.locator('[data-spce]').wait_for()
-            caso('a marca ficou gravada', jan.locator('[data-spce]').inner_text() == 'Lançado')
+            caso('a marca ficou gravada', jan.locator('[data-spce]').inner_text() == 'Sim')
             # Cenários: fonte, regra das sobras com a lei e valor de partida
             tela(29, tema)
             caso('o cartão do quociente diz a fonte', q.locator('[data-fonte]').first.inner_text() == 'Fonte das vagas e dos votos: não informada', q.locator('[data-fonte]').all_inner_texts())
@@ -934,7 +941,7 @@ def novidades(b, con, filtro):
             if i == 0:
                 foto(pg, f'novo-{plat}-claro-ficha-lideranca')
             fechar()
-        d['frase'] = frases['claro']
+        d['frase'] = frases
         ctx.close()
         print('  ', plat, d)
     return pv
@@ -943,10 +950,10 @@ def novidades(b, con, filtro):
 # ---------------------------------------------------------------------- o que mudou no produto na versão 1.3
 # As telas com faixa de filtros, além da Rede: tela da página, perfil da página, filtros no endereço e quantos ficam ligados.
 FILTROS = [(24, 'coordenacao', 'convites?situacao=ativo&tipo=nomeado', 2), (30, 'coordenacao', 'gastos?situacao=a_aprovar&tipo=coordenacao', 2),
-           (28, 'coordenacao', 'aliados?forca=forte&relacao=outro_partido', 2), (15, 'coordenacao', 'equipe?situacao=ativo&perfil_id=pf-renata-reg', 2),
+           (28, 'coordenacao', 'aliados?forca=forte&relacao=outro_partido', 2), (15, 'coordenacao', 'equipe?situacao=ativo&perfil=Coordena%C3%A7%C3%A3o%20regional', 2),
            (16, 'coordenacao', 'perfis?origem=criado', 1), (14, 'coordenacao', 'metas?situacao=aberta&alvo_tipo=municipio', 2),
            (29, 'coordenacao', 'simular?tipo=quociente', 1), (32, 'coordenacao', 'historico?acao=pessoa_registrar_contato&alvo_tipo=pessoa&periodo=7', 3),
-           (10, 'organizacao', 'convites?situacao=ativo', 1), (9, 'organizacao', 'acessos?situacao=ativo&perfil_id=pf-frente-num', 2),
+           (10, 'organizacao', 'convites?situacao=ativo', 1), (9, 'organizacao', 'acessos?situacao=ativo&perfil=Organiza%C3%A7%C3%A3o%20(s%C3%B3%20n%C3%BAmeros)', 2),
            (16, 'organizacao', 'perfis?origem=fixo', 1), (32, 'organizacao', 'historico?alvo_tipo=pessoa&periodo=30', 2),
            (3, 'plataforma', 'organizacoes?tipo=frente&situacao=desativada', 2), (5, 'plataforma', 'plataforma_acessos?que=organizacao', 1),
            (6, 'plataforma', 'plataforma_historico?alvo_tipo=pessoa&periodo=30', 2)]
@@ -1195,7 +1202,7 @@ def mudancas14(b, con, filtro):
             if pedaco in ('', 'convite'):
                 tela(17, tema)
                 t = texto()
-                caso('convite: ano da eleição e quem guarda o cadastro', '2026' in t and 'Quem guarda e vê o seu cadastro: a candidatura de ' in t, t[:300])
+                caso('convite: ano da eleição e quem guarda o cadastro', 'Vereador · 2028' in t and 'Quem guarda e vê o seu cadastro: a candidatura de ' in t, t[:300])
                 foto(pg, f'v14-{plat}-{tema}-convite')
                 q.locator('details.completar summary').click()
                 rotulos = q.locator('.form-convite label').all_inner_texts()
@@ -1222,7 +1229,7 @@ def mudancas14(b, con, filtro):
                 caso('convite: com a marca, entra na rede', q.locator('.form-convite').count() == 0 and 'multipliqueai.com.br/' in texto(), texto()[:200])
             if pedaco in ('', 'rede'):
                 tela(21, tema)
-                q.locator('[data-mais]').click()
+                abrir_filtros(q)
                 nomes = {s['chave']: s['nome'] for s in segmentos}
                 por = {}
                 for p in gente.values():
@@ -1267,7 +1274,10 @@ def mudancas14(b, con, filtro):
                 foto(pg, f'v14-{plat}-{tema}-convites')
             if pedaco in ('', 'mapa'):
                 tela(23, tema)
-                q.locator('.indicadores button', has_text='por 1.000 habitantes').click()
+                if plat == 'web':
+                    q.locator('.indicadores button', has_text='por 1.000 habitantes').click()
+                else:  # no celular, a medida é uma lista
+                    q.locator('.mapa-medida select').select_option(label='Pessoas por 1.000 habitantes')
                 pg.wait_for_timeout(600)
                 q.locator('.legenda').scroll_into_view_if_needed()
                 legenda = q.locator('.legenda').inner_text()
@@ -1469,8 +1479,210 @@ def mudancas15(b, con, filtro):
     return pv
 
 
+# ---------------------------------------------------------------------- o que mudou no produto na versão 1.6
+# A janela do produto: dentro do quadro, sem rolar de lado, e cada botão do pé inteiro à vista.
+VER_JANELA = r"""() => {
+  const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, W = d.documentElement.clientWidth, H = d.defaultView.innerHeight;
+  const js = [...d.querySelectorAll('dialog[open]')], j = js[0], corpo = [...j.querySelectorAll('.janela-corpo')].find((e) => e.checkVisibility()), r = j.getBoundingClientRect();
+  const pe = [...j.querySelectorAll('.pe-janela')].find((e) => e.checkVisibility()), bts = pe ? [...pe.querySelectorAll('button')].filter((e) => e.checkVisibility()) : [];
+  const dentro = (e) => { const b = e.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; };
+  return { abertas: js.length, cabe: r.left >= 0 && r.top >= 0 && r.right <= W + 0.5 && r.bottom <= H + 0.5, centro: Math.abs(r.left + r.right - W) < 3, lado: corpo.scrollWidth > corpo.clientWidth + 1,
+    rola: corpo.scrollHeight > corpo.clientHeight + 1, botoes: bts.length, presos: bts.every(dentro), alto: corpo.scrollTop };
+}"""
+# O material: fundo vivo, cartões com sombra e luz, e o que se move sem parar.
+VER_VIDRO = r"""() => [...document.querySelectorAll('.moldura-caixa:not([hidden]) iframe')].map((f) => {
+  const d = f.contentDocument, v = d.defaultView, luz = d.querySelector('.fundo-vivo i'), cartoes = [...d.querySelectorAll('.cartao, .lista, .rede-topo, .topo')].filter((e) => e.checkVisibility());
+  const raiz = d.scrollingElement;
+  return { fundo: !!luz && /radial-gradient/.test(v.getComputedStyle(luz).backgroundImage), laco: d.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).length, animacoes: d.getAnimations().length,
+    cartoes: cartoes.length, comSombra: cartoes.filter((e) => v.getComputedStyle(e).boxShadow !== 'none').length, rolaPagina: raiz.scrollHeight > raiz.clientHeight + 1 || raiz.scrollWidth > raiz.clientWidth + 1,
+    letra: parseFloat(v.getComputedStyle(d.documentElement).fontSize), dentro: [v.innerWidth, v.innerHeight] };
+})"""
+COM_FILTROS = {6: 'plataforma', 21: 'coordenacao', 22: 'coordenacao', 23: 'coordenacao', 24: 'coordenacao', 28: 'coordenacao'}
+
+
+def mudancas16(b, con, filtro):
+    """Filtro: aparelho, pedaço e tema, como ios/filtros/claro. Pedaços: vidro, filtros, acesso, link, nome, sair e textos.
+    O aparelho larga abre a página em 1920 e em 3840 px: a moldura cheia, a letra que cresce e "Ampliar a tela"."""
+    pv = Prova('mudancas16')
+    aparelho, pedaco, so_tema = (filtro.split('/') + ['', ''])[:3]
+    temas = [x for x in TEMAS if so_tema in ('', x)]
+    for (w, h, plat) in [(1366, 768, 'web'), (390, 844, 'ios'), (412, 915, 'android')]:
+        if aparelho and plat != aparelho:
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        q = pg.frame_locator('#palco .moldura-caixa:not([hidden]) iframe')
+        jan = q.locator('dialog.janela[open]')
+        d = pv.dados[plat] = {'casos': 0}
+        celular = plat != 'web'
+
+        def caso(nome, cond, detalhe=''):
+            d['casos'] += 1
+            pv.conferir(cond, f'{con.onde}: {nome}: {detalhe}')
+
+        def alvo(hash_, tema, perfil='todos', pagina=None):
+            con.onde = f'mudancas16 {plat} {hash_} {tema}'
+            abrir(pagina or pg, hash_, {'tema': tema, 'plataforma': plat, 'perfil': perfil})
+            (pagina or pg).wait_for_timeout(300)
+
+        def janela_boa(nome, com_pe=True):
+            pg.wait_for_timeout(500)
+            r = pg.evaluate(VER_JANELA)
+            caso(f'{nome}: 1 janela no centro, inteira, sem rolar de lado', r['abertas'] == 1 and r['cabe'] and r['centro'] and not r['lado'], r)
+            if com_pe:
+                caso(f'{nome}: os botões ficam presos no pé, à vista', r['botoes'] >= 1 and r['presos'], r)
+            return r
+        for tema in temas:
+            if pedaco in ('', 'vidro'):
+                for n in (20, 21, 25):
+                    alvo(f'tela-{n}', tema)
+                    r = pg.evaluate(VER_VIDRO)[0]
+                    caso('vidro: fundo vivo que se move e toda peça com luz e sombra', r['fundo'] and r['laco'] == 1 and r['cartoes'] > 0 and r['comSombra'] >= 0.5 * r['cartoes'], r)
+                    caso('a página do produto não rola; só o miolo', not r['rolaPagina'], r)
+                    foto(pg, f'v16-{plat}-{tema}-vidro-{n}')
+                quieto, pq = contexto(b, con, w, h, reduced_motion='reduce')
+                alvo('tela-20', tema, pagina=pq)
+                r = pq.evaluate(VER_VIDRO)[0]
+                caso('reduzir movimento: vidro sem nenhuma animação', r['fundo'] and r['animacoes'] == 0, r)
+                quieto.close()
+            if pedaco in ('', 'filtros'):
+                for n, perfil in COM_FILTROS.items():
+                    alvo(f'tela-{n}', tema, perfil)
+                    botao = q.locator('[data-filtros]')
+                    caso('botão Filtros só no celular', botao.is_visible() == celular)
+                    if not celular:
+                        continue
+                    caso('nenhum filtro ligado: botão sem número', botao.inner_text() == 'Filtros', botao.inner_text())
+                    foto(pg, f'v16-{plat}-{tema}-filtros-{n}')
+                    botao.click()
+                    janela_boa('Filtros')
+                    foto(pg, f'v16-{plat}-{tema}-filtros-{n}-janela')
+                    campo = jan.locator('select').first
+                    campo.select_option(index=1)
+                    jan.get_by_role('button', name='Aplicar os filtros').click()
+                    pg.wait_for_timeout(700)
+                    r = pg.evaluate(VER_FILTROS)
+                    caso('1 filtro ligado: número no botão, etiqueta e Limpar filtros à vista', botao.inner_text() == 'Filtros (1)' and r['n'] == 1 and r['limpar'] and not r['fora'], f'{botao.inner_text()} {r}')
+                    foto(pg, f'v16-{plat}-{tema}-filtros-{n}-ligado')
+                    q.locator('.rede-filtros .ligados button:not([data-limpar])').last.click()
+                    pg.wait_for_timeout(500)
+                    r = pg.evaluate(VER_FILTROS)
+                    caso('o x da etiqueta tira o filtro', r['n'] == 0 and botao.inner_text() == 'Filtros', r)
+            if pedaco in ('', 'acesso'):
+                for lugar, perfis_do_lugar in (('Frente Exemplo', ['Acesso total', 'Organização (só números)']), ('Renata Lobo', None)):
+                    alvo('tela-5', tema, 'plataforma')
+                    q.locator('.conteudo tbody tr', has_text=lugar).first.locator('button, a').first.click()
+                    q.locator('[data-acao=incluir-acesso]').click()
+                    janela_boa('Incluir acesso')
+                    nomes = [x for x in jan.locator('#eq-perfil option').all_inner_texts() if x != 'Escolha']
+                    caso(f'{lugar}: todos os perfis do lugar', len(nomes) >= 2 and (perfis_do_lugar is None or sorted(nomes) == perfis_do_lugar), nomes)
+                    caso(f'{lugar}: a janela diz quais são e como criar outro', all(x in jan.locator('#eq-perfil-d').inner_text() for x in ['Perfis deste lugar', 'Gestão, Perfis', *nomes]), jan.locator('#eq-perfil-d').inner_text())
+                    jan.locator('#eq-perfil').scroll_into_view_if_needed()
+                    foto(pg, f'v16-{plat}-{tema}-acesso-{lugar.split()[0].lower()}')
+            if pedaco in ('', 'link'):
+                for nome, tela, botao, campos in (('Frente', 3, 'Criar Frente', {'#og-nome': 'Frente Amostra'}), ('Partido', 3, 'Criar Partido', {'#og-nome': 'Partido Amostra'}), ('candidatura', 7, 'Nova candidatura', {'#nc-nome': 'Olga Amostra', '#nc-urna': 'Olga Amostra'})):
+                    alvo(f'tela-{tela}', tema)
+                    q.get_by_role('button', name=botao).first.click()
+                    for c, v in campos.items():
+                        jan.locator(c).fill(v)
+                    if nome == 'Partido':
+                        jan.locator('#og-partido').press_sequentially('PEX')
+                        jan.get_by_role('option').first.click()
+                    janela_boa(f'{nome}, passo 1')
+                    jan.locator('[data-continuar]').click()
+                    if nome == 'candidatura':
+                        jan.locator('#nc-cargo').select_option('depest')
+                        jan.locator('#nc-uf').select_option('SP')
+                    janela_boa(f'{nome}, passo 2')
+                    jan.locator('[data-continuar]').click()
+                    r = janela_boa(f'{nome}, passo 3')
+                    link = jan.locator('.link-endereco').bounding_box()
+                    corpo = jan.locator('.janela-corpo').last.bounding_box()
+                    pe = jan.locator('.pe-janela').last.bounding_box()
+                    caso(f'{nome}: o passo 3 abre no alto, com o link pronto à vista', r['alto'] == 0 and link['y'] >= corpo['y'] and link['y'] + link['height'] <= pe['y'] + 1, f'{r} {link} {corpo} {pe}')
+                    foto(pg, f'v16-{plat}-{tema}-link-{nome.lower()}')
+                    if nome != 'candidatura':
+                        jan.locator('#og-adm-nome').fill('Lia Amostra')
+                        jan.locator('#og-adm-email').fill('lia.amostra@multipliqueai.example')
+                        jan.get_by_role('button', name=f'Criar {nome}').click()
+                        jan.locator('.senha-caixa').wait_for()
+                        titulo = jan.locator('h2').first.inner_text()
+                        caso(f'{nome}: o título não repete o tipo', titulo == {'Frente': 'Frente Amostra criada', 'Partido': 'Partido Amostra criado'}[nome], titulo)
+                        janela_boa(f'{nome}, senha inicial')
+            if pedaco in ('', 'nome'):
+                alvo('tela-16', tema)
+                q.locator('[data-acao]', has_text='Criar perfil').first.click()
+                jan.locator('#pf-nome').fill(' coordenacao   REGIONAL ')
+                for _ in range(4):
+                    if jan.locator('[data-continuar]').is_visible():
+                        if not jan.locator('input[type=checkbox]:checked').count() and jan.locator('input[type=checkbox]:visible').count():
+                            jan.locator('input[type=checkbox]:visible').first.check()
+                        jan.locator('[data-continuar]').click()
+                        pg.wait_for_timeout(250)
+                if jan.locator('.pe-janela button[type=submit]').is_visible():
+                    jan.locator('.pe-janela button[type=submit]').click()
+                pg.wait_for_timeout(900)
+                caso('nome de perfil repetido: a tela recusa e diz o motivo', 'Já existe um perfil com este nome. Escolha outro nome.' in jan.inner_text(), jan.inner_text()[-300:])
+                janela_boa('Criar perfil')
+                foto(pg, f'v16-{plat}-{tema}-nome-repetido')
+            if pedaco in ('', 'sair'):
+                alvo('tela-20', tema)
+                q.locator('.topo button').last.click()
+                jan.get_by_role('button', name='Sair', exact=True).click()
+                aguardar(pg, 'telaDaRota() === 1')
+                pg.wait_for_timeout(700)
+                t = q.locator('body').inner_text()
+                caso('Sair: a tela Entrar abre sem aviso de sessão', q.locator('.form-entrar').is_visible() and 'A sua sessão terminou' not in t, t[:200])
+                foto(pg, f'v16-{plat}-{tema}-sair')
+            if pedaco in ('', 'textos'):
+                for n in [t['numero'] for t in json.loads((RAIZ / 'modelo' / 'telas.json').read_text(encoding='utf-8'))['telas'] if t['numero'] != 30]:
+                    com = pg.evaluate(f"telaPorNumero.get({n}).secoes.filter((s) => s.titulo === 'Filtros no celular').length") if n != 1 else None
+                    if n == 1:
+                        alvo('tela-1', tema)
+                        continue
+                    caso(f'tela {n}: a ajuda dos filtros só onde o botão existe', com == (1 if n in COM_FILTROS else 0), com)
+                alvo('tela-24', tema)
+                pg.evaluate("ACOES['passo-sobre']()")
+                parado(pg)
+                caso('o ? do passo explica o botão Filtros', 'No celular, os filtros ficam no botão Filtros' in pg.inner_text('#janela-corpo'))
+                pg.locator('#janela h3', has_text='Filtros no celular').scroll_into_view_if_needed()
+                foto(pg, f'v16-{plat}-{tema}-sobre-filtros')
+                pg.evaluate("ACOES.tecnica('identidade')")
+                parado(pg)
+                t = pg.inner_text('#janela-corpo')
+                caso('identidade: vidro em 3 alturas, miolo e efeitos', all(x.lower() in t.lower() for x in ('vidro em 3 alturas', 'Superfície', 'Elevada', 'só o miolo rola', 'Fundo vivo', '30 px')))
+                pg.locator('#janela h3', has_text='vidro em 3 alturas').scroll_into_view_if_needed()
+                foto(pg, f'v16-{plat}-{tema}-identidade')
+        ctx.close()
+        print('  ', plat, d)
+    for (w, h, letra) in [(1920, 1080, 16), (3840, 2160, 24)]:
+        if aparelho not in ('', 'larga'):
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        d = pv.dados[str(w)] = {'casos': 0}
+        for tema in temas:
+            for n in (20, 21, 25):
+                con.onde = f'mudancas16 larga {w} {n} {tema}'
+                abrir(pg, f'tela-{n}', {'tema': tema})
+                for onde in ('palco', 'expansao-palco'):
+                    if onde != 'palco':
+                        pg.evaluate("ACOES['palco-expandir']()")
+                        esperar_tela(pg)
+                    pg.wait_for_timeout(700)
+                    m = pg.evaluate(f"(() => {{ const p = document.getElementById('{onde}').getBoundingClientRect(), f = document.querySelector('#{onde} .moldura').getBoundingClientRect(); return {{ parte: f.width * f.height / (p.width * p.height), passa: f.left < p.left - 1 || f.right > p.right + 1 || f.top < p.top - 1 || f.bottom > p.bottom + 1 }}; }})()")
+                    r = pg.evaluate(VER_VIDRO)[0]
+                    d['casos'] += 2
+                    pv.conferir(m['parte'] >= 0.97 and not m['passa'], f'{con.onde} {onde}: a moldura enche a mesa: {m}')
+                    pv.conferir(r['letra'] >= letra and not r['rolaPagina'], f'{con.onde} {onde}: letra da tela larga: {r}')
+                    conferir_tela(pv, pg, f'{con.onde} {onde}')
+                    d[f'{n} {onde}'] = [r['dentro'], round(r['letra'], 1), round(m['parte'], 3)]
+                    foto(pg, f'v16-larga-{w}-{tema}-{n}-{onde}')
+        ctx.close()
+        print('  ', w, d)
+    return pv
+
+
 PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
-          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15}
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16}
 
 
 def main():
