@@ -339,5 +339,70 @@
   "Tema: as cores trocam em 160 ms.",
   "Com movimento reduzido no aparelho, tudo vira troca imediata."
  ],
- "logo": "O nome vem em contorno, na fonte Geist, ao lado do símbolo ou embaixo dele. A logo tem 1 versão para cada tema."
+ "logo": "O nome vem em contorno, na fonte Geist, ao lado do símbolo ou embaixo dele. A logo tem 1 versão para cada tema.",
+ "produto": {
+  "apresentacao": "Estas regras valem para as telas da MultipliqueAi, dentro da moldura. A página de homologação não usa o vidro delas.",
+  "material_texto": "O vidro tem 3 alturas. Quanto mais alta a peça, mais longa a sombra.",
+  "material": [
+   {
+    "altura": "Superfície",
+    "onde": "Cartão, lista e formulário",
+    "tem": "Luz dentro, aresta clara em cima, espessura embaixo, sombra de contato e sombra ambiente"
+   },
+   {
+    "altura": "Elevada",
+    "onde": "Topo, barra, cabeçalho da tela e aviso",
+    "tem": "Vidro mais denso e sombra mais longa"
+   },
+   {
+    "altura": "Janela",
+    "onde": "Janela no centro",
+    "tem": "Sombra maior, com o fundo escurecido e desfocado"
+   }
+  ],
+  "material_regras": [
+   "O botão é saliente e afunda no toque. O campo de texto é cavado.",
+   "A lista longa é 1 superfície só. A linha não tem vidro próprio.",
+   "Em navegador sem desfoque, as superfícies ficam opacas e legíveis."
+  ],
+  "miolo": [
+   "A página não rola. Só o miolo rola. Topo, barra, avisos e barra de seleção têm lugar próprio e nunca cobrem o conteúdo.",
+   "Os botões de gravar ficam presos no pé de toda janela, com a mensagem de erro. Só o miolo da janela rola.",
+   "Até 1.920 x 1.080 px, a letra base tem 16 px. Daí em diante ela cresce com a tela: 20,7 px em 2.560 x 1.440 px e 30 px em 3.840 x 2.160 px.",
+   "De 1.920 px em diante, o conteúdo curto cresce por igual, até 1,6 vez, para ocupar a tela."
+  ],
+  "efeitos_regras": [
+   "O valor final já está na página. O efeito não segura a leitura nem o clique.",
+   "Todo efeito dura de 120 a 320 ms. Só o fundo é lento, numa camada só.",
+   "Nada se move com a aba escondida nem com a janela aberta.",
+   "Em aparelho lento, os efeitos com fim param.",
+   "Com \"reduzir movimento\" ligado no aparelho, nada roda."
+  ],
+  "efeitos": [
+   [
+    "Fundo vivo",
+    "Sempre, 1 volta em 48 s"
+   ],
+   [
+    "Entrada em sequência e reflexo no vidro",
+    "1 vez, ao abrir a tela"
+   ],
+   [
+    "Anel, barras e números que contam",
+    "1 vez, ao abrir a tela"
+   ],
+   [
+    "Troca de tela com profundidade",
+    "Ao mudar de destino"
+   ],
+   [
+    "Janela que nasce do botão tocado",
+    "Ao abrir a janela"
+   ],
+   [
+    "Luz do ponteiro e inclinação do cartão",
+    "Só com mouse"
+   ]
+  ]
+ }
 }

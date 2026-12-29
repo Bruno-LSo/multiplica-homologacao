@@ -35,11 +35,13 @@ PERFIL_COM_GASTOS = 'coordenacao'  # o perfil Acesso total: só com ele escolhid
 
 def carregar():
     m = {nome: json.loads((MODELO / f'{nome}.json').read_text(encoding='utf-8')) for nome in ['produto', 'telas', 'fluxo', 'banco', 'ecossistema', 'identidade', 'usos']}
+    comuns = m['telas']['ajudas_comuns']
     m['telas'] = m['telas']['telas']
     ajudas = json.loads((PRODUTO / 'ajudas.json').read_text(encoding='utf-8'))
-    # a ajuda "?" que o produto já tem vem do próprio produto; o modelo só escreve a que falta
+    # a ajuda "?" que o produto já tem vem do próprio produto; o modelo só escreve a que falta, e 1 vez a que serve a várias telas
     for t in m['telas']:
         for s in t['secoes']:
+            s.update(comuns.get(s['id'], {}))
             if 'ajuda' not in s and s['id'] in ajudas:
                 a = ajudas[s['id']]
                 s['ajuda'] = {'o_que_e': a['oque'], 'como_preencher': a['como'], 'exemplo': a['exemplo']}

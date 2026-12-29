@@ -114,6 +114,15 @@ def test_toda_secao_tem_ajuda_completa():
             assert all(str(s.get('ajuda', {}).get(k, '')).strip() for k in ('o_que_e', 'como_preencher', 'exemplo')), (n, s['id'])
 
 
+def test_ajuda_comum_escrita_uma_vez():
+    bruto = (RAIZ / 'modelo' / 'telas.json').read_text(encoding='utf-8')
+    ajuda = json.loads(bruto)['ajudas_comuns']['filtrosCelular']['ajuda']
+    assert bruto.count(ajuda['como_preencher']) == 1
+    com = {n: s for n, t in TELAS.items() for s in t['secoes'] if s['id'] == 'filtrosCelular'}
+    assert set(com) == {6, 21, 22, 23, 24, 28}
+    assert all(s['ajuda'] == ajuda and s['titulo'] == 'Filtros no celular' for s in com.values())
+
+
 def test_por_tras_com_camada_alem_da_tela_e_texto_curto():
     for p in PASSOS.values():
         assert [k for k in p['por_tras'] if k != 'tela'], p['id']

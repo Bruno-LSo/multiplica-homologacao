@@ -1,4 +1,14 @@
 {
+ "ajudas_comuns": {
+  "filtrosCelular": {
+   "titulo": "Filtros no celular",
+   "ajuda": {
+    "o_que_e": "No celular, os filtros ficam no botão Filtros. O número no botão diz quantos estão ligados.",
+    "como_preencher": "Toque em Filtros. Uma janela abre no centro, com todos os filtros. Escolha e toque em Aplicar os filtros. Cada filtro ligado aparece na tela como etiqueta. Toque no x da etiqueta para tirar 1 filtro, ou em Limpar filtros para tirar todos.",
+    "exemplo": "Filtros (2): 2 filtros ligados, com 2 etiquetas à vista."
+   }
+  }
+ },
  "telas": [
   {
    "numero": 1,
@@ -18,7 +28,8 @@
     "Escolher a candidatura ou a organização, quando a conta tem mais de uma",
     "Ver quanto falta esperar depois de 5 erros de senha",
     "Tocar em Esqueci a senha e criar outra com um código que chega no e-mail",
-    "Testar um perfil preso à região: toque em Coordenação regional. Ele vê 65 das 160 pessoas"
+    "Testar um perfil preso à região: toque em Coordenação regional. Ele vê 65 das 160 pessoas",
+    "Voltar a esta tela por Sair, sem aviso de sessão terminada"
    ],
    "quadro": {
     "pagina": "entrar",
@@ -106,7 +117,7 @@
    "descricao": "A administração cria Frentes e Partidos, vê os números somados e muda a situação de cada um.",
    "funcionalidades": [
     "Criar Frente ou Partido, com o primeiro acesso e o link para ligar candidaturas",
-    "Trocar o fim do link em Mudar o final do link",
+    "Ver o link pronto no alto do último passo e trocar o fim dele em Mudar o final do link",
     "Ver os números de todas as candidaturas, sem somar a mesma cidade 2 vezes",
     "Mudar dados, desativar e suspender, com Desfazer"
    ],
@@ -173,9 +184,10 @@
    "perfis": [
     "plataforma"
    ],
-   "descricao": "Quem entra em cada organização e em cada candidatura.",
+   "descricao": "Quem entra em cada organização e em cada candidatura, com todos os perfis de cada lugar.",
    "funcionalidades": [
     "Abrir a organização ou a candidatura e ver as pessoas",
+    "Incluir acesso, com todos os perfis do lugar na lista, também os que ninguém usa ainda",
     "Gerar senha nova; a pessoa recebe um e-mail, sem a senha",
     "Tirar o acesso de uma pessoa"
    ],
@@ -214,6 +226,9 @@
     {
      "id": "historicoPlataforma",
      "titulo": "Histórico"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -228,7 +243,7 @@
    "descricao": "As candidaturas da organização, com os mesmos números que cada candidatura vê.",
    "funcionalidades": [
     "Criar candidatura, com o primeiro acesso e o link para as pessoas entrarem na rede dela",
-    "Trocar o fim do link em Mudar o final do link",
+    "Ver o link pronto no alto do último passo e trocar o fim dele em Mudar o final do link",
     "Abrir a candidatura e voltar para a organização",
     "Mudar cargo, estado e cidade"
    ],
@@ -450,7 +465,8 @@
    "funcionalidades": [
     "Incluir pessoa, com senha inicial mostrada 1 vez e um e-mail à pessoa, sem a senha",
     "Aprovar ou recusar pedido de acesso",
-    "Mudar o perfil, gerar senha nova ou desativar"
+    "Mudar o perfil, gerar senha nova ou desativar",
+    "Filtrar por situação e por perfil"
    ],
    "quadro": {
     "pagina": "app",
@@ -482,6 +498,7 @@
    "descricao": "O que cada perfil abre e o que pode fazer.",
    "funcionalidades": [
     "Criar perfil marcando as telas e as permissões",
+    "Dar um nome que não repete no lugar. Se repete, a tela diz: Já existe um perfil com este nome. Escolha outro nome.",
     "Ler no ? o que cada permissão libera",
     "Ninguém cria perfil com mais do que o próprio",
     {
@@ -698,6 +715,9 @@
     {
      "id": "liderancas",
      "titulo": "Lideranças"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -728,6 +748,9 @@
     {
      "id": "quemTrouxe",
      "titulo": "Quem trouxe quem"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -742,7 +765,7 @@
    ],
    "descricao": "Quantas pessoas a rede tem em cada município, em 4 medidas.",
    "funcionalidades": [
-    "Escolher a medida",
+    "Escolher a medida, por botão no computador e por lista no celular",
     "Ver pessoas por 1.000 habitantes, com o ano e a fonte da população",
     "Tocar num município e ligar o filtro Cidade",
     "Ver a lista de municípios com a soma"
@@ -756,6 +779,9 @@
     {
      "id": "mapa",
      "titulo": "Mapa"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -784,6 +810,9 @@
     {
      "id": "links",
      "titulo": "Convites"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ],
    "vazio": "A candidatura já nasce com o link da campanha. A lista nunca fica vazia."
@@ -909,6 +938,9 @@
     {
      "id": "aliados",
      "titulo": "Aliados"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },

@@ -10,6 +10,8 @@
   "A origem de quem abre o convite fica só em código, nunca o endereço de internet.",
   "Todo e-mail do sistema sai de uma função única. O registro de envios só aceita linha nova e não guarda o corpo nem o e-mail aberto.",
   "Cada envio leva uma chave única. Repetir o envio não grava 2 vezes.",
+  "O nome do perfil não repete na mesma organização nem na mesma candidatura. Maiúscula, acento e espaço a mais não contam.",
+  "A administração da plataforma recebe todos os perfis do lugar ao incluir um acesso, também os que ninguém usa. As permissões de cada um não vêm junto.",
   "Dado fora da regra não é gravado. A tela diz a regra, nunca o texto técnico do banco.",
   {
    "so_com_gastos": true,
@@ -255,7 +257,7 @@
   {
    "nome": "perfil",
    "grupo": "acesso",
-   "para_que": "O que cada perfil abre e pode fazer.",
+   "para_que": "O que cada perfil abre e pode fazer. No mesmo lugar, 2 perfis não têm o mesmo nome.",
    "campos": "nome, tipo, destinos, ver_dados_pessoais, editar, so_propria_rede, preso_a_regiao, fixo",
    "le": "A equipe e o próprio banco, em cada pedido",
    "grava": "Quem cuida da equipe",

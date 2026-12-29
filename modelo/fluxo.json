@@ -510,7 +510,7 @@
     "regras": "Confere o nome e reserva o final do link",
     "banco": "Grava a organização e o primeiro acesso",
     "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
-    "tela": "A organização entra na lista"
+    "tela": "Link pronto no alto do passo 3. Entra na lista"
    },
    "perfis": [
     "plataforma"
@@ -652,8 +652,8 @@
    ],
    "por_tras": {
     "regras": "Só a administração abre esta lista",
-    "banco": "Lê os acessos de cada organização",
-    "tela": "Mostra pessoas e perfis",
+    "banco": "Lê os acessos e todos os perfis de cada lugar",
+    "tela": "Mostra as pessoas e inclui acesso com qualquer perfil",
     "avisos": "Senha nova: 1 vez na tela e e-mail sem a senha"
    },
    "perfis": [
@@ -661,6 +661,8 @@
    ],
    "funcoes": [
     "plataforma_acessos",
+    "plataforma_perfis",
+    "plataforma_acesso_incluir",
     "plataforma_senha_nova",
     "plataforma_acesso_tirar"
    ]
@@ -682,7 +684,7 @@
    "por_tras": {
     "regras": "Esconde o detalhe onde não é membro",
     "banco": "Lê o registro, que só cresce",
-    "tela": "Mostra cada ação com data e hora"
+    "tela": "Cada ação com data e hora. No celular, botão Filtros"
    },
    "perfis": [
     "plataforma"
@@ -762,7 +764,7 @@
     "regras": "Pede cargo, estado e cidade conforme o caso",
     "banco": "Grava a candidatura, a ligação e o acesso",
     "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
-    "tela": "A candidatura entra na lista"
+    "tela": "Link pronto no alto do passo 3. Entra na lista"
    },
    "perfis": [
     "organizacao"
@@ -1137,11 +1139,11 @@
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Nome de 3 a 40 caracteres. Limita telas e dados",
+    "regras": "Nome de 3 a 40 caracteres, sem repetir. Limita telas e dados",
     "banco": "Grava as permissões do perfil",
     "tela": "Cada pessoa vê só o que é da área dela",
     "com_gastos": {
-     "regras": "Limita telas e dados. Só o Acesso total dá gastos"
+     "regras": "Nome sem repetir. Só o Acesso total dá gastos"
     }
    },
    "perfis": [
@@ -1492,7 +1494,7 @@
     "regras": "Filtros nas 3 visões. Mensagem, só a quem autorizou",
     "banco": "Devolve em páginas e registra a ação",
     "avisos": "Desfazer aparece depois de cada ação",
-    "tela": "Filtros ligados à vista. Seleção só de quem aparece"
+    "tela": "Filtros ligados à vista. No celular, botão Filtros"
    },
    "perfis": [
     "coordenacao",
@@ -1523,7 +1525,7 @@
    "por_tras": {
     "regras": "A soma da árvore é igual ao alto da tela e à Lista",
     "banco": "Traz quem veio por pessoa de fora, sem dizer quem é ela",
-    "tela": "Mostra ramo a ramo, com o grupo de fora no alto"
+    "tela": "Ramo a ramo, os de fora no alto. No celular, botão Filtros"
    },
    "perfis": [
     "coordenacao",
@@ -1555,7 +1557,7 @@
    "por_tras": {
     "regras": "4 medidas. A população traz o ano e a fonte",
     "banco": "Soma as pessoas por município",
-    "tela": "O toque no município liga o filtro"
+    "tela": "Toque liga o filtro Cidade. No celular, botão Filtros"
    },
    "perfis": [
     "coordenacao",
@@ -1589,7 +1591,7 @@
     "regras": "Confere o nome, o final do link, o dono e o prazo",
     "banco": "Guarda as visitas e as entradas, por link e por QR",
     "avisos": "Mensagem pronta para o WhatsApp",
-    "tela": "Mostra cada convite com os números"
+    "tela": "Cada convite com os números. No celular, botão Filtros"
    },
    "perfis": [
     "coordenacao",
@@ -2004,7 +2006,7 @@
    "por_tras": {
     "regras": "A força do apoio define a parte dos votos",
     "banco": "Grava o aliado e a base de votos",
-    "tela": "Mostra os votos na conta"
+    "tela": "Mostra os votos na conta. No celular, botão Filtros"
    },
    "perfis": [
     "coordenacao"

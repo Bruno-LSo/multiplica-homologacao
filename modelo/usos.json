@@ -65,7 +65,7 @@
     },
     {
      "campo": "Redes sociais",
-     "uso": "Ficha, com link, e filtro Rede social. O link do Telegram só abre para quem autorizou mensagens. Aponta cadastro repetido.",
+     "uso": "Ficha, com link, e filtro Rede social. O link do Telegram só abre para quem autorizou mensagens. Aponta cadastro repetido. O @ digitado a mais sai sozinho.",
      "situacao": "em_uso"
     },
     {
@@ -195,7 +195,7 @@
     },
     {
      "campo": "Perfil",
-     "uso": "Define o que a pessoa abre e muda.",
+     "uso": "Define o que a pessoa abre e muda. É filtro da Equipe.",
      "situacao": "em_uso"
     },
     {
@@ -404,7 +404,7 @@
   {
    "nome": "Ritmo até o prazo",
    "tela": 14,
-   "conta": "Precisam entrar por dia: pessoas que faltam, divididas pelos dias até o prazo. Entram por dia: entradas dos últimos 7 dias, divididas por 7. Hoje e Metas mostram a mesma frase.",
+   "conta": "Precisam entrar: pessoas que faltam, divididas pelos dias até o prazo. Entram: entradas dos últimos 7 dias, divididas por 7. A frase usa 1 unidade para os 2 números: por dia, por semana ou por mês. Hoje e Metas mostram a mesma frase.",
    "origem": "Meta e prazo gravados pela coordenação. Os 7 dias são fixos no sistema, e o ? explica a conta.",
    "situacao": "fixo"
   },
