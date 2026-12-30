@@ -164,7 +164,7 @@
     },
     {
      "campo": "Ano da eleição",
-     "uso": "Sai do cargo, na criação, e a pessoa pode trocar. Aparece em Ajustes e no convite.",
+     "uso": "Sai do cargo, na criação, e a pessoa pode trocar. Em Mudar dados, trocar o cargo sugere o ano novo. Ali o ano vai do atual a 8 anos à frente. Aparece em Ajustes e no convite.",
      "situacao": "em_uso"
     },
     {

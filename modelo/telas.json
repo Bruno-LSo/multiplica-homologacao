@@ -4,8 +4,8 @@
    "titulo": "Filtros no celular",
    "ajuda": {
     "o_que_e": "No celular, os filtros ficam no botão Filtros. O número no botão diz quantos estão ligados.",
-    "como_preencher": "Toque em Filtros. Uma janela abre no centro, com todos os filtros. Escolha e toque em Aplicar os filtros. Cada filtro ligado aparece na tela como etiqueta. Toque no x da etiqueta para tirar 1 filtro, ou em Limpar filtros para tirar todos.",
-    "exemplo": "Filtros (2): 2 filtros ligados, com 2 etiquetas à vista."
+    "como_preencher": "Toque em Filtros. Uma janela abre no centro, com todos os filtros. Escolha e toque em Aplicar os filtros. Com 2 filtros ou mais, as etiquetas ficam em 1 linha. +2 diz que há mais 2 ligados e abre a mesma janela. Se nenhuma etiqueta cabe, fica só o botão, com o número. Toque no x da etiqueta para tirar 1 filtro. Limpar filtros tira todos: fica na janela e, quando cabe, na linha.",
+    "exemplo": "Filtros (3): 3 filtros ligados, com 1 etiqueta à vista e +2."
    }
   },
   "conviteEmPassos": {
@@ -155,6 +155,9 @@
     {
      "id": "exibicaoPartido",
      "titulo": "O que aparece do Partido"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -209,6 +212,9 @@
     {
      "id": "acessosPlataforma",
      "titulo": "Acessos"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -255,7 +261,7 @@
     "Ver o ano da eleição, que sai do cargo, e trocar se for outro",
     "Ver o link pronto no alto do último passo e trocar o fim dele em Mudar o final do link",
     "Abrir a candidatura e voltar para a organização",
-    "Mudar cargo, estado e cidade"
+    "Mudar cargo, ano da eleição, estado e cidade"
    ],
    "quadro": {
     "pagina": "app",
@@ -350,6 +356,9 @@
     {
      "id": "convitesOrg",
      "titulo": "Convites da organização"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -438,6 +447,9 @@
     {
      "id": "regioes",
      "titulo": "Regiões"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -464,6 +476,9 @@
     {
      "id": "metas",
      "titulo": "Metas"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -479,7 +494,7 @@
    "descricao": "Quem entra na candidatura, com o perfil de cada pessoa. O pedido de acesso é aprovado aqui.",
    "funcionalidades": [
     "Incluir pessoa, com senha inicial mostrada 1 vez e um e-mail à pessoa, sem a senha",
-    "Aprovar ou recusar pedido de acesso; no celular, o botão Ver abre os pedidos",
+    "Aprovar ou recusar pedido de acesso; no celular, o aviso fica no alto da lista, e o botão Ver abre os pedidos",
     "Mudar o perfil, gerar senha nova ou desativar",
     "Filtrar por situação e por perfil"
    ],
@@ -533,6 +548,9 @@
     {
      "id": "perfis",
      "titulo": "Perfis"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ],
    "vazio": "Os perfis Acesso total e Liderança já vêm prontos. A lista nunca fica vazia."
@@ -789,7 +807,7 @@
     "Escolher a medida, por botão no computador e por lista no celular",
     "Ver pessoas por 1.000 habitantes, com o ano e a fonte da população",
     "Tocar num município e ligar o filtro Cidade",
-    "Ver a lista de municípios com a soma"
+    "Ver a lista de municípios com a soma e quantos estão à vista"
    ],
    "quadro": {
     "pagina": "app",
@@ -936,6 +954,9 @@
     {
      "id": "pedidos",
      "titulo": "Pedidos de exclusão"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -1013,6 +1034,9 @@
     {
      "id": "contatosPorLideranca",
      "titulo": "Contatos por liderança"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },
@@ -1116,6 +1140,9 @@
     {
      "id": "historico",
      "titulo": "Histórico"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ]
   },

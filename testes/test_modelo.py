@@ -117,7 +117,7 @@ def test_toda_secao_tem_ajuda_completa():
 def test_ajuda_comum_escrita_uma_vez():
     bruto = (RAIZ / 'modelo' / 'telas.json').read_text(encoding='utf-8')
     comuns = json.loads(bruto)['ajudas_comuns']
-    for chave, titulo, onde in [('filtrosCelular', 'Filtros no celular', {6, 9, 15, 21, 22, 23, 24, 28, 30}), ('conviteEmPassos', 'Convite em tela baixa', {17, 26})]:
+    for chave, titulo, onde in [('filtrosCelular', 'Filtros no celular', {3, 5, 6, 9, 10, 13, 14, 15, 16, 21, 22, 23, 24, 27, 28, 29, 30, 32}), ('conviteEmPassos', 'Convite em tela baixa', {17, 26})]:
         ajuda = comuns[chave]['ajuda']
         assert bruto.count(ajuda['como_preencher']) == 1
         com = {n: s for n, t in TELAS.items() for s in t['secoes'] if s['id'] == chave}
@@ -130,6 +130,9 @@ def test_o_que_mudou_na_1_7():
     assert novo['tela'] is None and novo['faixa'] == 'avisos' and 'avisos' in novo['por_tras'] and novo['grava'] == ['email_envio']
     assert 'eleicao_proxima' in PASSOS['cand-criar']['funcoes'] and 'ano da eleição' in PASSOS['cand-criar']['por_tras']['regras']
     assert all('link_final_mudar' in PASSOS[p]['funcoes'] for p in ('ajustes', 'org-convite', 'endereco-livre'))
+    assert 'Mudar cargo, ano da eleição, estado e cidade' in TELAS[7]['funcionalidades']
+    ano = next(x for c in M['usos']['cadastros'] for x in c['campos'] if x['campo'] == 'Ano da eleição')
+    assert 'trocar o cargo sugere o ano novo' in ano['uso']
     assert any('2 por hora e 3 por dia, por origem' in x for x in M['ecossistema']['limites'])
     assert any('2 pedidos ao mesmo tempo não passam do limite' in x for x in M['banco']['regras_gerais'] if isinstance(x, str))
 
