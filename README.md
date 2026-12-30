@@ -4,7 +4,7 @@ Página estática para o cliente ver, testar e homologar a MultipliqueAi. As 35 
 
 Todo dado da página é fictício. As contas de demonstração usam o domínio `multipliqueai.example`. A página não chama o banco da MultipliqueAi.
 
-Versão 1.7, de 30/12/2026.
+Versão 1.8, de 30/12/2026.
 
 ## O que a página mostra
 
@@ -77,7 +77,7 @@ node ferramentas/embutir_web.mjs <pasta do repositório da MultipliqueAi>
 py -3.12 montar.py
 ```
 
-O `embutir_web.mjs` só lê o repositório da MultipliqueAi. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. Copia também a marca, sem mudança: 4 logos, o símbolo e os 4 ícones. A versão 1.7 usa o commit `10d6fd9`.
+O `embutir_web.mjs` só lê o repositório da MultipliqueAi. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. Copia também a marca, sem mudança: 4 logos, o símbolo e os 4 ícones. A versão 1.8 usa o commit `af9eb07`.
 
 Ele faz só estas trocas. Se um trecho ou um nome a trocar não existe mais, ele para.
 
@@ -111,7 +111,7 @@ Provas no navegador, 1 por vez:
 powershell -File ferramentas/na_vez.ps1 py -3.12 -X utf8 ferramentas/conferir.py pagina
 ```
 
-Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo`, `novidades`, `mudancas`, `mudancas14`, `mudancas15`, `mudancas16`, `mudancas17` e `entrada`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12`, `novidades:web`, `mudancas:ios/filtros/claro`, `mudancas14:web/convite/claro` e `mudancas15:ios/senha/escuro`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
+Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo`, `novidades`, `mudancas`, `mudancas14`, `mudancas15`, `mudancas16`, `mudancas17`, `mudancas18` e `entrada`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12`, `novidades:web`, `mudancas:ios/filtros/claro`, `mudancas14:web/convite/claro` e `mudancas15:ios/senha/escuro`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
 
 A prova `novidades` usa, dentro da moldura, o que mudou no produto na versão 1.2: autorização de mensagens, seleção da Lista, ritmo da meta, marca do gasto, fontes de Cenários e a área da Liderança.
 
@@ -125,11 +125,13 @@ A prova `mudancas16` usa o que mudou na versão 1.6: vidro e fundo vivo nas 3 mo
 
 A prova `mudancas17` usa o que mudou na versão 1.7: Filtros de Gastos e aviso do pedido no alto da Equipe no celular, convite em passos do primeiro ao último, ano da eleição pelo cargo e em "Mudar dados", contagem na lista do Mapa, a mesma frase nas prévias de Marca e de Ajustes, candidatura recém-criada, "Mudar o final do link" na candidatura, na Frente e no Partido, com o link antigo, e o aviso de acesso novo. O filtro `baixa` anda no convite em janela muito baixa, como `mudancas17:baixa/360x640/claro`. O filtro `larga` mede a sobra em tela larga, como `mudancas17:larga/1920/claro`. Nele, a Hoje cabe sem rolar de 1.366 x 768 px por dentro em diante.
 
+A prova `mudancas18` usa o que mudou na versão 1.8: os 3 totais de Gastos com filtro e com busca, contra a soma da lista e a do dado de exemplo, a ajuda do ano em "Mudar dados", a mesma faixa do ano na criação e em "Mudar dados", o cabeçalho de Cenários no celular e a Hoje em janela baixa. O filtro `hoje/moldura` mede a Hoje na moldura do Computador, e `hoje/direta` abre a tela fora da moldura, no tamanho exato. O botão "Mais abaixo" aparece com 1.366 px de largura ou mais e de 600 a 759 px de altura, por dentro. Na página, isso acontece em janela de 1.720 x 960 px. Em janela de 1.366 px, a moldura é menor que isso, e a Hoje rola sem o botão.
+
 A prova `entrada` abre Entrar e Esqueci a senha (o e-mail e o código) nos 3 aparelhos e nos 2 temas, e compara a caixa de cada texto e de cada controle com a de todos os outros. Nenhuma pode cobrir outra nem sair da largura. O filtro são os tamanhos da janela, como `entrada:390x844`.
 
 A prova `estados` exige o quadro padrão. Estado com forma própria está em `estado_proprio`, em `modelo/telas.json`, com o motivo e o elemento que a prova procura.
 
-A parte técnica é conferida contra as 84 migrações da MultipliqueAi: tabelas, campos, o que cada passo lê e grava, 12 contagens de listas e a base da população.
+A parte técnica é conferida contra as 85 migrações da MultipliqueAi: tabelas, campos, o que cada passo lê e grava, 12 contagens de listas e a base da população.
 
 ```
 py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da MultipliqueAi>
@@ -157,6 +159,7 @@ py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multipl
 
 | Versão | Data | Mudança | Autor |
 |---|---|---|---|
+| 1.8 | 30/12/2026 | Web `af9eb07`: em Gastos, os totais combinado, pago e a pagar somam só os gastos à vista, com filtro ou busca. Em "Mudar dados", a ajuda diz que o campo abre com o ano gravado da eleição. A criação e "Mudar dados" aceitam a mesma faixa de ano, do ano de hoje a 8 anos à frente. Cenários com até 3 linhas de cabeçalho no celular. Faixa "Você está em" em 1 linha com nome longo. Hoje em janela baixa com o botão "Mais abaixo". Parte técnica conferida contra as migrações 1 a 85 | Bruno-LSO |
 | 1.7 | 30/12/2026 | Web `10d6fd9`: no celular, toda tela com filtro usa o botão Filtros, e as etiquetas ficam em 1 linha, com "+N". Na Equipe, o aviso do pedido de acesso fica no alto. A lista do Mapa diz quantos municípios estão à vista. Convite em passos em tela baixa. Ano da eleição pelo cargo, com troca à mão, também em "Mudar dados". "Mudar o final do link" na candidatura, na Frente e no Partido, e o link antigo continua a abrir. Passo novo "E-mail de acesso novo". Limite de e-mails por dia com trava e limite por origem no pedido de código. Parte técnica conferida contra as migrações 1 a 84. Prova nova de sobreposição em Entrar e Esqueci a senha | Bruno-LSO |
 | 1.6 | 29/12/2026 | Web `ed333be`: telas em vidro, com fundo vivo e efeitos, nos 2 temas. No celular, os filtros da Rede, dos Convites, dos Aliados e do Histórico da Plataforma ficam no botão Filtros. Incluir acesso com todos os perfis do lugar, nome de perfil que não repete, link pronto no alto do último passo, botões de gravar presos no pé da janela e Sair sem aviso de sessão. O Computador sozinho ocupa a mesa inteira, e a letra cresce em tela grande. Aba "Identidade visual" com o vidro, os efeitos e o miolo que rola. Parte técnica conferida contra as migrações 1 a 79 | Bruno-LSO |
 | 1.5 | 28/12/2026 | Web `50d2783`: o produto passa a se chamar MultipliqueAi, com logo, ícones e domínio `multipliqueai.com.br`. Tela nova "Esqueci a senha", com código por e-mail. Aviso por e-mail de conta criada e de senha nova. "Final do link" ao criar Frente, Partido, candidatura e convite. Prévia única do link e site fora dos buscadores. Capítulo novo "Entrar e recuperar a senha" e 6 passos novos. Serviço de e-mail e domínio no Ecossistema. Capturas no manifesto. Parte técnica conferida contra as migrações 1 a 77 | Bruno-LSO |
