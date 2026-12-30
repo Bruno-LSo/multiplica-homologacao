@@ -2269,7 +2269,7 @@ def mudancas18(b, con, filtro):
         print('  ', plat, d)
 
     def hoje(medir, clicar, foto_de):
-        """Até 759 px de altura, cartões inteiros e o botão que leva ao resto; de 760 px em diante, tudo à vista. Vale de 1.366 px de largura em diante."""
+        """De 759 px de altura em diante, tudo à vista, em qualquer largura; de 600 a 758 px, cartões inteiros e o botão que leva ao resto. Vale de 1.366 px de largura em diante."""
         r = medir()
         d[con.onde] = r
         w, h = r['dentro']
@@ -2278,9 +2278,8 @@ def mudancas18(b, con, filtro):
         caso('nenhuma letra pequena e nada de lado', r['letra'] >= (12 if w >= 1366 else 10.95) and not r['lado'], r)
         if w < 1366 or h < 600:
             caso('fora da faixa da janela baixa: sem o botão', not r['mais'], r)
-        elif h >= 760:
-            if w < 1920 or h >= 1080:  # em 1.920 px de largura com menos de 1.080 px de altura, o produto ainda rola
-                caso('cabe sem rolar, sem o botão', r['rola'] <= 1 and not r['mais'] and not r['partidos'], r)
+        elif h >= 759:
+            caso('cabe sem rolar, sem o botão', r['rola'] <= 1 and not r['mais'] and not r['partidos'], r)
         else:
             caso('nenhum cartão partido, e o botão diz o que há abaixo', not r['partidos'] and r['mais'].startswith('Mais abaixo: entradas por dia'), r)
             clicar()
@@ -2289,8 +2288,7 @@ def mudancas18(b, con, filtro):
             foto_de('-abaixo')
 
     if aparelho in ('', 'celular'):
-        # Achado do produto, só medido: com efeito ligado, a tela aberta pelo endereço mede a etiqueta em 96% do tamanho, durante a
-        # entrada, e "Quociente eleitoral" cai para a 4ª linha em 390 px. Pelo botão Filtros, ou com "reduzir movimento", são 3.
+        # até 3 linhas em 390, 360 e 320 px, pelo endereço e pelo botão Filtros, com efeitos ligados e com "reduzir movimento"
         d = pv.dados['Cenários fora da moldura'] = {'casos': 0}
         FINAIS.mkdir(parents=True, exist_ok=True)
         for movimento in ('reduce', 'no-preference'):
@@ -2307,14 +2305,13 @@ def mudancas18(b, con, filtro):
                     d[f'{w} {r} {como} {movimento} {tema}'] = [x['linhas'], x['altura'], x['etiqueta']]
                     pg.screenshot(path=str(FINAIS / f"v18-cenarios-{w}-{tema}-{re.sub('[^a-z]+', '-', r)}-{como}-{movimento}.png"))
                     return x
-                for w in (390, 360, 320) if movimento == 'reduce' else (390,):
+                for w in (390, 360, 320):
                     pg.set_viewport_size({'width': w, 'height': 844})
                     for r in ('simular', *[f'simular?tipo={x}' for x in ('quociente', 'aliancas', 'dobradinha', 'meta')], 'simular?tipo=quociente&busca=a'):
                         pg.evaluate(f"location.hash = '#/{r}'")
                         pg.wait_for_timeout(600)
                         x = medir(r, w, 'endereco')
-                        if w == 390 and (movimento == 'reduce' or 'quociente' not in r):  # o produto promete 3 linhas em 390 px; em 360 e 320 px, só a medida
-                            caso('Cenários: até 3 linhas de cabeçalho', x['linhas'] <= 3, x)
+                        caso('Cenários: até 3 linhas de cabeçalho', x['linhas'] <= 3, x)
                 pg.set_viewport_size({'width': 390, 'height': 844})
                 for tipo in ('quociente', 'aliancas', 'dobradinha', 'meta'):
                     pg.evaluate("location.hash = '#/simular'")
@@ -2369,7 +2366,7 @@ def mudancas18(b, con, filtro):
                     pg.get_by_role('button', name=re.compile('^Abrir candidatura')).first.click()
                     pg.locator('.faixa-via').wait_for()
                 pg.locator('.hoje-base').wait_for()
-                for (w, h) in [(1366, 600), (1366, 650), (1370, 646), (1366, 759), (1366, 760), (1366, 768), (1600, 900), (1920, 650), (1920, 768), (1920, 900), (1920, 1000), (1920, 1080)]:
+                for (w, h) in [(1366, 600), (1366, 650), (1370, 646), (1366, 759), (1366, 760), (1366, 768), (1600, 800), (1600, 900), (1920, 650), (1920, 768), (1920, 900), (1920, 950), (1920, 1000), (1920, 1080), (2560, 1000)]:
                     con.onde = f'mudancas18 hoje direta {w}x{h} {quem} {tema}'
                     pg.set_viewport_size({'width': w, 'height': h})
                     pg.evaluate("document.querySelector('.conteudo').scrollTo(0, 0)")
