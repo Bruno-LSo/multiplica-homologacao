@@ -763,7 +763,7 @@
     "email_envio"
    ],
    "por_tras": {
-    "regras": "O ano da eleição sai do cargo, e a pessoa pode trocar",
+    "regras": "O ano da eleição sai do cargo e segue 1 faixa só",
     "banco": "Grava a candidatura, a ligação e o acesso",
     "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
     "tela": "Link pronto no alto do passo 3. Entra na lista"
@@ -774,7 +774,9 @@
    "funcoes": [
     "organizacao_resumo",
     "organizacao_candidatura_criar",
-    "eleicao_proxima"
+    "eleicao_proxima",
+    "eleicao_faixa",
+    "eleicao_ano_ler"
    ]
   },
   {

@@ -672,7 +672,8 @@
     "Ver a meta, o prazo e em quantos dias a rede chega",
     "Resolver a tarefa pelo botão",
     "Chamar e dar boas-vindas só a quem autorizou mensagens",
-    "Tocar num número e abrir a lista que dá o mesmo total"
+    "Tocar num número e abrir a lista que dá o mesmo total",
+    "No computador com janela baixa, ir aos cartões de baixo por Mais abaixo"
    ],
    "quadro": {
     "pagina": "app",
@@ -1051,6 +1052,7 @@
     "Aprovar gasto; quem registra não aprova",
     "Marcar o gasto lançado na prestação de contas, também depois da aprovação",
     "Ler os pagamentos em tabela no computador e em lista no celular",
+    "Ver combinado, pago e a pagar só dos gastos à vista, com filtro ou busca",
     "Somar por pessoa; no celular, a escolha fica em Filtros"
    ],
    "quadro": {

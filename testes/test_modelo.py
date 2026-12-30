@@ -137,6 +137,15 @@ def test_o_que_mudou_na_1_7():
     assert any('2 pedidos ao mesmo tempo não passam do limite' in x for x in M['banco']['regras_gerais'] if isinstance(x, str))
 
 
+def test_o_que_mudou_na_1_8():
+    assert {'eleicao_proxima', 'eleicao_faixa', 'eleicao_ano_ler'} <= set(PASSOS['cand-criar']['funcoes']) and '1 faixa só' in PASSOS['cand-criar']['por_tras']['regras']
+    texto = json.dumps(M, ensure_ascii=False)
+    # cada mudança está escrita 1 vez
+    for frase in ('8 anos à frente', 'gastos à vista', 'Mais abaixo', 'ano gravado'):
+        assert texto.count(frase) == 1, frase
+    assert any('gastos à vista' in f for f in TELAS[30]['funcionalidades']) and any('Mais abaixo' in f for f in TELAS[20]['funcionalidades'])
+
+
 def test_por_tras_com_camada_alem_da_tela_e_texto_curto():
     for p in PASSOS.values():
         assert [k for k in p['por_tras'] if k != 'tela'], p['id']

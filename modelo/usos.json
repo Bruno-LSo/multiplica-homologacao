@@ -164,7 +164,7 @@
     },
     {
      "campo": "Ano da eleição",
-     "uso": "Sai do cargo, na criação, e a pessoa pode trocar. Em Mudar dados, trocar o cargo sugere o ano novo. Ali o ano vai do atual a 8 anos à frente. Aparece em Ajustes e no convite.",
+     "uso": "Sai do cargo, na criação, e a pessoa pode trocar. Mudar dados abre com o ano gravado, e trocar o cargo sugere o ano novo. Aparece em Ajustes e no convite.",
      "situacao": "em_uso"
     },
     {
@@ -390,7 +390,7 @@
   {
    "nome": "Ano da eleição",
    "tela": 7,
-   "conta": "Prefeito e vereador: 2028, 2032 e assim por diante, de 4 em 4 anos. Os outros cargos públicos: 2026, 2030 e assim por diante. Até o 1º domingo de outubro vale a eleição do ano. Do dia seguinte em diante, a próxima. Conselho e eleição interna: o ano do dia.",
+   "conta": "Prefeito e vereador: 2028, 2032 e assim por diante, de 4 em 4 anos. Os outros cargos públicos: 2026, 2030 e assim por diante. Até o 1º domingo de outubro vale a eleição do ano. Do dia seguinte em diante, a próxima. Conselho e eleição interna: o ano do dia. A pessoa pode digitar do ano de hoje a 8 anos à frente, na criação e em Mudar dados.",
    "origem": "Constituição, art. 28, 29 e 77. O banco faz a conta, e a tela só mostra o ano.",
    "situacao": "com_fonte"
   },
