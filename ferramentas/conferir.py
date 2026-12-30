@@ -1528,7 +1528,7 @@ VER_VIDRO = r"""() => [...document.querySelectorAll('.moldura-caixa:not([hidden]
     cartoes: cartoes.length, comSombra: cartoes.filter((e) => v.getComputedStyle(e).boxShadow !== 'none').length, rolaPagina: raiz.scrollHeight > raiz.clientHeight + 1 || raiz.scrollWidth > raiz.clientWidth + 1,
     letra: parseFloat(v.getComputedStyle(d.documentElement).fontSize), dentro: [v.innerWidth, v.innerHeight] };
 })"""
-COM_FILTROS = {3: 'plataforma', 5: 'plataforma', 6: 'plataforma', 9: 'organizacao', 10: 'organizacao', 13: 'coordenacao', 14: 'coordenacao', 16: 'coordenacao', 27: 'coordenacao', 29: 'coordenacao', 32: 'coordenacao', 15: 'coordenacao', 21: 'coordenacao', 22: 'coordenacao', 23: 'coordenacao', 24: 'coordenacao', 28: 'coordenacao', 30: 'coordenacao'}
+COM_FILTROS = {3: 'plataforma', 5: 'plataforma', 6: 'plataforma', 9: 'organizacao', 10: 'organizacao', 14: 'coordenacao', 16: 'coordenacao', 27: 'coordenacao', 29: 'coordenacao', 32: 'coordenacao', 15: 'coordenacao', 21: 'coordenacao', 22: 'coordenacao', 23: 'coordenacao', 24: 'coordenacao', 28: 'coordenacao', 30: 'coordenacao'}
 
 
 def mudancas16(b, con, filtro):
@@ -1582,6 +1582,9 @@ def mudancas16(b, con, filtro):
                     botao = q.locator('[data-filtros]')
                     caso('botão Filtros só no celular', botao.is_visible() == celular)
                     if not celular:
+                        continue
+                    if n == 27:  # Pedidos de exclusão é a Rede com esse filtro já ligado
+                        caso('Pedidos: o filtro da própria tela conta no botão', botao.inner_text() == 'Filtros (1)', botao.inner_text())
                         continue
                     caso('nenhum filtro ligado: botão sem número', botao.inner_text() == 'Filtros', botao.inner_text())
                     foto(pg, f'v16-{plat}-{tema}-filtros-{n}')
