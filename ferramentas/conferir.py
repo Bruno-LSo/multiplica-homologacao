@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16
+#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16, mudancas17
 #      (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
 #      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
@@ -109,6 +109,18 @@ def abrir_filtros(q):
     """Na Rede, a janela dos filtros: "Mais filtros" no computador, "Filtros" no celular."""
     celular = q.locator('[data-filtros]')
     (celular if celular.is_visible() else q.locator('[data-mais]')).click()
+
+
+def ate_o_campo(q, campo):
+    """Em tela baixa o convite vem em passos: toca em Continuar até o campo aparecer. Na página única, abre "Mais sobre você"."""
+    mais = q.locator('details.completar:not([open]) summary')
+    if mais.count():
+        mais.click()
+    for _ in range(8):
+        if campo.is_visible():
+            return campo
+        q.locator('.form-convite [data-continuar]').click()
+    raise AssertionError('o campo do convite não apareceu: ' + q.locator('.form-convite').inner_text()[:200])
 
 
 def janela_aberta(pg):
@@ -1204,19 +1216,18 @@ def mudancas14(b, con, filtro):
                 t = texto()
                 caso('convite: ano da eleição e quem guarda o cadastro', 'Vereador · 2028' in t and 'Quem guarda e vê o seu cadastro: a candidatura de ' in t, t[:300])
                 foto(pg, f'v14-{plat}-{tema}-convite')
-                q.locator('details.completar summary').click()
-                rotulos = q.locator('.form-convite label').all_inner_texts()
+                rotulos = [x.strip() for x in q.locator('.form-convite label').all_text_contents()]
                 caso('convite: pede o CEP, e não rua, número, complemento, bairro nem nascimento', any(x.startswith('CEP') for x in rotulos)
                      and not [x for x in rotulos if re.match(r'(Rua|Número|Complemento|Bairro|Data de nascimento)', x)], rotulos)
-                q.locator('.form-convite input[autocomplete=postal-code]').fill('13000-000')
+                ate_o_campo(q, q.locator('.form-convite input[autocomplete=name]')).fill('Lívia Moraes')
+                q.locator('.form-convite input[type=tel]').first.fill('19 99999 0101')
+                ate_o_campo(q, q.locator('.form-convite input[autocomplete=postal-code]')).fill('13000-000')
                 pg.wait_for_timeout(700)
                 cidade = q.locator('.form-convite input[role=combobox]').first.input_value()
                 caso('convite: o CEP acha a cidade', cidade.startswith('Campinas'), cidade)
                 q.locator('.form-convite input[autocomplete=postal-code]').scroll_into_view_if_needed()
                 foto(pg, f'v14-{plat}-{tema}-convite-cep')
-                q.locator('.form-convite input[autocomplete=name]').fill('Lívia Moraes')
-                q.locator('.form-convite input[type=tel]').first.fill('19 99999 0101')
-                q.locator('[name=cons-cadastro]').check()
+                ate_o_campo(q, q.locator('[name=cons-cadastro]')).check()
                 q.locator('.form-convite [type=submit]').click()
                 pg.wait_for_timeout(400)
                 erro = q.locator('.form-convite .erro-form').inner_text()
@@ -1277,7 +1288,7 @@ def mudancas14(b, con, filtro):
                 if plat == 'web':
                     q.locator('.indicadores button', has_text='por 1.000 habitantes').click()
                 else:  # no celular, a medida é uma lista
-                    q.locator('.mapa-medida select').select_option(label='Pessoas por 1.000 habitantes')
+                    q.locator('.mapa-medida select').select_option(label='Por 1.000 habitantes')
                 pg.wait_for_timeout(600)
                 q.locator('.legenda').scroll_into_view_if_needed()
                 legenda = q.locator('.legenda').inner_text()
@@ -1497,7 +1508,7 @@ VER_VIDRO = r"""() => [...document.querySelectorAll('.moldura-caixa:not([hidden]
     cartoes: cartoes.length, comSombra: cartoes.filter((e) => v.getComputedStyle(e).boxShadow !== 'none').length, rolaPagina: raiz.scrollHeight > raiz.clientHeight + 1 || raiz.scrollWidth > raiz.clientWidth + 1,
     letra: parseFloat(v.getComputedStyle(d.documentElement).fontSize), dentro: [v.innerWidth, v.innerHeight] };
 })"""
-COM_FILTROS = {6: 'plataforma', 21: 'coordenacao', 22: 'coordenacao', 23: 'coordenacao', 24: 'coordenacao', 28: 'coordenacao'}
+COM_FILTROS = {6: 'plataforma', 9: 'organizacao', 15: 'coordenacao', 21: 'coordenacao', 22: 'coordenacao', 23: 'coordenacao', 24: 'coordenacao', 28: 'coordenacao', 30: 'coordenacao'}
 
 
 def mudancas16(b, con, filtro):
@@ -1557,7 +1568,7 @@ def mudancas16(b, con, filtro):
                     botao.click()
                     janela_boa('Filtros')
                     foto(pg, f'v16-{plat}-{tema}-filtros-{n}-janela')
-                    campo = jan.locator('select').first
+                    campo = jan.locator('select:not([name=visao])').first  # em Gastos, a visão tem prova própria
                     campo.select_option(index=1)
                     jan.get_by_role('button', name='Aplicar os filtros').click()
                     pg.wait_for_timeout(700)
@@ -1703,8 +1714,313 @@ def mudancas16(b, con, filtro):
     return pv
 
 
+# ---------------------------------------------------------------------- o que mudou no produto na versão 1.7
+# O passo do convite à vista: título, botões inteiros na largura, texto sem corte de lado e o que falta rolar.
+VER_PASSO = r"""() => {
+  const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, v = d.defaultView, W = d.documentElement.clientWidth, H = v.innerHeight, f = d.querySelector('.form-convite.em-passos'), m = d.querySelector('main');
+  const vis = (e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 2;
+  const pecas = [...f.querySelectorAll('input, select, button, label, legend, p, h3')].filter(vis).filter((e) => !e.closest('.convite-titulo, .so-leitor, [hidden]'));
+  const fora = pecas.filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > W + 0.5; }).map((e) => e.textContent.trim().slice(0, 30) || e.name);
+  const campos = pecas.filter((e) => e.matches('input:not([type=checkbox]):not([type=radio]), select, button')), cobre = [];
+  campos.forEach((a, i) => campos.slice(i + 1).forEach((b) => { const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); if (!a.contains(b) && x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) cobre.push(a.id + '+' + b.id); }));
+  return { titulo: f.querySelector('.passos-topo').innerText.replace(/\s+/g, ' ').trim(), dentro: [W, H], fora, cobre, botoes: [...f.querySelectorAll('.passos-fim button')].filter(vis).map((e) => e.textContent.trim()), rola: Math.max(0, m.scrollHeight - m.clientHeight), ultimo: vis(f.querySelector('[type=submit]')) };
+}"""
+
+
+def mudancas17(b, con, filtro):
+    """Filtro: aparelho, pedaço e tema, como ios/passos/claro. Pedaços: equipe, gastos, passos, ano, link, acesso e textos.
+    O aparelho baixa anda no convite em passos nas janelas 280x480, 360x640 e 844x390. O aparelho larga mede Hoje e Gestão com 1.366 px ou mais por dentro."""
+    pv = Prova('mudancas17')
+    exemplo = json.loads((RAIZ / 'produto' / 'dados.json').read_text(encoding='utf-8'))['exemplo']
+    hoje = exemplo['base']['agora'][:10]
+    aparelho, pedaco, so_tema = (filtro.split('/') + ['', ''])[:3]
+    temas = [x for x in TEMAS if so_tema in ('', x)]
+    site = 'multipliqueai.com.br/'
+
+    def proxima(resto):
+        """O ano da próxima eleição, refeito aqui: 1º domingo de outubro, de 4 em 4 anos."""
+        from datetime import date, timedelta
+        dia = date.fromisoformat(hoje)
+        for ano in range(dia.year, dia.year + 9):
+            um = date(ano, 10, 1)
+            if ano % 4 == resto and dia <= um + timedelta(days=(6 - um.weekday()) % 7):
+                return str(ano)
+
+    def andar_nos_passos(pg, q, caso, nome, pasta):
+        """Preenche e anda até o fim. Devolve os títulos."""
+        titulos = []
+        for _ in range(9):
+            r = pg.evaluate(VER_PASSO)
+            titulos.append(r['titulo'])
+            caso(f"{nome}, {r['titulo']}: nada fora da largura, nada sobreposto e os botões existem", not r['fora'] and not r['cobre'] and len(r['botoes']) == (1 if len(titulos) == 1 else 2), r)
+            if r['dentro'][1] >= 340:
+                caso(f"{nome}, {r['titulo']}: o passo cabe sem rolar", r['rola'] <= 1, r)
+            q.locator('.form-convite .passos-fim button:visible').last.scroll_into_view_if_needed()
+            caso(f"{nome}, {r['titulo']}: o botão se alcança", q.locator('.form-convite .passos-fim button:visible').last.is_visible())
+            foto(pg, f'{pasta}-passo-{len(titulos)}')
+            f = q.locator('.form-convite')
+            for sel, valor in (('input[autocomplete=name]', 'Lívia Moraes'), ('input[type=tel]', '19 99999 0101'), ('input[type=email]', 'livia@multipliqueai.example')):
+                c = f.locator(sel).first
+                if c.count() and c.is_visible():
+                    c.fill(valor)
+            cep = f.locator('input[autocomplete=postal-code]')
+            if cep.count() and cep.is_visible() and not f.locator('input[role=combobox]').first.input_value():
+                cep.fill('13000-000')
+                pg.wait_for_timeout(700)
+            if r['ultimo']:
+                break
+            f.locator('[data-continuar]').click()
+            pg.wait_for_timeout(120)
+        for c in ('cons-cadastro', 'cons-idade'):
+            if q.locator(f'[name={c}]').count():
+                q.locator(f'[name={c}]').check()
+        q.locator('.form-convite [type=submit]').click()
+        q.locator('.link-proprio').first.wait_for()
+        caso(f'{nome}: o envio entra na rede', site in q.locator('body').inner_text())
+        foto(pg, f'{pasta}-pronto')
+        return titulos
+
+    for (w, h, plat) in [(1366, 768, 'web'), (390, 844, 'ios'), (412, 915, 'android')]:
+        if aparelho and plat != aparelho:
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        q = pg.frame_locator('#palco .moldura-caixa:not([hidden]) iframe')
+        jan = q.locator('dialog.janela[open]')
+        d = pv.dados[plat] = {'casos': 0}
+        celular = plat != 'web'
+
+        def caso(nome, cond, detalhe=''):
+            d['casos'] += 1
+            pv.conferir(cond, f'{con.onde}: {nome}: {detalhe}')
+
+        def alvo(hash_, tema, perfil='todos'):
+            con.onde = f'mudancas17 {plat} {hash_} {tema}'
+            abrir(pg, hash_, {'tema': tema, 'plataforma': plat, 'perfil': perfil})
+            pg.wait_for_timeout(300)
+
+        def janela_boa(nome):
+            pg.wait_for_timeout(400)
+            r = pg.evaluate(VER_JANELA)
+            caso(f'{nome}: 1 janela inteira, sem rolar de lado, com os botões presos', r['abertas'] == 1 and r['cabe'] and not r['lado'] and r['botoes'] >= 1 and r['presos'], r)
+
+        def no_quadro(pagina, busca, hash_='', conta='', acesso=''):
+            pg.evaluate(f"Object.assign(S.quadro, {{ pagina: '{pagina}', busca: '{busca}', hash: '{hash_}', conta: '{conta}', acesso: '{acesso}', roteiro: '', vez: novaVez() }}); renderPalco()")
+            esperar_tela(pg)
+            pg.wait_for_timeout(500)
+        for tema in temas:
+            if pedaco in ('', 'equipe'):
+                alvo('tela-15', tema, 'coordenacao')
+                pedidos, ver = q.locator('.pedidos-caixa'), q.locator('[data-ver-pedidos-acesso]')
+                caso('Equipe: o botão Ver dos pedidos só no celular', ver.is_visible() == celular)
+                caso('Equipe: os pedidos começam recolhidos no celular e abertos no computador', pedidos.locator('.linhas-simples').first.is_visible() != celular)
+                if celular:
+                    r = pg.evaluate("() => { const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, m = d.querySelector('.conteudo').getBoundingClientRect(), l = d.querySelector('.conteudo tbody').getBoundingClientRect(); return { linhas: [...d.querySelectorAll('.conteudo tbody tr')].filter((e) => e.getBoundingClientRect().top < m.bottom).length, parte: +((m.bottom - l.top) / m.height).toFixed(2) }; }")
+                    d[f'Equipe, lista à vista, {tema}'] = r
+                    caso('Equipe: a lista aparece ao abrir', r['linhas'] >= 1, r)
+                    ver.click()
+                    caso('Equipe: Ver abre os pedidos', pedidos.locator('.linhas-simples').first.is_visible() and ver.inner_text() == 'Esconder')
+                foto(pg, f'v17-{plat}-{tema}-equipe-pedidos')
+            if pedaco in ('', 'gastos'):
+                alvo('tela-30', tema, 'coordenacao')
+                caso('Gastos: a visão fica no cabeçalho só no computador', q.locator('.visoes [data-ver=pessoa]').is_visible() != celular)
+                foto(pg, f'v17-{plat}-{tema}-gastos')
+                if celular:
+                    q.locator('[data-filtros]').click()
+                    janela_boa('Gastos, Filtros')
+                    foto(pg, f'v17-{plat}-{tema}-gastos-janela')
+                    jan.locator('[name=visao]').select_option('pessoa')
+                    caso('Gastos: Por pessoa deixa os outros filtros parados', all(x.is_disabled() for x in jan.locator('select:not([name=visao])').all()))
+                    jan.get_by_role('button', name='Aplicar os filtros').click()
+                    pg.wait_for_timeout(600)
+                    etiqueta = q.locator('[data-visao][aria-pressed=true]').first
+                    caso('Gastos: Por pessoa vira etiqueta com x', etiqueta.is_visible() and 'Por pessoa' in etiqueta.inner_text())
+                    foto(pg, f'v17-{plat}-{tema}-gastos-pessoa')
+                    etiqueta.click()
+                    pg.wait_for_timeout(500)
+                    caso('Gastos: o x volta para Cada gasto', q.locator('[data-visao][aria-pressed=true]:visible').count() == 0)
+            if pedaco in ('', 'passos'):
+                for tela, nome in ((17, 'convite'), (26, 'convite-equipe')):
+                    alvo(f'tela-{tela}', tema)
+                    if pg.evaluate("document.querySelector('.moldura-caixa:not([hidden]) iframe').clientHeight") > 560:
+                        caso(f'{nome}: tela alta, 1 página só', q.locator('.em-passos').count() == 0 and q.locator('.form-convite').count() == 1)
+                        continue
+                    titulos = andar_nos_passos(pg, q, caso, nome, f'v17-{plat}-{tema}-{nome}')
+                    caso(f'{nome}: 6 ou 7 passos, como diz a ajuda', len(titulos) in (6, 7) and titulos[1].endswith('Nome e celular') and titulos[-1].endswith('Autorizações'), titulos)
+                    d[nome] = titulos
+            if pedaco in ('', 'ano'):
+                alvo('tela-7', tema)
+                q.get_by_role('button', name='Nova candidatura').first.click()
+                jan.locator('#nc-nome').fill('Olga Amostra')
+                jan.locator('#nc-urna').fill('Olga Amostra')
+                jan.locator('[data-continuar]').click()
+                caso('Nova candidatura: sem cargo, sem ano', not jan.locator('#nc-ano').is_visible())
+                esperado = {'vereador': proxima(0), 'prefeito': proxima(0), 'depest': proxima(2), 'governador': proxima(2), 'presidente': proxima(2), 'conselho': hoje[:4]}
+                vistos = {}
+                for cargo in esperado:
+                    jan.locator('#nc-cargo').select_option(cargo)
+                    vistos[cargo] = jan.locator('#nc-ano').input_value()
+                caso('Nova candidatura: o ano sai do cargo', vistos == esperado, f'{vistos} {esperado}')
+                d['anos'] = vistos
+                jan.locator('#nc-cargo').select_option('depest')
+                janela_boa('Nova candidatura, passo 2')
+                foto(pg, f'v17-{plat}-{tema}-ano')
+                jan.locator('#nc-ano').fill('2034')
+                jan.locator('#nc-uf').select_option('SP')
+                jan.locator('[data-continuar]').click()
+                jan.locator('#nc-adm-nome').fill('Ivo Amostra')
+                jan.locator('#nc-adm-email').fill('ivo.amostra@multipliqueai.example')
+                jan.get_by_role('button', name='Criar candidatura').click()
+                jan.locator('.senha-caixa').wait_for()
+                q.locator('body').press('Escape')
+                pg.wait_for_timeout(500)
+                caso('candidatura criada na lista', 'Olga Amostra' in q.locator('.conteudo').inner_text())
+                # o estado vazio não mostra o que a pessoa criou, e a tela normal devolve
+                pg.evaluate("ACOES['estado-tela']('vazio')")
+                esperar_tela(pg)
+                pg.wait_for_timeout(400)
+                caso('vazio depois de criar: o quadro padrão', pg.evaluate(VER_ESTADO)['vazio'] and 'Olga' not in q.locator('.conteudo').inner_text(), q.locator('.conteudo').inner_text()[:200])
+                pg.evaluate("ACOES['estado-tela']('normal')")
+                esperar_tela(pg)
+                pg.wait_for_timeout(400)
+                q.get_by_role('button', name='Abrir candidatura de Olga Amostra').click()
+                pg.wait_for_timeout(1500)
+                t = q.locator('body').inner_text()
+                caso('a candidatura criada abre a Hoje dela', 'O seu perfil não mostra' not in t and 'Olga Amostra' in t and 'deputado estadual · sp' in t.lower(), t[:300])
+                foto(pg, f'v17-{plat}-{tema}-criada-hoje')
+                pg.evaluate("falarCom(quadros()[0], { tipo: 'hash', hash: '#/ajustes' })")
+                pg.wait_for_timeout(800)
+                t = q.locator('.conteudo').inner_text()
+                caso('o ano trocado à mão foi gravado', re.search(r'ano da eleição\s+2034', t, re.I), t[:400])
+                for onde in ('gestao', 'planilhas', 'gastos'):
+                    pg.evaluate(f"falarCom(quadros()[0], {{ tipo: 'hash', hash: '#/{onde}' }})")
+                    pg.wait_for_timeout(700)
+                    t = q.locator('body').inner_text()
+                    caso(f'a candidatura criada não mostra gastos, em {onde}', not re.search('gasto|pagamento', t, re.I), t[:200])
+            if pedaco in ('', 'link'):
+                antes = next(c['slug'] for c in exemplo['base']['campanhas'] if c['id'] == 'c-renata')
+                org = {o['tipo']: o['slug'] for o in exemplo['base']['organizacoes'] + exemplo['gestao'].get('organizacoes_extra', [])}
+                alvo('tela-12', tema, 'coordenacao')
+                q.locator('[data-mudar-final]').scroll_into_view_if_needed()
+                foto(pg, f'v17-{plat}-{tema}-ajustes')
+                q.locator('[data-mudar-final]').click()
+                janela_boa('Mudar o final do link')
+                caso('a janela traz o final de hoje e diz que o antigo abre', jan.locator('#ml-slug').input_value() == antes and 'continuam a abrir este convite' in jan.inner_text())
+                jan.locator('[type=submit]').click()
+                caso('o mesmo final é recusado', 'O final do link é o mesmo' in jan.inner_text(), jan.inner_text())
+                jan.locator('#ml-slug').fill('bairro-cambui')
+                jan.locator('[type=submit]').click()
+                pg.wait_for_timeout(500)
+                caso('final de outro convite é recusado', 'já é ou já foi de outro convite' in jan.inner_text(), jan.inner_text())
+                janela_boa('recusa')
+                foto(pg, f'v17-{plat}-{tema}-link-recusa')
+                jan.locator('#ml-slug').fill('amostra-nova')
+                foto(pg, f'v17-{plat}-{tema}-link-janela')
+                jan.locator('[type=submit]').click()
+                pg.wait_for_timeout(700)
+                caso('Ajustes mostra o link novo', q.locator('.ficha-dados .link-endereco').inner_text() == site + 'amostra-nova')
+                foto(pg, f'v17-{plat}-{tema}-link-mudado')
+                pg.evaluate("falarCom(quadros()[0], { tipo: 'hash', hash: '#/historico' })")
+                pg.wait_for_timeout(800)
+                caso('Histórico diz a troca', f'de {antes} para amostra-nova' in q.locator('.conteudo').inner_text(), q.locator('.conteudo').inner_text()[:300])
+                for final in (antes, 'amostra-nova'):
+                    no_quadro('convite', f'?c={final}')
+                    caso(f'{final}: o convite abre', q.locator('.form-convite').count() == 1 and 'Renata Lobo' in q.locator('body').inner_text(), q.locator('body').inner_text()[:200])
+                for tipo, conta, acesso in (('frente', 'frente@multipliqueai.example', 'm-frente'), ('partido', 'partido@multipliqueai.example', '')):
+                    alvo('tela-10', tema)
+                    acesso = acesso or next(m['id'] for m in exemplo['base']['membros'] + exemplo['gestao']['membros'] if m['conta'] == conta)
+                    no_quadro('app', '', '#/convites', conta, acesso)
+                    velho = q.locator('.link-endereco').first.inner_text().replace(site, '')
+                    q.locator('[data-mudar-final]').first.scroll_into_view_if_needed()
+                    foto(pg, f'v17-{plat}-{tema}-convites-{tipo}')
+                    q.locator('[data-mudar-final]').first.click()
+                    janela_boa(f'{tipo}: Mudar o final do link')
+                    jan.locator('#ml-slug').fill(f'{tipo}-amostra-nova')
+                    jan.locator('[type=submit]').click()
+                    pg.wait_for_timeout(800)
+                    caso(f'{tipo}: Convites mostra o link novo', q.locator('.link-endereco').first.inner_text() == f'{site}{tipo}-amostra-nova', q.locator('.link-endereco').first.inner_text())
+                    no_quadro('convite', f'?c={velho}')
+                    caso(f'{tipo}: o link antigo abre', velho and 'não existe' not in q.locator('body').inner_text() and velho != f'{tipo}-amostra-nova', q.locator('body').inner_text()[:200])
+            if pedaco in ('', 'acesso'):
+                alvo('tela-15', tema)
+                q.get_by_role('button', name='Incluir pessoa').first.click()
+                jan.locator('#eq-nome').fill('Conta Amostra')
+                jan.locator('#eq-email').fill('frente@multipliqueai.example')
+                jan.locator('[type=submit], .bt.cheio').last.click()
+                jan.locator('[data-aviso]').wait_for()
+                t = jan.inner_text().replace('\u2011', '-')
+                caso('quem já tem conta: sem senha nova, e a janela diz que o e-mail saiu', 'Não há senha nova para repassar' in t and 'mandou um e-mail à pessoa sobre o acesso novo' in t, t)
+                foto(pg, f'v17-{plat}-{tema}-acesso-novo')
+                alvo('passo-aviso-acesso', tema)
+                t = pg.locator('#palco .cartao-passo').inner_text().replace('\u2011', '-')
+                caso('passo sozinho: o que o e-mail diz', 'o perfil, o lugar e o endereço' in t and 'ganha outro acesso recebe 1 e-mail' in t, t)
+                caso('passo sozinho: a camada Avisos acende', pg.locator('#portras .camada-avisos button').count() == 1)
+                foto(pg, f'v17-{plat}-{tema}-passo-acesso-novo')
+            if pedaco in ('', 'textos'):
+                alvo('tela-17', tema)
+                pg.evaluate("ACOES['passo-sobre']()")
+                parado(pg)
+                caso('o ? do convite explica os passos', 'o convite vira 6 ou 7 passos' in pg.inner_text('#janela-corpo'))
+                foto(pg, f'v17-{plat}-{tema}-sobre-convite')
+                alvo('tela-7', tema)
+                pg.evaluate("ACOES.portras('regras')")
+                parado(pg)
+                caso('Por trás de Candidaturas: o ano sai do cargo', 'O ano da eleição sai do cargo' in pg.inner_text('#janela-corpo'))
+                for aba, frase in (('usos', 'Constituição, art. 28, 29 e 77'), ('integracao', '2 por hora e 3 por dia, por origem'), ('tabelas', '2 pedidos ao mesmo tempo não passam do limite'), ('falta', 'conselho e de eleição interna'), ('identidade', 'De 1.366 px em diante')):
+                    pg.evaluate(f"ACOES.tecnica('{aba}')")
+                    parado(pg)
+                    fora = pg.eval_on_selector_all('#janela-corpo, #janela-corpo .tec-corpo', "(l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => [e.className, e.scrollWidth, e.clientWidth])")
+                    caso(f'{aba}: traz o que mudou, sem corte de lado', frase in pg.inner_text('#janela-corpo') and not fora, fora or pg.inner_text('#janela-corpo')[:200])
+                    foto(pg, f'v17-{plat}-{tema}-tecnica-{aba}')
+        ctx.close()
+        print('  ', plat, d)
+    for (w, h) in [(280, 480), (360, 640), (844, 390)]:
+        if aparelho not in ('', 'baixa') or pedaco not in ('', f'{w}x{h}'):
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        q = pg.frame_locator('#palco .moldura-caixa:not([hidden]) iframe')
+        d = pv.dados[f'{w}x{h}'] = {'casos': 0}
+
+        def caso_baixo(nome, cond, detalhe=''):
+            d['casos'] += 1
+            pv.conferir(cond, f'{con.onde}: {nome}: {detalhe}')
+        for tema in temas:
+            for plat in ('web', 'ios', 'android'):
+                con.onde = f'mudancas17 baixa {w}x{h} {plat} {tema}'
+                abrir(pg, 'tela-17', {'tema': tema, 'plataforma': plat})
+                pg.wait_for_timeout(300)
+                d[plat] = len(andar_nos_passos(pg, q, caso_baixo, 'convite', f'v17-baixa-{w}-{plat}-{tema}'))
+        ctx.close()
+        print('  ', f'{w}x{h}', d)
+    for (w, h) in [(1720, 960), (1920, 1080), (2560, 1440)]:
+        if aparelho not in ('', 'larga') or pedaco not in ('', str(w)):
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        d = pv.dados[str(w)] = {'casos': 0}
+        for tema in temas:
+            for n in (20, 25, 15, 14, 31):
+                con.onde = f'mudancas17 larga {w} {n} {tema}'
+                abrir(pg, f'tela-{n}', {'tema': tema})
+                for onde in ('palco', 'expansao-palco'):
+                    if onde != 'palco':
+                        pg.evaluate("ACOES['palco-expandir']()")
+                        esperar_tela(pg)
+                    pg.wait_for_timeout(900)
+                    # a faixa só de fundo: do fim do último bloco ao fim do miolo
+                    r = pg.evaluate("""() => { const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, v = d.defaultView, m = d.querySelector('.conteudo'), c = m.getBoundingClientRect();
+                      const fim = Math.max(...[...m.querySelectorAll('.cartao, .lista, .numero, table, .estado')].filter((e) => e.checkVisibility()).map((e) => Math.min(c.bottom, e.getBoundingClientRect().bottom)));
+                      return { dentro: [v.innerWidth, v.innerHeight], vazio: +((c.bottom - fim) / c.height).toFixed(3), rola: m.scrollHeight - m.clientHeight, lado: m.scrollWidth - m.clientWidth }; }""")
+                    d['casos'] += 1
+                    d[f'{n} {onde}'] = r
+                    pv.conferir(r['dentro'][0] >= 1366 and r['vazio'] <= 0.25 and r['lado'] <= 0, f'{con.onde} {onde}: sem faixa vazia acima de 25% e sem rolar de lado: {r}')
+                    conferir_tela(pv, pg, f'{con.onde} {onde}')
+                    foto(pg, f'v17-larga-{w}-{tema}-{n}-{onde}')
+        ctx.close()
+        print('  ', w, d)
+    return pv
+
+
 PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
-          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16}
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16, 'mudancas17': mudancas17}
 
 
 def main():
