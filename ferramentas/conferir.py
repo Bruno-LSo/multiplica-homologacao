@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16, mudancas17
+#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16, mudancas17, entrada
 #      (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
 #      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
@@ -109,6 +109,17 @@ def abrir_filtros(q):
     """Na Rede, a janela dos filtros: "Mais filtros" no computador, "Filtros" no celular."""
     celular = q.locator('[data-filtros]')
     (celular if celular.is_visible() else q.locator('[data-mais]')).click()
+
+
+def limpar_filtros(q, jan):
+    """Limpar filtros na linha, quando cabe. No celular, ele também fica na janela, que abre pelo botão Filtros ou por "+N"."""
+    na_linha = q.locator('.rede-filtros [data-limpar]')
+    if na_linha.count() and na_linha.is_visible():
+        na_linha.click()
+        return
+    botao = q.locator('[data-filtros]')
+    (botao if botao.is_visible() else q.locator('.mais-ligados')).click()
+    jan.locator('[data-limpar-tudo]').click()
 
 
 def ate_o_campo(q, campo):
@@ -977,7 +988,10 @@ VER_FILTROS = r"""() => {
   caixas.forEach((r, i) => { if (r.left < 0 || r.right > W) fora.push('fora de lado: ' + pecas[i].textContent.trim());
     if (r.top < 0 || r.bottom > d.defaultView.innerHeight) abaixo.push(pecas[i].textContent.trim());
     caixas.slice(i + 1).forEach((o, k) => { if (r.left < o.right - 0.5 && o.left < r.right - 0.5 && r.top < o.bottom - 0.5 && o.top < r.bottom - 0.5) fora.push('sobreposto: ' + pecas[i].textContent.trim() + ' e ' + pecas[i + 1 + k].textContent.trim()); }); });
-  return { n: pecas.filter((e) => !e.matches('[data-limpar]')).length, limpar: pecas.some((e) => e.matches('[data-limpar]')), fora, abaixo, altura: d.defaultView.innerHeight };
+  const mais = [...d.querySelectorAll('.rede-filtros .mais-ligados')].find((e) => e.checkVisibility()), etiquetas = pecas.filter((e) => !e.matches('[data-limpar]'));
+  const meios = [...etiquetas, ...(mais ? [mais] : [])].map((e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
+  const total = Number((d.querySelector('[data-filtros]')?.textContent.match(/\d+/) || [0])[0]);
+  return { n: etiquetas.length, mais: mais ? Number(mais.textContent.replace(/\D/g, '')) : 0, total, linha: !meios.length || Math.max(...meios) - Math.min(...meios) <= 2, limpar: pecas.some((e) => e.matches('[data-limpar]')), fora, abaixo, altura: d.defaultView.innerHeight };
 }"""
 # A árvore toda aberta: a soma dos ramos e do grupo, refeita linha a linha, e o que a tela diz.
 LER_ARVORE = r"""() => {
@@ -1159,16 +1173,21 @@ def mudancas(b, con, filtro):
                     endereco(hash_)
                     caso(f'{hash_}: a página acompanha', pg.evaluate('telaDaRota()') == n, pg.evaluate('telaDaRota()'))
                     r = pg.evaluate(VER_FILTROS)
-                    caso(f'{hash_}: {ligados} etiquetas e Limpar filtros à vista', r['n'] == ligados and r['limpar'] and not r['fora'], r)
+                    if plat == 'web':
+                        caso(f'{hash_}: {ligados} etiquetas e Limpar filtros à vista', r['n'] == ligados and r['limpar'] and not r['fora'], r)
+                    else:  # no celular, 1 linha: as etiquetas que cabem e "+N", ou só o botão com o número
+                        soma = r['n'] + r['mais']
+                        caso(f'{hash_}: {ligados} filtros, em 1 linha, somados', r['total'] == ligados and (soma == ligados or soma == 0 and ligados > 1) and r['linha'] and not r['fora'], r)
                     # no quadro baixo da página estreita, o cabeçalho rola junto: o que ficou abaixo se alcança rolando
                     caso(f'{hash_}: tudo na primeira altura da tela', not r['abaixo'] or r['altura'] <= 560, r)
                     if r['abaixo']:
                         d.setdefault('abaixo da dobra', {})[hash_] = r['abaixo']
-                        q.locator('.rede-filtros [data-limpar]').scroll_into_view_if_needed()
-                        caso(f'{hash_}: Limpar filtros se alcança rolando', 'Limpar filtros' not in pg.evaluate(VER_FILTROS)['abaixo'])
+                        if r['limpar']:
+                            q.locator('.rede-filtros [data-limpar]').scroll_into_view_if_needed()
+                            caso(f'{hash_}: Limpar filtros se alcança rolando', 'Limpar filtros' not in pg.evaluate(VER_FILTROS)['abaixo'])
                     if n in (21, 24, 15, 32, 3):
                         foto(pg, f'v13-{qual}-{tema}-filtros-{n}-{perfil}')
-                    q.locator('.rede-filtros [data-limpar]').click()
+                    limpar_filtros(q, jan)
                     pg.wait_for_timeout(250)
                     r = pg.evaluate(VER_FILTROS)
                     caso(f'{hash_}: Limpar filtros tira todos', r['n'] == 0 and not r['limpar'], r)
@@ -1509,7 +1528,7 @@ VER_VIDRO = r"""() => [...document.querySelectorAll('.moldura-caixa:not([hidden]
     cartoes: cartoes.length, comSombra: cartoes.filter((e) => v.getComputedStyle(e).boxShadow !== 'none').length, rolaPagina: raiz.scrollHeight > raiz.clientHeight + 1 || raiz.scrollWidth > raiz.clientWidth + 1,
     letra: parseFloat(v.getComputedStyle(d.documentElement).fontSize), dentro: [v.innerWidth, v.innerHeight] };
 })"""
-COM_FILTROS = {6: 'plataforma', 9: 'organizacao', 15: 'coordenacao', 21: 'coordenacao', 22: 'coordenacao', 23: 'coordenacao', 24: 'coordenacao', 28: 'coordenacao', 30: 'coordenacao'}
+COM_FILTROS = {3: 'plataforma', 5: 'plataforma', 6: 'plataforma', 9: 'organizacao', 10: 'organizacao', 13: 'coordenacao', 14: 'coordenacao', 16: 'coordenacao', 27: 'coordenacao', 29: 'coordenacao', 32: 'coordenacao', 15: 'coordenacao', 21: 'coordenacao', 22: 'coordenacao', 23: 'coordenacao', 24: 'coordenacao', 28: 'coordenacao', 30: 'coordenacao'}
 
 
 def mudancas16(b, con, filtro):
@@ -1574,7 +1593,12 @@ def mudancas16(b, con, filtro):
                     jan.get_by_role('button', name='Aplicar os filtros').click()
                     pg.wait_for_timeout(700)
                     r = pg.evaluate(VER_FILTROS)
-                    caso('1 filtro ligado: número no botão, etiqueta e Limpar filtros à vista', botao.inner_text() == 'Filtros (1)' and r['n'] == 1 and r['limpar'] and not r['fora'], f'{botao.inner_text()} {r}')
+                    caso('1 filtro ligado: número no botão e etiqueta à vista', botao.inner_text() == 'Filtros (1)' and r['n'] == 1 and not r['fora'], f'{botao.inner_text()} {r}')
+                    if not r['limpar']:
+                        botao.click()
+                        caso('sem lugar na linha, Limpar filtros fica na janela', jan.locator('[data-limpar-tudo]').is_visible())
+                        q.locator('body').press('Escape')
+                        pg.wait_for_timeout(300)
                     foto(pg, f'v16-{plat}-{tema}-filtros-{n}-ligado')
                     q.locator('.rede-filtros .ligados button:not([data-limpar])').last.click()
                     pg.wait_for_timeout(500)
@@ -1724,12 +1748,13 @@ VER_PASSO = r"""() => {
   const fora = pecas.filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > W + 0.5; }).map((e) => e.textContent.trim().slice(0, 30) || e.name);
   const campos = pecas.filter((e) => e.matches('input:not([type=checkbox]):not([type=radio]), select, button')), cobre = [];
   campos.forEach((a, i) => campos.slice(i + 1).forEach((b) => { const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); if (!a.contains(b) && x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) cobre.push(a.id + '+' + b.id); }));
-  return { titulo: f.querySelector('.passos-topo').innerText.replace(/\s+/g, ' ').trim(), dentro: [W, H], fora, cobre, botoes: [...f.querySelectorAll('.passos-fim button')].filter(vis).map((e) => e.textContent.trim()), rola: Math.max(0, m.scrollHeight - m.clientHeight), ultimo: vis(f.querySelector('[type=submit]')) };
+  const c = f.getBoundingClientRect(), aut = [...f.querySelectorAll('.consentimentos > .autorizacao')].filter(vis).map((e) => e.getBoundingClientRect());
+  return { cartao: [Math.round(c.left), Math.round(c.right)], vaos: aut.slice(1).map((a, i) => Math.round(a.top - aut[i].bottom)), alturas: [...f.querySelectorAll('.passos-fim button')].filter(vis).map((e) => Math.round(e.getBoundingClientRect().top)), titulo: f.querySelector('.passos-topo').innerText.replace(/\s+/g, ' ').trim(), dentro: [W, H], fora, cobre, botoes: [...f.querySelectorAll('.passos-fim button')].filter(vis).map((e) => e.textContent.trim()), rola: Math.max(0, m.scrollHeight - m.clientHeight), ultimo: vis(f.querySelector('[type=submit]')) };
 }"""
 
 
 def mudancas17(b, con, filtro):
-    """Filtro: aparelho, pedaço e tema, como ios/passos/claro. Pedaços: equipe, gastos, passos, ano, link, acesso e textos.
+    """Filtro: aparelho, pedaço e tema, como ios/passos/claro. Pedaços: equipe, gastos, passos, ano, dados, link, acesso, mapa, marca e textos.
     O aparelho baixa anda no convite em passos nas janelas 280x480, 360x640 e 844x390. O aparelho larga mede Hoje e Gestão com 1.366 px ou mais por dentro."""
     pv = Prova('mudancas17')
     exemplo = json.loads((RAIZ / 'produto' / 'dados.json').read_text(encoding='utf-8'))['exemplo']
@@ -1756,6 +1781,10 @@ def mudancas17(b, con, filtro):
             caso(f"{nome}, {r['titulo']}: nada fora da largura, nada sobreposto e os botões existem", not r['fora'] and not r['cobre'] and len(r['botoes']) == (1 if len(titulos) == 1 else 2), r)
             if r['dentro'][1] >= 340:
                 caso(f"{nome}, {r['titulo']}: o passo cabe sem rolar", r['rola'] <= 1, r)
+            caso(f"{nome}, {r['titulo']}: os 2 botões na mesma linha", len(set(r['alturas'])) == 1, r)
+            if r['dentro'][0] >= 700:
+                caso(f"{nome}, {r['titulo']}: o cartão no centro", abs(r['cartao'][0] - (r['dentro'][0] - r['cartao'][1])) <= 2, r)
+            caso(f"{nome}, {r['titulo']}: as autorizações não se encostam", all(x >= 8 for x in r['vaos']), r)
             q.locator('.form-convite .passos-fim button:visible').last.scroll_into_view_if_needed()
             caso(f"{nome}, {r['titulo']}: o botão se alcança", q.locator('.form-convite .passos-fim button:visible').last.is_visible())
             foto(pg, f'{pasta}-passo-{len(titulos)}')
@@ -1818,6 +1847,8 @@ def mudancas17(b, con, filtro):
                     r = pg.evaluate("() => { const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, m = d.querySelector('.conteudo').getBoundingClientRect(), l = d.querySelector('.conteudo tbody').getBoundingClientRect(); return { linhas: [...d.querySelectorAll('.conteudo tbody tr')].filter((e) => e.getBoundingClientRect().top < m.bottom).length, parte: +((m.bottom - l.top) / m.height).toFixed(2) }; }")
                     d[f'Equipe, lista à vista, {tema}'] = r
                     caso('Equipe: a lista aparece ao abrir', r['linhas'] >= 1, r)
+                    caixa, lista = pedidos.bounding_box(), q.locator('.conteudo tbody').bounding_box()
+                    caso('Equipe: o aviso do pedido vem antes da lista, em 1 linha', caixa['y'] + caixa['height'] <= lista['y'] + 1 and caixa['height'] <= 80, f'{caixa} {lista}')
                     ver.click()
                     caso('Equipe: Ver abre os pedidos', pedidos.locator('.linhas-simples').first.is_visible() and ver.inner_text() == 'Esconder')
                 foto(pg, f'v17-{plat}-{tema}-equipe-pedidos')
@@ -1897,6 +1928,53 @@ def mudancas17(b, con, filtro):
                     pg.wait_for_timeout(700)
                     t = q.locator('body').inner_text()
                     caso(f'a candidatura criada não mostra gastos, em {onde}', not re.search('gasto|pagamento', t, re.I), t[:200])
+            if pedaco in ('', 'dados'):
+                alvo('tela-7', tema)
+                gravado = {c['nome_urna']: str(c['eleicao_ano']) for c in exemplo['base']['campanhas']}['Renata Lobo']
+                linha = q.locator('.conteudo').get_by_role('button', name='Mudar dados de Renata Lobo')
+                linha.first.click()
+                janela_boa('Mudar dados')
+                ano, cargo = jan.locator('input[id$="-ano"]'), jan.locator('select[id$="-cargo"]')
+                retorno, de_hoje = jan.locator('[data-ano] .retorno'), cargo.input_value()
+                caso('Mudar dados: o ano gravado', ano.input_value() == gravado and not retorno.inner_text(), ano.input_value())
+                foto(pg, f'v17-{plat}-{tema}-dados')
+                cargo.select_option('prefeito')
+                caso('Mudar dados: trocar o cargo sugere o ano e diz o gravado', ano.input_value() == proxima(0) and retorno.inner_text() == f'Ano sugerido para o cargo novo. O gravado é {gravado}.', f'{ano.input_value()} {retorno.inner_text()}')
+                ano.scroll_into_view_if_needed()
+                foto(pg, f'v17-{plat}-{tema}-dados-sugestao')
+                cargo.select_option(de_hoje)
+                caso('Mudar dados: voltar ao cargo devolve o ano gravado', ano.input_value() == gravado and not retorno.inner_text())
+                ano.fill('1999')
+                jan.locator('[type=submit]').click()
+                pg.wait_for_timeout(500)
+                faixa = f'O ano da eleição vai de {hoje[:4]} a {int(hoje[:4]) + 8}.'
+                caso('Mudar dados: ano fora da faixa é recusado', faixa in jan.inner_text(), jan.inner_text()[-300:])
+                janela_boa('Mudar dados, recusa')
+                foto(pg, f'v17-{plat}-{tema}-dados-recusa')
+                ano.fill('2030')
+                jan.locator('[type=submit]').click()
+                pg.wait_for_timeout(900)
+                caso('Mudar dados: a janela fecha', jan.count() == 0)
+                linha.first.click()
+                caso('Mudar dados: o ano novo fica gravado', ano.input_value() == '2030', ano.input_value())
+            if pedaco in ('', 'mapa'):
+                alvo('tela-23', tema)
+                pg.wait_for_timeout(400)
+                r = pg.evaluate("""() => { const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, ul = d.querySelector('.mapa-cidades .linhas-simples'), c = ul.getBoundingClientRect(), n = d.querySelector('[data-a-vista]');
+                  return { rola: ul.scrollHeight > ul.clientHeight + 1, total: ul.children.length, vista: [...ul.children].filter((e) => { const x = e.getBoundingClientRect(); return x.top >= c.top - 1 && x.bottom <= c.bottom + 1; }).length, nota: n.checkVisibility() ? n.textContent : '' }; }""")
+                d[f'mapa, {tema}'] = r
+                caso('Mapa: a lista que rola diz quantos municípios estão à vista', r['nota'] == (f"{r['vista']} de {r['total']} à vista. Role a lista para ver mais." if r['rola'] else ''), r)
+                q.locator('.mapa-cidades').scroll_into_view_if_needed()
+                foto(pg, f'v17-{plat}-{tema}-mapa')
+                q.locator('.mapa-cidades .linhas-simples').evaluate('(e) => { e.scrollTop = e.scrollHeight; }')
+                pg.wait_for_timeout(250)
+                caso('Mapa: no fim da lista, a nota diz', not r['rola'] or 'Fim da lista.' in q.locator('[data-a-vista]').inner_text())
+            if pedaco in ('', 'marca'):
+                alvo('tela-8', tema)
+                frase = [x for x in q.locator('.conteudo .t-legenda').all_inner_texts() if x.startswith('Pede nome')]
+                alvo('tela-12', tema, 'coordenacao')
+                outra = [x for x in q.locator('.conteudo .t-legenda').all_inner_texts() if x.startswith('Pede nome')]
+                caso('a prévia de Marca e a de Ajustes dizem a mesma frase', len(frase) == 1 and frase == outra, f'{frase} {outra}')
             if pedaco in ('', 'link'):
                 antes = next(c['slug'] for c in exemplo['base']['campanhas'] if c['id'] == 'c-renata')
                 org = {o['tipo']: o['slug'] for o in exemplo['base']['organizacoes'] + exemplo['gestao'].get('organizacoes_extra', [])}
@@ -1915,6 +1993,7 @@ def mudancas17(b, con, filtro):
                 janela_boa('recusa')
                 foto(pg, f'v17-{plat}-{tema}-link-recusa')
                 jan.locator('#ml-slug').fill('amostra-nova')
+                caso('o erro some quando a pessoa digita outro final', 'já é ou já foi de outro convite' not in jan.inner_text(), jan.inner_text())
                 foto(pg, f'v17-{plat}-{tema}-link-janela')
                 jan.locator('[type=submit]').click()
                 pg.wait_for_timeout(700)
@@ -1992,7 +2071,7 @@ def mudancas17(b, con, filtro):
                 d[plat] = len(andar_nos_passos(pg, q, caso_baixo, 'convite', f'v17-baixa-{w}-{plat}-{tema}'))
         ctx.close()
         print('  ', f'{w}x{h}', d)
-    for (w, h) in [(1720, 960), (1920, 1080), (2560, 1440)]:
+    for (w, h) in [(1366, 768), (1720, 960), (1920, 1080), (2560, 1440)]:
         if aparelho not in ('', 'larga') or pedaco not in ('', str(w)):
             continue
         ctx, pg = contexto(b, con, w, h)
@@ -2012,7 +2091,11 @@ def mudancas17(b, con, filtro):
                       return { dentro: [v.innerWidth, v.innerHeight], vazio: +((c.bottom - fim) / c.height).toFixed(3), rola: m.scrollHeight - m.clientHeight, lado: m.scrollWidth - m.clientWidth }; }""")
                     d['casos'] += 1
                     d[f'{n} {onde}'] = r
-                    pv.conferir(r['dentro'][0] >= 1366 and r['vazio'] <= 0.25 and r['lado'] <= 0, f'{con.onde} {onde}: sem faixa vazia acima de 25% e sem rolar de lado: {r}')
+                    if r['dentro'][0] < 1366:  # na janela de 1366 px, só "Ampliar a tela" chega à largura do computador comum
+                        continue
+                    pv.conferir(r['vazio'] <= 0.25 and r['lado'] <= 0, f'{con.onde} {onde}: sem faixa vazia acima de 25% e sem rolar de lado: {r}')
+                    if n == 20 and r['dentro'][1] >= 768:  # o produto promete a Hoje inteira de 768 px de altura em diante
+                        pv.conferir(r['rola'] <= 1, f'{con.onde} {onde}: a Hoje cabe sem rolar: {r}')
                     conferir_tela(pv, pg, f'{con.onde} {onde}')
                     foto(pg, f'v17-larga-{w}-{tema}-{n}-{onde}')
         ctx.close()
@@ -2020,8 +2103,47 @@ def mudancas17(b, con, filtro):
     return pv
 
 
+
+# ---------------------------------------------------------------------- Entrar e Esqueci a senha: nada cobre nada dentro da moldura
+# Compara a caixa de cada texto e de cada controle com a de todos os outros. Quem está dentro do outro não conta. Diz também o que sai da largura.
+VER_CAIXAS = r"""() => {
+  const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, v = d.defaultView, W = d.documentElement.clientWidth;
+  const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
+  const pecas = [...d.querySelectorAll('main :is(button, a, input, select, summary, label, legend, p, h1, h2, h3, li, img, svg, .cartao)')].filter((e) => vis(e) && !e.parentElement.closest('svg, button') && (e.matches('button, a, input, select, img, svg, .cartao') || e.textContent.trim()));
+  const nome = (e) => (e.innerText || e.getAttribute('aria-label') || e.id || e.className.baseVal || e.className || e.tagName).toString().trim().replace(/\s+/g, ' ').slice(0, 28) + ' <' + e.tagName.toLowerCase() + '>';
+  const cobre = [], fora = pecas.filter((e) => { const r = e.getBoundingClientRect(); return r.left < -0.5 || r.right > W + 0.5; }).map(nome);
+  pecas.forEach((a, i) => { const x = a.getBoundingClientRect(); pecas.slice(i + 1).forEach((b) => { if (a.contains(b) || b.contains(a)) return; const y = b.getBoundingClientRect(), l = Math.min(x.right, y.right) - Math.max(x.left, y.left), h = Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top); if (l > 1 && h > 1) cobre.push(`${nome(a)} e ${nome(b)}: ${Math.round(l)} x ${Math.round(h)} px`); }); });
+  return { dentro: v.innerWidth + 'x' + v.innerHeight, pecas: pecas.length, cobre, fora };
+}"""
+
+
+def entrada(b, con, filtro):
+    """Filtro: tamanhos da janela, como entrada:390x844,1366x768. Telas 1 e 35 (e-mail e código), nos 3 aparelhos e nos 2 temas."""
+    pv = Prova('entrada')
+    medidas = pv.dados['medidas'] = {}
+    for (w, h) in tamanhos(filtro):
+        ctx, pg = contexto(b, con, w, h)
+        for tema in TEMAS:
+            for plat in ('web', 'ios', 'android'):
+                for tela, passo in ((1, ''), (35, ''), (35, 'codigo')):
+                    con.onde = f'entrada {w}x{h} {plat} {tela}{" código" if passo else ""} {tema}'
+                    abrir(pg, f'tela-{tela}', {'tema': tema, 'plataforma': plat})
+                    if passo:
+                        pg.evaluate("Object.assign(S.quadro, { roteiro: 'codigo', vez: novaVez() }); renderPalco()")
+                        esperar_tela(pg)
+                    parado(pg)
+                    pg.wait_for_timeout(200)
+                    r = pg.evaluate(VER_CAIXAS)
+                    medidas[con.onde] = [r['dentro'], r['pecas'], len(r['cobre'])]
+                    pv.conferir(r['pecas'] >= 6 and not r['cobre'] and not r['fora'], f'{con.onde}: nada cobre nada: {r}')
+                    foto(pg, f"entrada-{w}-{plat}-{tema}-{tela}{passo}")
+        ctx.close()
+    print('   medidas:', len(medidas), 'pares comparados com', sum(x[2] for x in medidas.values()), 'interseções; por dentro:', sorted({x[0] for x in medidas.values()}))
+    return pv
+
+
 PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
-          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16, 'mudancas17': mudancas17}
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16, 'mudancas17': mudancas17, 'entrada': entrada}
 
 
 def main():

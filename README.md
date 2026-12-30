@@ -77,7 +77,7 @@ node ferramentas/embutir_web.mjs <pasta do repositório da MultipliqueAi>
 py -3.12 montar.py
 ```
 
-O `embutir_web.mjs` só lê o repositório da MultipliqueAi. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. Copia também a marca, sem mudança: 4 logos, o símbolo e os 4 ícones. A versão 1.7 usa o commit `cd97773`.
+O `embutir_web.mjs` só lê o repositório da MultipliqueAi. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. Copia também a marca, sem mudança: 4 logos, o símbolo e os 4 ícones. A versão 1.7 usa o commit `10d6fd9`.
 
 Ele faz só estas trocas. Se um trecho ou um nome a trocar não existe mais, ele para.
 
@@ -111,7 +111,7 @@ Provas no navegador, 1 por vez:
 powershell -File ferramentas/na_vez.ps1 py -3.12 -X utf8 ferramentas/conferir.py pagina
 ```
 
-Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo`, `novidades`, `mudancas`, `mudancas14`, `mudancas15`, `mudancas16` e `mudancas17`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12`, `novidades:web`, `mudancas:ios/filtros/claro`, `mudancas14:web/convite/claro` e `mudancas15:ios/senha/escuro`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
+Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo`, `novidades`, `mudancas`, `mudancas14`, `mudancas15`, `mudancas16`, `mudancas17` e `entrada`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12`, `novidades:web`, `mudancas:ios/filtros/claro`, `mudancas14:web/convite/claro` e `mudancas15:ios/senha/escuro`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
 
 A prova `novidades` usa, dentro da moldura, o que mudou no produto na versão 1.2: autorização de mensagens, seleção da Lista, ritmo da meta, marca do gasto, fontes de Cenários e a área da Liderança.
 
@@ -121,13 +121,15 @@ A prova `mudancas14` usa o que mudou na versão 1.4: convite com CEP, idade e an
 
 A prova `mudancas15` usa o que mudou na versão 1.5: Esqueci a senha com o código, o aviso de e-mail nas 4 janelas da senha inicial, "Final do link" ao criar Frente, Partido, candidatura e convite, links e QR com o domínio do produto, prévia única, limites do e-mail e a logo.
 
-A prova `mudancas16` usa o que mudou na versão 1.6: vidro e fundo vivo nas 3 molduras e nos 2 temas, nenhuma animação com "reduzir movimento", botão Filtros no celular em 6 telas, Incluir acesso com todos os perfis do lugar, link pronto no alto do passo 3, botões presos no pé da janela, nome de perfil repetido, Sair sem aviso, a moldura cheia em 1.920 e 3.840 px, e o menu inteiro em janela muito baixa. O filtro é aparelho, pedaço e tema, como `mudancas16:ios/filtros/claro`.
+A prova `mudancas16` usa o que mudou na versão 1.6: vidro e fundo vivo nas 3 molduras e nos 2 temas, nenhuma animação com "reduzir movimento", botão Filtros no celular nas 18 telas com filtro, Incluir acesso com todos os perfis do lugar, link pronto no alto do passo 3, botões presos no pé da janela, nome de perfil repetido, Sair sem aviso, a moldura cheia em 1.920 e 3.840 px, e o menu inteiro em janela muito baixa. O filtro é aparelho, pedaço e tema, como `mudancas16:ios/filtros/claro`.
 
-A prova `mudancas17` usa o que mudou na versão 1.7: Filtros de Gastos e pedidos recolhidos de Equipe no celular, convite em passos do primeiro ao último, ano da eleição pelo cargo, candidatura recém-criada, "Mudar o final do link" na candidatura, na Frente e no Partido, com o link antigo, e o aviso de acesso novo. O filtro `baixa` anda no convite em janela muito baixa, como `mudancas17:baixa/360x640/claro`. O filtro `larga` mede a sobra em tela larga, como `mudancas17:larga/1920/claro`.
+A prova `mudancas17` usa o que mudou na versão 1.7: Filtros de Gastos e aviso do pedido no alto da Equipe no celular, convite em passos do primeiro ao último, ano da eleição pelo cargo e em "Mudar dados", contagem na lista do Mapa, a mesma frase nas prévias de Marca e de Ajustes, candidatura recém-criada, "Mudar o final do link" na candidatura, na Frente e no Partido, com o link antigo, e o aviso de acesso novo. O filtro `baixa` anda no convite em janela muito baixa, como `mudancas17:baixa/360x640/claro`. O filtro `larga` mede a sobra em tela larga, como `mudancas17:larga/1920/claro`. Nele, a Hoje cabe sem rolar de 1.366 x 768 px por dentro em diante.
+
+A prova `entrada` abre Entrar e Esqueci a senha (o e-mail e o código) nos 3 aparelhos e nos 2 temas, e compara a caixa de cada texto e de cada controle com a de todos os outros. Nenhuma pode cobrir outra nem sair da largura. O filtro são os tamanhos da janela, como `entrada:390x844`.
 
 A prova `estados` exige o quadro padrão. Estado com forma própria está em `estado_proprio`, em `modelo/telas.json`, com o motivo e o elemento que a prova procura.
 
-A parte técnica é conferida contra as 83 migrações da MultipliqueAi: tabelas, campos, o que cada passo lê e grava, 12 contagens de listas e a base da população.
+A parte técnica é conferida contra as 84 migrações da MultipliqueAi: tabelas, campos, o que cada passo lê e grava, 12 contagens de listas e a base da população.
 
 ```
 py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da MultipliqueAi>
@@ -155,7 +157,7 @@ py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multipl
 
 | Versão | Data | Mudança | Autor |
 |---|---|---|---|
-| 1.7 | 30/12/2026 | Web `cd97773`: no celular, Gastos e Equipe com os filtros no botão Filtros. Convite em passos em tela baixa. Ano da eleição pelo cargo, com troca à mão. "Mudar o final do link" na candidatura, na Frente e no Partido, e o link antigo continua a abrir. Passo novo "E-mail de acesso novo". Limite de e-mails por dia com trava e limite por origem no pedido de código. Parte técnica conferida contra as migrações 1 a 83 | Bruno-LSO |
+| 1.7 | 30/12/2026 | Web `10d6fd9`: no celular, toda tela com filtro usa o botão Filtros, e as etiquetas ficam em 1 linha, com "+N". Na Equipe, o aviso do pedido de acesso fica no alto. A lista do Mapa diz quantos municípios estão à vista. Convite em passos em tela baixa. Ano da eleição pelo cargo, com troca à mão, também em "Mudar dados". "Mudar o final do link" na candidatura, na Frente e no Partido, e o link antigo continua a abrir. Passo novo "E-mail de acesso novo". Limite de e-mails por dia com trava e limite por origem no pedido de código. Parte técnica conferida contra as migrações 1 a 84. Prova nova de sobreposição em Entrar e Esqueci a senha | Bruno-LSO |
 | 1.6 | 29/12/2026 | Web `ed333be`: telas em vidro, com fundo vivo e efeitos, nos 2 temas. No celular, os filtros da Rede, dos Convites, dos Aliados e do Histórico da Plataforma ficam no botão Filtros. Incluir acesso com todos os perfis do lugar, nome de perfil que não repete, link pronto no alto do último passo, botões de gravar presos no pé da janela e Sair sem aviso de sessão. O Computador sozinho ocupa a mesa inteira, e a letra cresce em tela grande. Aba "Identidade visual" com o vidro, os efeitos e o miolo que rola. Parte técnica conferida contra as migrações 1 a 79 | Bruno-LSO |
 | 1.5 | 28/12/2026 | Web `50d2783`: o produto passa a se chamar MultipliqueAi, com logo, ícones e domínio `multipliqueai.com.br`. Tela nova "Esqueci a senha", com código por e-mail. Aviso por e-mail de conta criada e de senha nova. "Final do link" ao criar Frente, Partido, candidatura e convite. Prévia única do link e site fora dos buscadores. Capítulo novo "Entrar e recuperar a senha" e 6 passos novos. Serviço de e-mail e domínio no Ecossistema. Capturas no manifesto. Parte técnica conferida contra as migrações 1 a 77 | Bruno-LSO |
 | 1.4 | 28/12/2026 | Web `517f194`: gastos só com o perfil Acesso total, "Pediu para sair" retira a autorização de mensagens, população de 2026 em tabela com ano e fonte, convite com CEP, idade e ano da eleição, filtro Área de atuação, entradas por link e por QR, e botão "Coordenação regional" em Entrar. O perfil "Coordenação da candidatura" passa a se chamar "Acesso total", como no produto. Passo novo "Autorização de mensagens retirada". Em tela estreita, "Perfis e telas" vira lista. Parte técnica conferida contra as migrações 1 a 73 | Bruno-LSO |
