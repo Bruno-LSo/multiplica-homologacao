@@ -38,7 +38,7 @@ def test_contagens(capsys):
     medido = (len(TELAS), len(PASSOS), len(com_tela), len(fl['ligacoes']), len(TABELAS), len(fl['capitulos']), len(PERFIS))
     with capsys.disabled():
         print('\ntelas %d, passos %d (com tela %d), ligações %d, tabelas %d, capítulos %d, perfis %d' % medido)
-    assert medido == (35, 63, 37, 72, 46, 11, 7)
+    assert medido == (35, 64, 37, 73, 46, 11, 7)
 
 
 def test_toda_tela_citada_por_passo_existe_e_toda_tela_tem_passo():
@@ -75,7 +75,7 @@ def test_telas_e_passos_de_cada_perfil(capsys):
     medido = {i: (sum(i in p['perfis'] for p in PASSOS.values()), sum(i in p['perfis'] and p['tela'] is not None for p in PASSOS.values())) for i in PERFIS}
     with capsys.disabled():
         print('\npassos e passos com tela por perfil:', medido)
-    assert medido == {'plataforma': (20, 10), 'organizacao': (25, 13), 'coordenacao': (48, 25), 'lideranca': (24, 11), 'semnomes': (27, 16), 'convidado': (10, 3), 'apoiador': (8, 2)}
+    assert medido == {'plataforma': (20, 10), 'organizacao': (25, 13), 'coordenacao': (49, 25), 'lideranca': (25, 11), 'semnomes': (27, 16), 'convidado': (10, 3), 'apoiador': (8, 2)}
 
 
 def test_capitulos_na_ordem_do_uso():
@@ -116,11 +116,22 @@ def test_toda_secao_tem_ajuda_completa():
 
 def test_ajuda_comum_escrita_uma_vez():
     bruto = (RAIZ / 'modelo' / 'telas.json').read_text(encoding='utf-8')
-    ajuda = json.loads(bruto)['ajudas_comuns']['filtrosCelular']['ajuda']
-    assert bruto.count(ajuda['como_preencher']) == 1
-    com = {n: s for n, t in TELAS.items() for s in t['secoes'] if s['id'] == 'filtrosCelular'}
-    assert set(com) == {6, 21, 22, 23, 24, 28}
-    assert all(s['ajuda'] == ajuda and s['titulo'] == 'Filtros no celular' for s in com.values())
+    comuns = json.loads(bruto)['ajudas_comuns']
+    for chave, titulo, onde in [('filtrosCelular', 'Filtros no celular', {6, 9, 15, 21, 22, 23, 24, 28, 30}), ('conviteEmPassos', 'Convite em tela baixa', {17, 26})]:
+        ajuda = comuns[chave]['ajuda']
+        assert bruto.count(ajuda['como_preencher']) == 1
+        com = {n: s for n, t in TELAS.items() for s in t['secoes'] if s['id'] == chave}
+        assert set(com) == onde
+        assert all(s['ajuda'] == ajuda and s['titulo'] == titulo for s in com.values())
+
+
+def test_o_que_mudou_na_1_7():
+    novo = PASSOS['aviso-acesso']
+    assert novo['tela'] is None and novo['faixa'] == 'avisos' and 'avisos' in novo['por_tras'] and novo['grava'] == ['email_envio']
+    assert 'eleicao_proxima' in PASSOS['cand-criar']['funcoes'] and 'ano da eleição' in PASSOS['cand-criar']['por_tras']['regras']
+    assert all('link_final_mudar' in PASSOS[p]['funcoes'] for p in ('ajustes', 'org-convite', 'endereco-livre'))
+    assert any('2 por hora e 3 por dia, por origem' in x for x in M['ecossistema']['limites'])
+    assert any('2 pedidos ao mesmo tempo não passam do limite' in x for x in M['banco']['regras_gerais'] if isinstance(x, str))
 
 
 def test_por_tras_com_camada_alem_da_tela_e_texto_curto():
@@ -144,7 +155,7 @@ def test_campos_e_calculos(capsys):
     with capsys.disabled():
         print('\ncampos:', len(campos), medido, 'cálculos:', contas)
     assert medido == {'em_uso': 50, 'so_ficha': 0, 'em_parte': 3, 'sem_uso': 0}
-    assert contas == {'com_fonte': 2, 'gravado': 2, 'sem_fonte': 3, 'fixo': 2}
+    assert contas == {'com_fonte': 3, 'gravado': 2, 'sem_fonte': 3, 'fixo': 2}
     assert len({(c['titulo'], x['campo']) for c in u['cadastros'] for x in c['campos']}) == len(campos)
 
 
@@ -157,7 +168,7 @@ def test_vista_sem_gastos_tira_so_o_que_depende_da_permissao():
     assert {c['titulo'] for c in M['usos']['cadastros']} - {c['titulo'] for c in SEM['usos']['cadastros']} == {'Gasto e pagamento'}
     # a jornada pula o passo que saiu, sem ficar partida
     assert {tuple(x) for x in sem['ligacoes']} - {tuple(x) for x in fl['ligacoes']} == {('conta-votos', 'planilhas')}
-    assert len(sem['ligacoes']) == 71
+    assert len(sem['ligacoes']) == 72
     # marca nenhuma sobra nas vistas, e o texto que muda não perde o resto do passo
     for v in (M, SEM):
         assert 'com_gastos' not in json.dumps(v)

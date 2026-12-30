@@ -133,7 +133,7 @@
     },
     {
      "campo": "Final do link",
-     "uso": "Link que liga uma candidatura à organização. Sai do nome e pode mudar na criação.",
+     "uso": "Link que liga uma candidatura à organização. Sai do nome. Muda na criação ou depois, em Convites.",
      "situacao": "em_uso"
     },
     {
@@ -164,7 +164,7 @@
     },
     {
      "campo": "Ano da eleição",
-     "uso": "Gravado na criação, sem a pessoa digitar. Aparece em Ajustes e no convite.",
+     "uso": "Sai do cargo, na criação, e a pessoa pode trocar. Aparece em Ajustes e no convite.",
      "situacao": "em_uso"
     },
     {
@@ -174,7 +174,7 @@
     },
     {
      "campo": "Final do link",
-     "uso": "Link para as pessoas entrarem na rede da candidatura. Sai do nome de urna e pode mudar na criação.",
+     "uso": "Link para as pessoas entrarem na rede da candidatura. Sai do nome de urna. Muda na criação ou depois, em Ajustes.",
      "situacao": "em_uso"
     },
     {
@@ -387,6 +387,13 @@
   }
  ],
  "calculos": [
+  {
+   "nome": "Ano da eleição",
+   "tela": 7,
+   "conta": "Prefeito e vereador: 2028, 2032 e assim por diante, de 4 em 4 anos. Os outros cargos públicos: 2026, 2030 e assim por diante. Até o 1º domingo de outubro vale a eleição do ano. Do dia seguinte em diante, a próxima. Conselho e eleição interna: o ano do dia.",
+   "origem": "Constituição, art. 28, 29 e 77. O banco faz a conta, e a tela só mostra o ano.",
+   "situacao": "com_fonte"
+  },
   {
    "nome": "Parte da meta",
    "tela": 20,

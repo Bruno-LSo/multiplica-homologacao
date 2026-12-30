@@ -369,7 +369,7 @@
    "A página não rola. Só o miolo rola. Topo, barra, avisos e barra de seleção têm lugar próprio e nunca cobrem o conteúdo.",
    "Os botões de gravar ficam presos no pé de toda janela, com a mensagem de erro. Só o miolo da janela rola.",
    "Até 1.920 x 1.080 px, a letra base tem 16 px. Daí em diante ela cresce com a tela: 20,7 px em 2.560 x 1.440 px e 30 px em 3.840 x 2.160 px.",
-   "De 1.920 px em diante, o conteúdo curto cresce por igual, até 1,6 vez, para ocupar a tela."
+   "De 1.366 px em diante, o conteúdo curto cresce por igual, até 1,6 vez, para ocupar a tela."
   ],
   "efeitos_regras": [
    "O valor final já está na página. O efeito não segura a leitura nem o clique.",

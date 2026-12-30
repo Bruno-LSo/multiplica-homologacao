@@ -9,6 +9,7 @@
   "O CPF fica cifrado. A senha, o código da senha e o código da sessão ficam só embaralhados.",
   "A origem de quem abre o convite fica só em código, nunca o endereço de internet.",
   "Todo e-mail do sistema sai de uma função única. O registro de envios só aceita linha nova e não guarda o corpo nem o e-mail aberto.",
+  "Os envios do dia são contados 1 por vez. 2 pedidos ao mesmo tempo não passam do limite.",
   "Cada envio leva uma chave única. Repetir o envio não grava 2 vezes.",
   "O nome do perfil não repete na mesma organização nem na mesma candidatura. Maiúscula, acento e espaço a mais não contam.",
   "A administração da plataforma recebe todos os perfis do lugar ao incluir um acesso, também os que ninguém usa. As permissões de cada um não vêm junto.",
@@ -209,8 +210,8 @@
   {
    "nome": "email_parametro",
    "grupo": "acesso",
-   "para_que": "O remetente e os limites: 3 e-mails por hora e 6 por dia para cada pessoa, e 80 por dia no total.",
-   "campos": "remetente, site, por_hora, por_dia, total_dia",
+   "para_que": "O remetente e os limites de envio: por pessoa, por origem e no total do dia.",
+   "campos": "remetente, site, por_hora, por_dia, total_dia, origem_por_hora, origem_por_dia",
    "le": "O próprio banco, em cada envio",
    "grava": "Equipe técnica"
   },
@@ -332,8 +333,8 @@
   {
    "nome": "link",
    "grupo": "pessoas",
-   "para_que": "Os convites, cada um com o próprio final de link.",
-   "campos": "slug, tipo, rotulo, dono_pessoa, campanha_id, organizacao_id, perfil_id, validade, ativo",
+   "para_que": "Os convites, cada um com o próprio final de link. O final antigo fica guardado e aponta para o atual.",
+   "campos": "slug, tipo, rotulo, dono_pessoa, campanha_id, organizacao_id, perfil_id, validade, ativo, atual",
    "le": "O convite e a equipe",
    "grava": "O cadastro e a equipe"
   },

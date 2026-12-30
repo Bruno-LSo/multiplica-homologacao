@@ -60,7 +60,7 @@
    "grupo": "plataforma",
    "nome": "Resend",
    "peca": "Envio de e-mail",
-   "o_que_faz": "Entrega o código da senha e o aviso de conta criada ou senha nova",
+   "o_que_faz": "Entrega o código da senha e os avisos de conta criada, senha nova e acesso novo",
    "situacao": "No ar",
    "custo": "Plano grátis, com limite de 100 por dia e 3.000 por mês. O sistema para em 80 por dia"
   },
@@ -174,7 +174,7 @@
   },
   {
    "opcao": "E-mail do sistema",
-   "entrega": "Código da senha, aviso de conta criada e aviso de senha nova",
+   "entrega": "Código da senha e avisos de conta criada, senha nova e acesso novo",
    "limite": "Até 3 por hora e 6 por dia para cada pessoa, e 80 por dia no total. O envio aceito não prova a chegada",
    "situacao": "Em uso"
   },
@@ -197,7 +197,7 @@
   "Entrar: 30 tentativas em 10 minutos, por origem.",
   "Buscar município: 300 vezes em 10 minutos, por origem.",
   "Pedido em Meus dados: 10 vezes em 10 minutos, por origem.",
-  "Pedir código da senha: 10 vezes em 10 minutos, por origem.",
+  "Pedir código da senha: 10 vezes em 10 minutos, por origem. Para o mesmo e-mail, 2 por hora e 3 por dia, por origem.",
   "Usar código da senha: 30 vezes em 10 minutos, por origem. Cada código aceita 5 tentativas.",
   "E-mail do sistema: 3 por hora e 6 por dia para cada pessoa, e 80 por dia no total.",
   "Senha errada: espera de 1, 2, 4, 8 e até 15 minutos, do 5º erro em diante."
@@ -226,6 +226,12 @@
    "quando": "Ao incluir a pessoa ou gerar a senha",
    "para": "A própria pessoa",
    "canal": "E-mail, sem a senha"
+  },
+  {
+   "evento": "Acesso novo",
+   "quando": "Ao dar outro acesso a quem já tem conta",
+   "para": "A própria pessoa",
+   "canal": "E-mail, com o perfil e o lugar"
   },
   {
    "evento": "Código da senha",
@@ -260,6 +266,11 @@
   {
    "item": "Lojas de aplicativo",
    "por_que": "O aplicativo já instala pelo navegador. As lojas têm taxa e revisão própria.",
+   "quem": "Dono do produto"
+  },
+  {
+   "item": "Ano da eleição de conselho e de eleição interna",
+   "por_que": "Esses cargos não têm calendário nacional. A tela sugere o ano do dia, e a pessoa troca.",
    "quem": "Dono do produto"
   },
   {

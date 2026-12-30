@@ -7,6 +7,14 @@
     "como_preencher": "Toque em Filtros. Uma janela abre no centro, com todos os filtros. Escolha e toque em Aplicar os filtros. Cada filtro ligado aparece na tela como etiqueta. Toque no x da etiqueta para tirar 1 filtro, ou em Limpar filtros para tirar todos.",
     "exemplo": "Filtros (2): 2 filtros ligados, com 2 etiquetas à vista."
    }
+  },
+  "conviteEmPassos": {
+   "titulo": "Convite em tela baixa",
+   "ajuda": {
+    "o_que_e": "Em celular baixo ou deitado, com até 560 px de altura, o convite vira 6 ou 7 passos. Cada passo cabe inteiro na tela, sem rolar. Nesta página, a moldura baixa também mostra os passos. Em Ampliar a tela, com altura maior, o convite volta a 1 página só.",
+    "como_preencher": "Preencha o passo e toque em Continuar. Passo anterior volta sem perder o que foi escrito. O envio fica no último passo, Autorizações.",
+    "exemplo": "Passo 2 de 6, Nome e celular."
+   }
   }
  },
  "telas": [
@@ -25,6 +33,7 @@
    "descricao": "A pessoa da equipe entra com o e-mail e a senha dela. Aqui há perfis de teste, com dados fictícios.",
    "funcionalidades": [
     "Entrar com e-mail e senha",
+    "Ver o formulário inteiro, sem rolar, também em celular baixo ou deitado. Vale para Criar a sua senha e Esqueci a senha",
     "Escolher a candidatura ou a organização, quando a conta tem mais de uma",
     "Ver quanto falta esperar depois de 5 erros de senha",
     "Tocar em Esqueci a senha e criar outra com um código que chega no e-mail",
@@ -243,6 +252,7 @@
    "descricao": "As candidaturas da organização, com os mesmos números que cada candidatura vê.",
    "funcionalidades": [
     "Criar candidatura, com o primeiro acesso e o link para as pessoas entrarem na rede dela",
+    "Ver o ano da eleição, que sai do cargo, e trocar se for outro",
     "Ver o link pronto no alto do último passo e trocar o fim dele em Mudar o final do link",
     "Abrir a candidatura e voltar para a organização",
     "Mudar cargo, estado e cidade"
@@ -309,6 +319,9 @@
     {
      "id": "equipe",
      "titulo": "Acessos"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ],
    "vazio": "Quem abre a tela já está na lista. Ela nunca fica vazia."
@@ -324,6 +337,7 @@
    "descricao": "O convite que liga à organização uma candidatura que já existe.",
    "funcionalidades": [
     "Copiar o link, mandar no WhatsApp ou mostrar o QR",
+    "Mudar o final do link; o link antigo e o QR continuam a abrir",
     "Pausar e religar",
     "Ver as visitas"
    ],
@@ -384,7 +398,8 @@
     "Mudar o nome que aparece e a situação",
     "Escrever o texto do convite",
     "Escolher os campos opcionais do cadastro",
-    "Ver o ano da eleição e o link de convite inteiro"
+    "Ver o ano da eleição e o link de convite inteiro",
+    "Mudar o final do link numa janela, sem mexer no resto dos ajustes; o link antigo e o QR continuam a abrir"
    ],
    "quadro": {
     "pagina": "app",
@@ -464,7 +479,7 @@
    "descricao": "Quem entra na candidatura, com o perfil de cada pessoa. O pedido de acesso é aprovado aqui.",
    "funcionalidades": [
     "Incluir pessoa, com senha inicial mostrada 1 vez e um e-mail à pessoa, sem a senha",
-    "Aprovar ou recusar pedido de acesso",
+    "Aprovar ou recusar pedido de acesso; no celular, o botão Ver abre os pedidos",
     "Mudar o perfil, gerar senha nova ou desativar",
     "Filtrar por situação e por perfil"
    ],
@@ -481,6 +496,9 @@
     {
      "id": "pedidosDeAcesso",
      "titulo": "Pedidos de acesso"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ],
    "vazio": "Quem abre a tela já está na lista. Ela nunca fica vazia."
@@ -549,6 +567,9 @@
       "como_preencher": "Preencha nome, celular e cidade. O CEP é opcional e acha a cidade. Marque a autorização de cadastro e que você tem 16 anos ou mais.",
       "exemplo": "Lívia Moraes, (19) 9 9999-0101, Campinas."
      }
+    },
+    {
+     "id": "conviteEmPassos"
     }
    ],
    "sem_permissao": "O convite é aberto a todos. Ele não pede senha."
@@ -885,6 +906,9 @@
       "como_preencher": "Preencha o cadastro com e-mail. O acesso só nasce depois da aprovação.",
       "exemplo": "A coordenação aprova em Gestão, Equipe."
      }
+    },
+    {
+     "id": "conviteEmPassos"
     }
    ],
    "sem_permissao": "O convite é aberto a todos. Ele não pede senha."
@@ -1006,7 +1030,7 @@
     "Aprovar gasto; quem registra não aprova",
     "Marcar o gasto lançado na prestação de contas, também depois da aprovação",
     "Ler os pagamentos em tabela no computador e em lista no celular",
-    "Somar por pessoa"
+    "Somar por pessoa; no celular, a escolha fica em Filtros"
    ],
    "quadro": {
     "pagina": "app",
@@ -1021,6 +1045,9 @@
     {
      "id": "gastosPessoa",
      "titulo": "Por pessoa"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ],
    "so_com_gastos": true

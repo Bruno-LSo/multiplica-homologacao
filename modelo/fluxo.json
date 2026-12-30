@@ -72,7 +72,7 @@
    "id": "avisos",
    "nome": "Avisos",
    "nome_longo": "Avisos",
-   "o_que_e": "O que chama a atenção da pessoa: tarefa em Hoje, aviso na tela, mensagem pronta para o WhatsApp e e-mail do sistema. O sistema só manda sozinho 2 tipos de e-mail: o código da senha e o aviso da conta.",
+   "o_que_e": "O que chama a atenção da pessoa: tarefa em Hoje, aviso na tela, mensagem pronta para o WhatsApp e e-mail do sistema. O sistema só manda sozinho 3 tipos de e-mail: o código da senha, o aviso da conta e o aviso de acesso novo.",
    "faixas": [
     "avisos"
    ]
@@ -173,7 +173,8 @@
     "convite-equipe",
     "pedido-acesso",
     "aprovar-acesso",
-    "acesso-ativo"
+    "acesso-ativo",
+    "aviso-acesso"
    ]
   },
   {
@@ -587,7 +588,7 @@
    "percebe_em": 3,
    "explicacao": {
     "o_que_faz": "A pessoa recebe um e-mail que diz que a conta foi criada, ou que a senha foi trocada, e o passo para criar a própria senha em Esqueci a senha. O e-mail não leva a senha nem cita candidatura.",
-    "quando_roda": "Quando nasce uma conta ou quando a equipe gera uma senha nova. Quem já tinha conta e ganha outro acesso não recebe.",
+    "quando_roda": "Quando nasce uma conta ou quando a equipe gera uma senha nova. Quem já tinha conta e ganha outro acesso recebe o e-mail de acesso novo.",
     "o_que_le": "O e-mail da conta e os limites de envio.",
     "o_que_grava": "1 linha do envio. A cada 30 minutos, o banco confere se o e-mail saiu.",
     "se_falhar": "A conta continua criada. A janela da senha diz que o e-mail não saiu, e quem incluiu repassa a senha."
@@ -613,7 +614,8 @@
    "grava": [
     "plataforma_admin",
     "conta",
-    "auditoria"
+    "auditoria",
+    "email_envio"
    ],
    "por_tras": {
     "regras": "O último administrador não sai",
@@ -761,7 +763,7 @@
     "email_envio"
    ],
    "por_tras": {
-    "regras": "Pede cargo, estado e cidade conforme o caso",
+    "regras": "O ano da eleição sai do cargo, e a pessoa pode trocar",
     "banco": "Grava a candidatura, a ligação e o acesso",
     "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
     "tela": "Link pronto no alto do passo 3. Entra na lista"
@@ -771,7 +773,8 @@
    ],
    "funcoes": [
     "organizacao_resumo",
-    "organizacao_candidatura_criar"
+    "organizacao_candidatura_criar",
+    "eleicao_proxima"
    ]
   },
   {
@@ -791,7 +794,7 @@
    ],
    "por_tras": {
     "regras": "Tira acento e recusa palavra reservada",
-    "banco": "Garante 1 dono por link",
+    "banco": "1 dono por link. O final antigo aponta para o novo",
     "tela": "Mostra o link pronto e Mudar o final do link"
    },
    "perfis": [
@@ -801,15 +804,16 @@
    ],
    "percebe_em": 7,
    "explicacao": {
-    "o_que_faz": "O nome vira o final do link, sem acento e sem espaço: multipliqueai.com.br/renata-lobo. A janela mostra o link inteiro já pronto. Final de link repetido ou reservado é recusado.",
-    "quando_roda": "Quando nasce uma candidatura, uma pessoa ou um convite.",
+    "o_que_faz": "O nome vira o final do link, sem acento e sem espaço: multipliqueai.com.br/renata-lobo. A janela mostra o link inteiro já pronto. Final de link repetido ou reservado é recusado, e também o que já foi de outro convite. Quem administra muda o final depois, em Ajustes ou em Convites. O link antigo e o QR continuam a abrir o mesmo convite.",
+    "quando_roda": "Quando nasce uma candidatura, uma pessoa ou um convite, e quando alguém muda o final do link.",
     "o_que_le": "Os links em uso e as palavras reservadas.",
-    "o_que_grava": "O link novo, com o dono.",
+    "o_que_grava": "O link novo, com o dono. Na mudança, o final antigo fica guardado e aponta para o novo.",
     "se_falhar": "A tela diz que o final do link já está em uso e pede outro."
    },
    "funcoes": [
     "slug_livre",
-    "link_criar"
+    "link_criar",
+    "link_final_mudar"
    ]
   },
   {
@@ -862,7 +866,7 @@
     "regras": "Ninguém dá mais acesso do que tem",
     "banco": "Grava o acesso e o perfil",
     "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
-    "tela": "A pessoa entra na lista"
+    "tela": "A pessoa entra na lista. No celular, botão Filtros"
    },
    "perfis": [
     "organizacao"
@@ -885,20 +889,23 @@
     "link_dia"
    ],
    "grava": [
-    "link"
+    "link",
+    "organizacao",
+    "auditoria"
    ],
    "por_tras": {
-    "regras": "O link não liga nada sozinho",
+    "regras": "O link não liga nada sozinho. O antigo continua a abrir",
     "banco": "Conta as visitas do dia",
     "avisos": "Mensagem pronta para o WhatsApp",
-    "tela": "Mostra o link multipliqueai.com.br e o QR"
+    "tela": "Mostra o link e o QR. Muda o final do link"
    },
    "perfis": [
     "organizacao"
    ],
    "funcoes": [
     "link_listar",
-    "link_criar"
+    "link_criar",
+    "link_final_mudar"
    ]
   },
   {
@@ -970,15 +977,17 @@
    "tela": 12,
    "capitulo": "preparar",
    "le": [
-    "campanha"
+    "campanha",
+    "link"
    ],
    "grava": [
     "campanha",
+    "link",
     "auditoria"
    ],
    "por_tras": {
-    "regras": "Confere o tamanho dos textos",
-    "banco": "Grava nome, texto, campos e situação",
+    "regras": "Confere os textos. Link antigo continua a abrir",
+    "banco": "Grava os textos e a situação. O link muda à parte",
     "tela": "A prévia mostra o convite pronto"
    },
    "perfis": [
@@ -986,7 +995,8 @@
    ],
    "funcoes": [
     "campanha_abrir",
-    "campanha_ajustar"
+    "campanha_ajustar",
+    "link_final_mudar"
    ]
   },
   {
@@ -1111,7 +1121,7 @@
     "regras": "Ninguém dá mais acesso do que tem",
     "banco": "Grava o acesso, o perfil e a região",
     "avisos": "Senha 1 vez na tela; e-mail à pessoa, sem a senha",
-    "tela": "A pessoa entra na lista"
+    "tela": "A pessoa entra na lista. No celular, botão Filtros"
    },
    "perfis": [
     "coordenacao",
@@ -1185,7 +1195,7 @@
     "regras": "Mostra só o que a organização escolheu",
     "banco": "Conta a visita do dia",
     "avisos": "Chega por WhatsApp, com prévia igual para todos",
-    "tela": "Mostra quem chamou, o ano da eleição e 3 campos"
+    "tela": "Quem chamou e 3 campos. Em tela baixa, vira passos"
    },
    "perfis": [
     "convidado"
@@ -1780,6 +1790,48 @@
    ]
   },
   {
+   "id": "aviso-acesso",
+   "nome": "E-mail de acesso novo",
+   "faixa": "avisos",
+   "col": 30,
+   "tipo": "aviso",
+   "tela": null,
+   "capitulo": "acesso",
+   "le": [
+    "conta",
+    "perfil",
+    "campanha",
+    "organizacao",
+    "email_parametro",
+    "email_envio"
+   ],
+   "grava": [
+    "email_envio"
+   ],
+   "por_tras": {
+    "regras": "Só quem já tinha conta recebe este e-mail",
+    "banco": "Registra o envio, sem o corpo e sem o e-mail aberto",
+    "avisos": "Diz o perfil e o lugar. Sem senha e sem código",
+    "tela": "A janela diz se o e-mail saiu"
+   },
+   "perfis": [
+    "coordenacao",
+    "lideranca"
+   ],
+   "percebe_em": 15,
+   "explicacao": {
+    "o_que_faz": "Quem já tem conta e ganha outro acesso recebe 1 e-mail. Ele diz o perfil, o lugar e o endereço para entrar com a senha de sempre. Se a organização escolheu não mostrar o nome dela, o e-mail não diz o lugar.",
+    "quando_roda": "Quando a pessoa ganha acesso a uma candidatura, a uma organização ou à administração da plataforma.",
+    "o_que_le": "A conta, o perfil, o lugar e os limites de envio.",
+    "o_que_grava": "1 linha do envio.",
+    "se_falhar": "O acesso continua criado. A janela diz que o e-mail não saiu e pede para avisar a pessoa."
+   },
+   "funcoes": [
+    "equipe_incluir",
+    "equipe_pedido_aprovar"
+   ]
+  },
+  {
    "id": "meus-dados",
    "nome": "Pedir para apagar o cadastro",
    "faixa": "pessoa",
@@ -2102,7 +2154,7 @@
    "por_tras": {
     "regras": "Quem registra não aprova",
     "banco": "Grava o combinado, os pagamentos e a marca de lançado",
-    "tela": "Mostra combinado, pago, a pagar e cada pagamento"
+    "tela": "Combinado, pago e a pagar. No celular, botão Filtros"
    },
    "perfis": [
     "coordenacao"
@@ -2542,6 +2594,10 @@
   ],
   [
    "acesso-ativo",
+   "aviso-acesso"
+  ],
+  [
+   "aviso-acesso",
    "meus-dados"
   ],
   [
