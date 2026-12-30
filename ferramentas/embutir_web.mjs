@@ -24,7 +24,9 @@ const NOMES = [
   // nomes que lembram entidade, pessoa pública ou revisor real
   ['Frente Cidade Viva', 'Frente Exemplo'], ['frente-cidade-viva', 'frente-exemplo'],
   ['Paula Souza', 'Paula Serrano'], ['paula-souza', 'paula-serrano'], ['Caio Prado', 'Caio Prata'], ['caio-prado', 'caio-prata'],
-  ['João Mendes', 'João Meireles'], ['joao-mendes', 'joao-meireles'], ['Bruno', 'Breno'], ['bruno', 'breno'],
+  ['João Mendes', 'João Meireles'], ['joao-mendes', 'joao-meireles'],
+  // os mesmos nomes no e-mail e na rede social
+  ['paula.souza', 'paula.serrano'], ['paula_souza', 'paula_serrano'], ['caio.prado', 'caio.prata'], ['joao.mendes', 'joao.meireles'], ['joao_mendes', 'joao_meireles'], ['Bruno', 'Breno'], ['bruno', 'breno'],
   ['Vinícius', 'Valter'], ['vinicius', 'valter'], ['Priscila', 'Patrícia'], ['priscila', 'patricia']
 ];
 const nomesFeitos = new Set();

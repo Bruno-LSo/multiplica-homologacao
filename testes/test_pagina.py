@@ -55,6 +55,13 @@ def test_todo_email_e_ficticio():
     assert not reais, reais
 
 
+def test_nome_trocado_nao_volta_em_nenhuma_grafia():
+    # com espaço, hífen, ponto ou sublinhado: no texto, no link, no e-mail e na rede social
+    t = sem_dados_embutidos(texto())
+    assert re.search(r'caio.prata', t, re.I)
+    assert not re.findall(r'paula[ ._-]souza|caio[ ._-]prado|jo[aã]o[ ._-]mendes', t, re.I)
+
+
 def test_sem_sobrenome_de_revisor_sem_partido_e_sem_caminho_local():
     t = sem_dados_embutidos(texto())
     for nome in ['Marchese', 'Bruno Lima', 'Bruno Souza', 'Bruno de', 'Vinicius de', 'Priscilla de']:
