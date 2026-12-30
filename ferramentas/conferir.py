@@ -1214,7 +1214,7 @@ def mudancas14(b, con, filtro):
             if pedaco in ('', 'convite'):
                 tela(17, tema)
                 t = texto()
-                caso('convite: ano da eleição e quem guarda o cadastro', 'Vereador · 2028' in t and 'Quem guarda e vê o seu cadastro: a candidatura de ' in t, t[:300])
+                caso('convite: ano da eleição', 'Vereador · 2028' in t, t[:300])
                 foto(pg, f'v14-{plat}-{tema}-convite')
                 rotulos = [x.strip() for x in q.locator('.form-convite label').all_text_contents()]
                 caso('convite: pede o CEP, e não rua, número, complemento, bairro nem nascimento', any(x.startswith('CEP') for x in rotulos)
@@ -1228,6 +1228,7 @@ def mudancas14(b, con, filtro):
                 q.locator('.form-convite input[autocomplete=postal-code]').scroll_into_view_if_needed()
                 foto(pg, f'v14-{plat}-{tema}-convite-cep')
                 ate_o_campo(q, q.locator('[name=cons-cadastro]')).check()
+                caso('convite: quem guarda o cadastro, à vista junto das autorizações', 'Quem guarda e vê o seu cadastro: a candidatura de ' in texto(), texto()[:600])
                 q.locator('.form-convite [type=submit]').click()
                 pg.wait_for_timeout(400)
                 erro = q.locator('.form-convite .erro-form').inner_text()
