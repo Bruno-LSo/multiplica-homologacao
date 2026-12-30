@@ -13,6 +13,16 @@ const parametros = new URLSearchParams(window.location.search);
 const FALHAS = { carregando: 'segurar', erro: 'rede', sem_permissao: 'sem_permissao' };
 const LEEM = [...LEITURAS].filter((f) => !['conta_minha', 'meus_acessos', 'metricas', 'listas_cadastro'].includes(f)).concat('gasto_listar', 'convite_abrir', 'titular_listar', 'titular_pedir', 'entrar', 'senha_trocar', 'senha_codigo_pedir', 'senha_codigo_usar');
 
+// O estado vazio mostra o exemplo sem linhas: o que a pessoa criou ou mudou espera fora dele e volta depois.
+const MUDANCAS = 'multiplica.exemplo.mudancas', ESPERA = 'homologacao.mudancas';
+function guardarCriados() {
+  const [de, para] = quadro.vazio ? [MUDANCAS, ESPERA] : [ESPERA, MUDANCAS];
+  const v = sessionStorage.getItem(de);
+  if (v === null) return;
+  sessionStorage.setItem(para, v);
+  sessionStorage.removeItem(de);
+}
+
 // A conta e o estado pedidos valem 1 vez por pedido: depois, quem manda é o uso da tela.
 function prepararSessao() {
   const vez = parametros.get('vez');
@@ -20,6 +30,7 @@ function prepararSessao() {
     sessionStorage.setItem('homologacao.vez', vez);
     localStorage.removeItem('multiplica.sessao');
     for (const k of ['multiplica.sessao', 'multiplica.acesso', 'multiplica.origem', 'multiplica.ligar', 'multiplica.exemplo.senhas', 'multiplica.exemplo.falhar']) sessionStorage.removeItem(k);
+    guardarCriados();
     const [conta, acesso, estado] = ['conta', 'acesso', 'estado'].map((k) => parametros.get(k));
     if (conta) sessionStorage.setItem('multiplica.sessao', `exemplo:${conta}`);
     if (acesso) sessionStorage.setItem('multiplica.acesso', acesso);
@@ -62,14 +73,19 @@ const ROTEIROS = {
   async pronto() {
     const form = await esperar(() => document.querySelector('.form-convite [type="submit"]')?.form);
     const [nome, celular] = [...form.querySelectorAll('input:not([type="checkbox"])')].filter((c) => c.type !== 'search');
+    // em tela baixa o convite vem em passos: o roteiro continua até o campo ou o botão aparecer
+    const ate = async (campo) => { while (campo.closest('.passo-caixa[hidden]') || campo.hidden) { form.querySelector('[data-continuar]').click(); await new Promise((ok) => setTimeout(ok, 30)); if (form.querySelector('.erro-form:not(:empty)')) throw new Error('o passo do convite não avançou'); } };
     digitar(nome, 'Lívia Moraes');
     digitar(celular, '19 99999 0101');
     const cidade = form.querySelector('input[role="combobox"]');
+    await ate(cidade);
     cidade.focus();
     digitar(cidade, 'Campinas');
     (await esperar(() => [...document.querySelectorAll('[role="option"]')].find((o) => /^Campinas/.test(o.textContent.trim())))).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    const enviar = form.querySelector('[type="submit"]');
+    await ate(enviar);
     for (const nome of ['cons-cadastro', 'cons-idade']) form.querySelector(`[name="${nome}"]`)?.click();
-    form.querySelector('[type="submit"]').click();
+    enviar.click();
   },
   // Entrar e Trocar a senha só mostram carregando e erro depois do envio
   async enviar() {
