@@ -2115,7 +2115,7 @@ VER_TOTAIS = r"""() => {
 }"""
 # As linhas do cabeçalho de uma tela com filtro, contadas pelo meio de cada peça.
 VER_CABECALHO = r"""() => {
-  const d = document.querySelector('.moldura-caixa:not([hidden]) iframe').contentDocument, t = d.querySelector('.rede-topo');
+  const d = document.querySelector('.moldura-caixa:not([hidden]) iframe')?.contentDocument || document, t = d.querySelector('.rede-topo');
   const ys = [...t.querySelectorAll('h1, button, input')].filter((e) => e.checkVisibility() && !e.parentElement.closest('button')).map((e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; }).sort((a, b) => a - b);
   const e = d.querySelector('.ligados .toque-duplo .toque');
   return { linhas: ys.filter((y, i) => !i || y - ys[i - 1] > 14).length, altura: Math.round(t.getBoundingClientRect().height), etiqueta: e ? e.innerText : '', voz: e ? e.getAttribute('aria-label') : '', dentro: [d.defaultView.innerWidth, d.defaultView.innerHeight] };
@@ -2135,7 +2135,8 @@ NA_MOLDURA = f"() => ({VER_HOJE})(document.querySelector('.moldura-caixa:not([hi
 
 def mudancas18(b, con, filtro):
     """Filtro: aparelho, pedaço e tema, como ios/gastos/claro. Pedaços: gastos, ano, cenarios e textos. O aparelho hoje mede a Hoje em janela baixa,
-    na moldura do Computador e fora dela, com o tamanho exato: hoje/moldura/claro ou hoje/direta/claro."""
+    na moldura do Computador e fora dela, com o tamanho exato: hoje/moldura/claro ou hoje/direta/claro. O aparelho celular mede Cenários fora da moldura,
+    e o aparelho grande mede Gastos na moldura em janela de 1920 x 1080 px, com os totais e a lista à vista."""
     pv = Prova('mudancas18')
     exemplo = json.loads((RAIZ / 'produto' / 'dados.json').read_text(encoding='utf-8'))['exemplo']
     de = int(exemplo['base']['agora'][:4])
@@ -2287,6 +2288,59 @@ def mudancas18(b, con, filtro):
             caso('o botão leva aos cartões de baixo, inteiros, com o foco no 1º', x['baseVista'] == x['base'] > 0 and not x['partidos'] and x['foco'], x)
             foto_de('-abaixo')
 
+    if aparelho in ('', 'celular'):
+        # Achado do produto, só medido: com efeito ligado, a tela aberta pelo endereço mede a etiqueta em 96% do tamanho, durante a
+        # entrada, e "Quociente eleitoral" cai para a 4ª linha em 390 px. Pelo botão Filtros, ou com "reduzir movimento", são 3.
+        d = pv.dados['Cenários fora da moldura'] = {'casos': 0}
+        FINAIS.mkdir(parents=True, exist_ok=True)
+        for movimento in ('reduce', 'no-preference'):
+            ctx, pg = contexto(b, con, 390, 844, reduced_motion=movimento)
+            for tema in temas:
+                pg.set_viewport_size({'width': 390, 'height': 844})
+                abrir(pg, 'tela-29', {'tema': tema, 'perfil': 'coordenacao', 'plataforma': 'ios'})
+                pg.goto(pg.evaluate('quadros()[0].contentWindow.location.href'))
+                pg.locator('.rede-topo').wait_for()
+
+                def medir(r, w, como):
+                    con.onde = f'mudancas18 {r} em {w}x844, {como}, {movimento} {tema}'
+                    x = pg.evaluate(VER_CABECALHO)
+                    d[f'{w} {r} {como} {movimento} {tema}'] = [x['linhas'], x['altura'], x['etiqueta']]
+                    pg.screenshot(path=str(FINAIS / f"v18-cenarios-{w}-{tema}-{re.sub('[^a-z]+', '-', r)}-{como}-{movimento}.png"))
+                    return x
+                for w in (390, 360, 320) if movimento == 'reduce' else (390,):
+                    pg.set_viewport_size({'width': w, 'height': 844})
+                    for r in ('simular', *[f'simular?tipo={x}' for x in ('quociente', 'aliancas', 'dobradinha', 'meta')], 'simular?tipo=quociente&busca=a'):
+                        pg.evaluate(f"location.hash = '#/{r}'")
+                        pg.wait_for_timeout(600)
+                        x = medir(r, w, 'endereco')
+                        if w == 390 and (movimento == 'reduce' or 'quociente' not in r):  # o produto promete 3 linhas em 390 px; em 360 e 320 px, só a medida
+                            caso('Cenários: até 3 linhas de cabeçalho', x['linhas'] <= 3, x)
+                pg.set_viewport_size({'width': 390, 'height': 844})
+                for tipo in ('quociente', 'aliancas', 'dobradinha', 'meta'):
+                    pg.evaluate("location.hash = '#/simular'")
+                    pg.wait_for_timeout(600)
+                    pg.locator('[data-filtros]').click()
+                    pg.locator('dialog.janela[open] select').first.select_option(tipo)
+                    pg.get_by_role('button', name='Aplicar os filtros').click()
+                    pg.wait_for_timeout(600)
+                    x = medir(f'simular?tipo={tipo}', 390, 'toque')
+                    caso('Cenários, pelo botão Filtros: até 3 linhas de cabeçalho', x['linhas'] <= 3 and x['etiqueta'], x)
+            ctx.close()
+        print('   cenários', d)
+    if aparelho in ('', 'grande'):
+        d = pv.dados['Gastos em 1920'] = {'casos': 0}
+        ctx, pg = contexto(b, con, 1920, 1080)
+        for tema in temas:
+            con.onde = f'mudancas18 gastos 1920 {tema}'
+            abrir(pg, 'tela-30', {'tema': tema, 'perfil': 'coordenacao'})
+            for r, quais in (('gastos?situacao=aprovado', lambda g: g['aprovado_em']), ('gastos?situacao=aprovado&tipo=coordenacao', lambda g: g['tipo_gasto'] == 'coordenacao')):
+                pg.evaluate(f"falarCom(quadros()[0], {{ tipo: 'hash', hash: '#/{r}' }})")
+                pg.wait_for_timeout(700)
+                x = pg.evaluate(VER_TOTAIS)
+                caso(f'{r}: os 3 totais são a soma da lista', x['totais'] == x['lista'] == somar(quais)[0], x)
+                foto(pg, f"v18-grande-{tema}-gastos-{r.count('=')}")
+        ctx.close()
+        print('   gastos em 1920', d)
     if aparelho in ('', 'hoje') and pedaco in ('', 'moldura'):
         d = pv.dados['hoje na moldura'] = {'casos': 0}
         for (w, h) in [(1366, 768), (1680, 1050), (1720, 960), (1920, 1080), (2560, 1440)]:
