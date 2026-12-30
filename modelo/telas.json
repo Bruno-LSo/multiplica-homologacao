@@ -11,7 +11,7 @@
   "conviteEmPassos": {
    "titulo": "Convite em tela baixa",
    "ajuda": {
-    "o_que_e": "Em celular baixo ou deitado, com até 560 px de altura, o convite vira 6 ou 7 passos. Cada passo cabe inteiro na tela, sem rolar. Nesta página, a moldura baixa também mostra os passos. Em Ampliar a tela, com altura maior, o convite volta a 1 página só.",
+    "o_que_e": "Em celular baixo ou deitado, com até 560 px de altura, o convite vira 6 ou 7 passos. Cada passo cabe inteiro na tela, sem rolar. Nesta página, a moldura baixa também mostra os passos. Com mais de 560 px de altura na moldura, o convite volta a 1 página só.",
     "como_preencher": "Preencha o passo e toque em Continuar. Passo anterior volta sem perder o que foi escrito. O envio fica no último passo, Autorizações.",
     "exemplo": "Passo 2 de 6, Nome e celular."
    }
