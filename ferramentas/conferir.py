@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16, mudancas17, mudancas18, mudancas20, mudancas21, entrada
+#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16, mudancas17, mudancas18, mudancas20, mudancas21, mudancas22, entrada
 #      (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
 #      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
@@ -2659,6 +2659,41 @@ def mudancas21(b, con, filtro):
     return pv
 
 
+# Hoje, dentro da moldura: a altura dos 4 cartões, as pessoas inteiras à vista, quanto a tela rola e os dias inteiros à vista.
+VER_DIAS = """(corpo) => { const d = corpo.ownerDocument, v = d.defaultView, q = (s) => d.querySelector(s), r = (e) => e.getBoundingClientRect(), c = q('.conteudo'), lista = q('.crescimento details ul');
+  const dentro = (e, ...fora) => fora.every((f) => r(e).top >= r(f).top - 1 && r(e).bottom <= r(f).bottom + 1), pessoas = [...d.querySelectorAll('.recentes li')];
+  return { dentro: v.innerWidth + 'x' + v.innerHeight, alturas: ['.cartao-rede', '.larga', '.de-quem', '.das-fontes'].map((s) => Math.round(r(q(s)).height)), pessoas: pessoas.length, a_vista: pessoas.filter((li) => [...li.querySelectorAll('b, .quem-l > span')].every((e) => dentro(e, c, q('.de-quem')))).length,
+    rola: Math.max(d.documentElement.scrollHeight - v.innerHeight, c.scrollHeight - c.clientHeight), dias: [...lista.children].filter((li) => li.checkVisibility() && dentro(li, c, lista, q('.larga'))).length }; }"""
+
+
+def mudancas22(b, con, filtro):
+    """Hoje no Computador, com "Ver os dias" aberto. Filtro: tamanho da janela e tema, como 1920x1080/claro."""
+    pv = Prova('mudancas22')
+    tamanho, _, so_tema = filtro.partition('/')
+    for (w, h) in [(1920, 1080), (2560, 1440)]:
+        if tamanho and tamanho != f'{w}x{h}':
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        q = pg.frame_locator('#palco .moldura-caixa:not([hidden]) iframe')
+        for tema in [x for x in TEMAS if so_tema in ('', x)]:
+            con.onde = f'mudancas22 {w}x{h} {tema}'
+            abrir(pg, 'tela-20', {'tema': tema, 'perfil': 'coordenacao'})
+            foto(pg, f'v22-{w}-{tema}-fechado')
+            corpo, abre = q.locator('body'), q.locator('summary', has_text='Ver os dias')
+            fechado = corpo.evaluate(VER_DIAS)
+            abre.click()
+            foto(pg, f'v22-{w}-{tema}-aberto')
+            aberto = corpo.evaluate(VER_DIAS)
+            pv.dados[f'{w}x{h} {tema}'] = [fechado, aberto]
+            print('  ', con.onde, 'fechado', fechado, 'aberto', aberto)
+            pv.conferir(aberto['pessoas'] == aberto['a_vista'] == 5, f'{con.onde}: as 5 pessoas de "Quem entrou agora" à vista: {aberto}')
+            pv.conferir(aberto['rola'] <= 1, f'{con.onde}: a tela do produto não rola: {aberto}')
+            pv.conferir(aberto['alturas'] == fechado['alturas'], f'{con.onde}: abrir não muda a altura de nenhum cartão: {fechado} {aberto}')
+            pv.conferir(fechado['dias'] == 0 and aberto['dias'] >= 3, f'{con.onde}: a lista abre e mostra 3 dias inteiros ou mais: {aberto}')
+        ctx.close()
+    return pv
+
+
 # ---------------------------------------------------------------------- Entrar e Esqueci a senha: nada cobre nada dentro da moldura
 # Compara a caixa de cada texto e de cada controle com a de todos os outros. Quem está dentro do outro não conta. Diz também o que sai da largura.
 VER_CAIXAS = r"""() => {
@@ -2698,7 +2733,7 @@ def entrada(b, con, filtro):
 
 
 PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
-          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16, 'mudancas17': mudancas17, 'mudancas18': mudancas18, 'mudancas20': mudancas20, 'mudancas21': mudancas21, 'entrada': entrada}
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16, 'mudancas17': mudancas17, 'mudancas18': mudancas18, 'mudancas20': mudancas20, 'mudancas21': mudancas21, 'mudancas22': mudancas22, 'entrada': entrada}
 
 
 def main():
