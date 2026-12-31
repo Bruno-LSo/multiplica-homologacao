@@ -45,6 +45,8 @@ function ligarQuadros() {
     if (!f) return;
     if (d.tipo === 'aviso') avisar(String(d.texto));
     if (d.tipo === 'esc' && janelaAberta()) fecharTudoMesmo();
+    // a tela anterior ainda fala depois da troca, e a moldura só recarrega no fim da animação: vale só o documento do pedido atual
+    if (!S.quadro || d.vez !== S.quadro.vez) return;
     if (d.tipo === 'pronto' || d.tipo === 'rota') f.closest('.moldura-caixa').classList.remove('carregando');
     if (d.tipo === 'rota') seguirQuadro(d, f);
   });

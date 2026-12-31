@@ -14,7 +14,8 @@ const PAGINAS = ['app', 'entrar', 'convite', 'sem-conexao'];
 const caminhoDe = (pagina) => (pagina === 'convite' ? '/convite.html' : `/app/${pagina}.html`);
 const enderecoAtual = () => new URL(caminhoDe(quadro.pagina) + quadro.busca + real.hash, SITE);
 
-export const contar = (tipo, dados = {}) => { if (window.parent !== window) window.parent.postMessage({ de: 'multiplica-tela', tipo, ...dados }, '*'); };
+// vez: o pedido que abriu este documento. A página descarta a rota de um documento que ela já trocou.
+export const contar = (tipo, dados = {}) => { if (window.parent !== window) window.parent.postMessage({ de: 'multiplica-tela', tipo, vez: parametros.get('vez'), ...dados }, '*'); };
 
 // Nenhuma troca de tela entra no histórico do navegador: o "Voltar" continua sendo o da página de homologação.
 export function navegar(destino) {
