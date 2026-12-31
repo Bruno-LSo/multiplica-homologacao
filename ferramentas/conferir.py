@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16, mudancas17, mudancas18, mudancas20, entrada
+#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16, mudancas17, mudancas18, mudancas20, mudancas21, entrada
 #      (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
 #      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
@@ -2548,6 +2548,117 @@ def mudancas20(b, con, filtro):
     return pv
 
 
+# 2 Ctrl K no mesmo instante e, se pedida, mais 1 tecla no campo da busca: a ordem que deixava 1 busca por cima da tela.
+TECLAS = """(corpo, depois) => { const d = corpo.ownerDocument, k = (alvo, key, ctrlKey) => alvo.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key, ctrlKey, bubbles: true, cancelable: true }));
+  k(d.activeElement, 'k', true); k(d.activeElement, 'k', true); if (depois) k(d.getElementById('busca-tudo'), depois, false); }"""
+
+
+def mudancas21(b, con, filtro):
+    """Filtro: aparelho, pedaço e tema, como ios/emails/claro. Pedaços: emails, setas, busca e lista."""
+    pv = Prova('mudancas21')
+    aparelho, pedaco, so_tema = (filtro.split('/') + ['', ''])[:3]
+    d = {}
+
+    def caso(nome, cond, detalhe=''):
+        d['casos'] += 1
+        pv.conferir(cond, f'{con.onde}: {nome}: {detalhe}')
+
+    for (w, h, plat) in [(1366, 768, 'web'), (390, 844, 'ios'), (412, 915, 'android')]:
+        if aparelho and plat != aparelho:
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        q = pg.frame_locator('#palco .moldura-caixa:not([hidden]) iframe')
+        jan = q.locator('dialog.janela[open]')
+        d = pv.dados[plat] = {'casos': 0}
+
+        def alvo(n, tema, perfil):
+            con.onde = f'mudancas21 {plat} tela-{n} {tema}'
+            abrir(pg, f'tela-{n}', {'tema': tema, 'plataforma': plat, 'perfil': perfil})
+            pg.wait_for_timeout(300)
+
+        def seta(titulo):
+            """O título fechado, aberto e fechado de novo: o estado dito ao leitor de tela e o giro da seta."""
+            det = q.locator('details', has=q.locator('summary', has_text=titulo)).first
+            s = det.locator('summary')
+            ler = "(s) => { const i = s.querySelector('svg.icone, .icone'); return [s.getAttribute('aria-expanded'), s.parentElement.open, !!i && i.getBoundingClientRect().width >= 12, i ? getComputedStyle(i).transform : '']; }"
+            vistos = [s.evaluate(ler)]
+            for vez in range(2):
+                s.click()
+                pg.wait_for_timeout(350)
+                vistos.append(s.evaluate(ler))
+                if not vez:
+                    s.scroll_into_view_if_needed()
+                    foto(pg, f"v21-{plat}-{tema}-{'dias' if 'dias' in titulo else 'fases'}")
+            deitada, em_pe = 'none', 'matrix(0, 1, -1, 0, 0, 0)'
+            caso(f'{titulo}: seta e estado fechado, aberto e fechado', vistos == [['false', False, True, deitada], ['true', True, True, em_pe], ['false', False, True, deitada]], vistos)
+
+        for tema in [x for x in TEMAS if so_tema in ('', x)]:
+            if pedaco in ('', 'emails'):
+                alvo(25, tema, 'plataforma')
+                q.locator('[data-cartao=emails]').click()
+                jan.locator('tbody tr').first.wait_for()
+                pg.wait_for_timeout(300)
+                celular = jan.locator('.bt-filtros').is_visible()
+                caso('o botão Filtros é o do celular', celular == (plat != 'web'))
+                caso('o e-mail mais novo é do dia do exemplo, não de hoje', '06/12' in jan.locator('tbody tr').first.inner_text(), jan.locator('tbody tr').first.inner_text())
+                caso('sem o nome antigo, Mais filtros', 'Mais filtros' not in jan.inner_text())
+                if celular:
+                    caso('sem filtro, o botão diz Filtros', jan.locator('.bt-filtros').inner_text() == 'Filtros', jan.locator('.bt-filtros').inner_text())
+                    jan.locator('.bt-filtros').click()
+                    jan.locator('#mf-tipo').select_option('senha_nova')
+                    jan.get_by_role('button', name='Aplicar os filtros').click()
+                else:
+                    jan.locator('[data-escolha=tipo]').click()
+                    jan.get_by_role('option', name='Senha nova', exact=True).click()
+                etiqueta = jan.get_by_role('button', name=re.compile('^Tirar o filtro .*: Senha nova$'))
+                etiqueta.wait_for()
+                pg.wait_for_timeout(500)
+                linhas = [x for x in jan.locator('tbody tr').all_inner_texts() if x.strip()]
+                caso('o filtro vale na lista', 0 < len(linhas) < 50 and all('Senha nova' in x for x in linhas), len(linhas))
+                caso('a contagem diz N de 64', ' '.join(jan.locator('.contagem').inner_text().split()) == f'{len(linhas)} de 64 e-mails', jan.locator('.contagem').inner_text())
+                if celular:
+                    caso('com 1 filtro, o botão diz Filtros (1)', jan.locator('.bt-filtros').inner_text() == 'Filtros (1)', jan.locator('.bt-filtros').inner_text())
+                foto(pg, f'v21-{plat}-{tema}-emails-filtro')
+                etiqueta.click()
+                aguardar(pg, "quadros()[0].contentDocument.querySelectorAll('dialog[open] tbody tr').length === 50")
+                caso('o x da etiqueta tira o filtro', jan.locator('[data-tirar]').count() == 0 and jan.locator('.bt-filtros').text_content() == 'Filtros')
+            if pedaco in ('', 'setas'):
+                alvo(20, tema, 'coordenacao')
+                seta('Ver os dias')
+                alvo(29, tema, 'coordenacao')
+                seta('Fase de cada cadeira')
+            if pedaco in ('', 'busca'):
+                alvo(20, tema, 'coordenacao')
+                corpo = q.locator('body')
+                corpo.evaluate(TECLAS, None)
+                q.locator('#busca-tudo').wait_for()
+                pg.wait_for_timeout(500)
+                caso('2 Ctrl K seguidos deixam 1 janela, com o foco no campo', jan.count() == 1 and jan.locator('.janela-pagina').count() == 1 and corpo.evaluate("(c) => c.ownerDocument.activeElement.id") == 'busca-tudo', [jan.count(), jan.locator('.janela-pagina').count()])
+                foto(pg, f'v21-{plat}-{tema}-busca')
+                q.locator('#busca-tudo').fill('cenários')
+                pg.wait_for_timeout(400)
+                corpo.evaluate(TECLAS, 'Enter')
+                aguardar(pg, 'telaDaRota() === 29')
+                pg.wait_for_timeout(500)
+                caso('Ctrl K e Enter abrem a tela, sem busca por cima', jan.count() == 0, jan.count())
+            if pedaco in ('', 'lista') and plat == 'ios':
+                alvo(20, tema, 'coordenacao')
+                q.locator('.conteudo button.numero:visible').first.click()
+                lista = jan.locator('.lista')
+                lista.locator('tbody tr').first.wait_for()
+                pg.wait_for_timeout(400)
+                bt = lista.locator('.mais-filtros-bt')
+                caso('lista de pessoas em janela: o botão diz Filtros', bt.is_visible() and bt.inner_text() == 'Filtros', bt.text_content())
+                bt.click()
+                lista.get_by_label('Papel', exact=True).select_option(index=1)
+                pg.wait_for_timeout(500)
+                caso('com 1 filtro, o botão diz Filtros (1)', bt.inner_text() == 'Filtros (1)' and lista.locator('.chip').count() == 1, [bt.inner_text(), lista.locator('.chip').count()])
+                foto(pg, f'v21-{plat}-{tema}-lista-filtros')
+        ctx.close()
+        print('  ', plat, d)
+    return pv
+
+
 # ---------------------------------------------------------------------- Entrar e Esqueci a senha: nada cobre nada dentro da moldura
 # Compara a caixa de cada texto e de cada controle com a de todos os outros. Quem está dentro do outro não conta. Diz também o que sai da largura.
 VER_CAIXAS = r"""() => {
@@ -2587,7 +2698,7 @@ def entrada(b, con, filtro):
 
 
 PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
-          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16, 'mudancas17': mudancas17, 'mudancas18': mudancas18, 'mudancas20': mudancas20, 'entrada': entrada}
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16, 'mudancas17': mudancas17, 'mudancas18': mudancas18, 'mudancas20': mudancas20, 'mudancas21': mudancas21, 'entrada': entrada}
 
 
 def main():
