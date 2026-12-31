@@ -868,7 +868,8 @@
    "descricao": "Um cartão por assunto, com 1 número ou 1 situação. Cada perfil vê só os próprios cartões.",
    "funcionalidades": [
     "Abrir cada assunto pelo cartão",
-    "Ver o que espera decisão"
+    "Ver o que espera decisão",
+    "Na plataforma, abrir E-mails enviados pelo cartão ou pela busca: tipo, situação, data e hora, com o endereço quase todo escondido"
    ],
    "quadro": {
     "pagina": "app",
@@ -884,6 +885,10 @@
       "como_preencher": "Toque no cartão do assunto.",
       "exemplo": "Equipe: 5 acessos ativos e 1 pedido de acesso."
      }
+    },
+    {
+     "id": "emailsEnviados",
+     "titulo": "E-mails enviados, na plataforma"
     }
    ],
    "vazio": "A tela mostra os assuntos do perfil. Ela nunca fica vazia.",
@@ -998,10 +1003,11 @@
    "descricao": "Contas de votos, para comparar de 2 em 2.",
    "funcionalidades": [
     "Criar cenário de quociente, alianças, dobradinha ou meta de votos",
+    "Informar os votos dos candidatos de cada lista, sem nome, se quiser",
     "Anotar a fonte das vagas e dos votos",
     "Trocar os valores de partida pelos da campanha",
     "Comparar 2 cenários lado a lado",
-    "Ler as contas passo a passo e a lei das sobras"
+    "Ver em que fase saiu cada cadeira e a fonte oficial da regra"
    ],
    "quadro": {
     "pagina": "app",
@@ -1015,7 +1021,11 @@
     },
     {
      "id": "sobras",
-     "titulo": "Corte das sobras"
+     "titulo": "Sobras"
+    },
+    {
+     "id": "votosCandidatos",
+     "titulo": "Votos dos candidatos"
     },
     {
      "id": "taxaApoio",
@@ -1234,6 +1244,7 @@
    "funcionalidades": [
     "Pedir o código com o e-mail do login",
     "Digitar o código e a senha nova no mesmo passo, com a regra da senha à vista",
+    "Ter as próprias tentativas: quem erra o código em outra rede não usa as suas",
     "Pedir outro código; vale o último",
     "Entrar direto depois de gravar a senha nova",
     "Testar no exemplo: o código é 000000 e nenhum e-mail sai"

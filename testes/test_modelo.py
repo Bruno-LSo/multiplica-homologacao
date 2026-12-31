@@ -38,7 +38,7 @@ def test_contagens(capsys):
     medido = (len(TELAS), len(PASSOS), len(com_tela), len(fl['ligacoes']), len(TABELAS), len(fl['capitulos']), len(PERFIS))
     with capsys.disabled():
         print('\ntelas %d, passos %d (com tela %d), ligações %d, tabelas %d, capítulos %d, perfis %d' % medido)
-    assert medido == (35, 64, 37, 73, 46, 11, 7)
+    assert medido == (35, 64, 37, 73, 49, 11, 7)
 
 
 def test_toda_tela_citada_por_passo_existe_e_toda_tela_tem_passo():
@@ -146,6 +146,20 @@ def test_o_que_mudou_na_1_8():
     assert any('gastos à vista' in f for f in TELAS[30]['funcionalidades']) and any('Mais abaixo' in f for f in TELAS[20]['funcionalidades'])
 
 
+def test_o_que_mudou_na_2_0():
+    conta = next(x for x in M['usos']['calculos'] if x['nome'] == 'Cadeiras e sobras')
+    assert all(x in conta['conta'] for x in ('10%', '80%', '20%', 'Fase final')) and all(x in conta['origem'] for x in ('23.677/2021', 'regra_eleitoral', 'cadeiras_distribuir'))
+    assert 'regra_eleitoral' in PASSOS['conta-votos']['le'] and 'cadeiras_distribuir' in PASSOS['conta-votos']['funcoes'] and 'fase final' in PASSOS['conta-votos']['por_tras']['regras']
+    assert 'conta_origem' in PASSOS['entrar']['grava'] and 'conta_origem' in PASSOS['senha-pedir']['le']
+    assert {'votosCandidatos', 'sobras'} <= {s['id'] for s in TELAS[29]['secoes']} and 'emailsEnviados' in {s['id'] for s in TELAS[25]['secoes']}
+    assert 'plataforma_emails' in PASSOS['gestao']['funcoes'] and {'acesso_abrir', 'acesso_conferir'} <= set(PASSOS['gastos']['funcoes'])
+    # cada número e cada regra nova estão escritos 1 vez
+    texto = json.dumps(M, ensure_ascii=False)
+    for frase in ('todas as outras juntas têm 5', '6 por dia para cada conta', 'conferida no servidor', 'candidato de 20%. A média'):
+        assert texto.count(frase) == 1, frase
+    assert 'acesso_bilhete' not in json.dumps({k: v for k, v in SEM.items() if k != 'fluxo'}, ensure_ascii=False)
+
+
 def test_por_tras_com_camada_alem_da_tela_e_texto_curto():
     for p in PASSOS.values():
         assert [k for k in p['por_tras'] if k != 'tela'], p['id']
@@ -166,7 +180,7 @@ def test_campos_e_calculos(capsys):
     contas = {k: sum(x['situacao'] == k for x in u['calculos']) for k in u['situacoes_calculo']}
     with capsys.disabled():
         print('\ncampos:', len(campos), medido, 'cálculos:', contas)
-    assert medido == {'em_uso': 50, 'so_ficha': 0, 'em_parte': 3, 'sem_uso': 0}
+    assert medido == {'em_uso': 51, 'so_ficha': 0, 'em_parte': 3, 'sem_uso': 0}
     assert contas == {'com_fonte': 3, 'gravado': 2, 'sem_fonte': 3, 'fixo': 2}
     assert len({(c['titulo'], x['campo']) for c in u['cadastros'] for x in c['campos']}) == len(campos)
 
@@ -176,7 +190,7 @@ def test_vista_sem_gastos_tira_so_o_que_depende_da_permissao():
     fl, sem = M['fluxo'], SEM['fluxo']
     assert {t['numero'] for t in M['telas']} - {t['numero'] for t in SEM['telas']} == {30}
     assert {p['id'] for p in fl['passos']} - {p['id'] for p in sem['passos']} == {'gastos'}
-    assert TABELAS - {t['nome'] for t in SEM['banco']['tabelas']} == {'gasto', 'pagamento', 'tipo_gasto'}
+    assert TABELAS - {t['nome'] for t in SEM['banco']['tabelas']} == {'gasto', 'pagamento', 'tipo_gasto', 'acesso_bilhete'}
     assert {c['titulo'] for c in M['usos']['cadastros']} - {c['titulo'] for c in SEM['usos']['cadastros']} == {'Gasto e pagamento'}
     # a jornada pula o passo que saiu, sem ficar partida
     assert {tuple(x) for x in sem['ligacoes']} - {tuple(x) for x in fl['ligacoes']} == {('conta-votos', 'planilhas')}

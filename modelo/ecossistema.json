@@ -198,7 +198,8 @@
   "Buscar município: 300 vezes em 10 minutos, por origem.",
   "Pedido em Meus dados: 10 vezes em 10 minutos, por origem.",
   "Pedir código da senha: 10 vezes em 10 minutos, por origem. Para o mesmo e-mail, 2 por hora e 3 por dia, por origem.",
-  "Usar código da senha: 30 vezes em 10 minutos, por origem. Cada código aceita 5 tentativas.",
+  "Código pedido de origem que nunca entrou na conta: 6 por dia para cada conta, em limite separado do da pessoa.",
+  "Usar código da senha: 30 vezes em 10 minutos, por origem. Cada código aceita 5 tentativas da origem que o pediu. Outra origem tem 3, e todas as outras juntas têm 5.",
   "E-mail do sistema: 3 por hora e 6 por dia para cada pessoa, e 80 por dia no total.",
   "Senha errada: espera de 1, 2, 4, 8 e até 15 minutos, do 5º erro em diante."
  ],

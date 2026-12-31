@@ -16,7 +16,7 @@
   "Dado fora da regra não é gravado. A tela diz a regra, nunca o texto técnico do banco.",
   {
    "so_com_gastos": true,
-   "texto": "Só o Acesso total dá a permissão de gastos. O banco não manda nada sobre gastos a quem não tem a permissão."
+   "texto": "Só o Acesso total dá a permissão de gastos. O banco não manda nada sobre gastos a quem não tem a permissão. O código da tela também só chega a quem tem a permissão, conferida no servidor a cada abertura."
   }
  ],
  "grupos": [
@@ -176,6 +176,15 @@
    "grava": "Entrar, sair, trocar a senha e criar a senha com o código"
   },
   {
+   "nome": "acesso_bilhete",
+   "grupo": "acesso",
+   "para_que": "O passe que libera o código da tela de gastos. Vale 60 segundos e só na mesma sessão. Fica embaralhado.",
+   "campos": "bilhete_hash, sessao_hash, criado_em",
+   "le": "O servidor da página, só com resposta sim ou não",
+   "grava": "O próprio banco, para quem tem a permissão de gastos",
+   "so_com_gastos": true
+  },
+  {
    "nome": "plataforma_admin",
    "grupo": "acesso",
    "para_que": "Quem administra a plataforma.",
@@ -192,10 +201,18 @@
    "grava": "O próprio banco, na entrada"
   },
   {
+   "nome": "conta_origem",
+   "grupo": "acesso",
+   "para_que": "As redes de internet de onde cada conta já entrou, só em código. Sai depois de 180 dias sem uso.",
+   "campos": "conta_id, origem_hash, vista_em",
+   "le": "O próprio banco, em Esqueci a senha",
+   "grava": "O próprio banco, em cada entrada"
+  },
+  {
    "nome": "senha_codigo",
    "grupo": "acesso",
-   "para_que": "O último código de senha de cada conta, embaralhado. Vale 15 minutos, 5 tentativas e 1 uso.",
-   "campos": "conta_id, codigo_hash, tentativas, criado_em, usado_em",
+   "para_que": "O último código de senha de cada conta, embaralhado. Vale 15 minutos, 5 tentativas de quem pediu e 1 uso. Conta à parte as tentativas de outras redes.",
+   "campos": "conta_id, codigo_hash, tentativas, origem_hash, tentativas_de_fora, criado_em, usado_em",
    "le": "O próprio banco",
    "grava": "O próprio banco, em Esqueci a senha"
   },
@@ -203,15 +220,15 @@
    "nome": "email_envio",
    "grupo": "acesso",
    "para_que": "Cada e-mail pedido e o resultado do envio. Não guarda o corpo, o código nem o e-mail aberto.",
-   "campos": "envio, tipo, para_hash, situacao, http_codigo, motivo, quando",
-   "le": "O próprio banco. A consulta da administração ainda não tem tela",
+   "campos": "envio, tipo, para_hash, situacao, http_codigo, motivo, origem_nova, quando",
+   "le": "A administração da plataforma, em E-mails enviados",
    "grava": "O próprio banco, em cada envio"
   },
   {
    "nome": "email_parametro",
    "grupo": "acesso",
    "para_que": "O remetente e os limites de envio: por pessoa, por origem e no total do dia.",
-   "campos": "remetente, site, por_hora, por_dia, total_dia, origem_por_hora, origem_por_dia",
+   "campos": "remetente, site, por_hora, por_dia, total_dia, origem_por_hora, origem_por_dia, origem_nova_por_dia",
    "le": "O próprio banco, em cada envio",
    "grava": "Equipe técnica"
   },
@@ -403,6 +420,14 @@
    "campos": "tipo, nome, parametros, criado_por, mudado_em",
    "le": "Quem abre Cenários",
    "grava": "Coordenação"
+  },
+  {
+   "nome": "regra_eleitoral",
+   "grupo": "operacao",
+   "para_que": "Os mínimos de votos da regra das cadeiras, com a fonte oficial e a eleição em que passam a valer.",
+   "campos": "desde_eleicao, candidato_quociente_pct, lista_sobras_pct, candidato_sobras_pct, fonte, fonte_url",
+   "le": "A conta do quociente, em Cenários",
+   "grava": "Equipe técnica"
   },
   {
    "nome": "resumo_dia",

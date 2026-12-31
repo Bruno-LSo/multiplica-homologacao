@@ -1,6 +1,6 @@
 {
  "resumo_campos": "Cada campo dos cadastros, com o lugar que usa o dado. Conferido no código das telas e do banco.",
- "resumo_calculos": "Cada conta mostrada nas telas, com a origem dos números. Valor de partida é o que já vem preenchido, sem fonte oficial. A MultipliqueAi ainda não tem uma tabela de parâmetros com fonte e vigência.",
+ "resumo_calculos": "Cada conta mostrada nas telas, com a origem dos números. Valor de partida é o que já vem preenchido, sem fonte oficial. Só os mínimos das cadeiras ficam em tabela, com fonte e vigência. Os valores de partida ainda não.",
  "situacoes_campo": {
   "em_uso": "Em uso",
   "so_ficha": "Só na ficha",
@@ -304,6 +304,11 @@
      "situacao": "em_uso"
     },
     {
+     "campo": "Votos dos candidatos",
+     "uso": "Opcional e sem nome. A conta confere os mínimos de cada candidato. Sem eles, supõe candidatos com o mínimo, e a tela avisa.",
+     "situacao": "em_uso"
+    },
+    {
      "campo": "Fonte das vagas e dos votos",
      "uso": "Aparece no cartão da conta e em cada linha da planilha. Sem ela, os 2 dizem não informada.",
      "situacao": "em_uso"
@@ -423,10 +428,10 @@
    "situacao": "gravado"
   },
   {
-   "nome": "Sobras",
+   "nome": "Cadeiras e sobras",
    "tela": 29,
-   "conta": "Cadeira que sobra vai à maior média, entre as listas com 80% do quociente. Se nenhuma chega a 80%, entre todas. Pela lei, todas entram também quando faltam candidatos com 20% do quociente. A conta não cobre esse caso.",
-   "origem": "Código Eleitoral, art. 109, com a redação da Lei 14.211, de 2021, e decisão do STF de 28/02/2024. O ? da tela traz os 2 links.",
+   "conta": "Quociente partidário: votos da lista divididos pelo quociente eleitoral, sem a fração. O candidato precisa de 10% do quociente eleitoral; a vaga sem esse candidato vai às sobras. Sobras com exigências: cada vaga vai à maior média, entre as listas com 80% do quociente eleitoral e com candidato de 20%. A média é votos da lista divididos pelas cadeiras dela mais 1; a vaga que ela não preencheu continua nessa divisão. Fase final: quando ninguém mais cumpre as 2 exigências, concorrem todas as listas, sem mínimo. Empate de médias: a lista com mais votos.",
+   "origem": "Resolução TSE 23.677/2021, arts. 8º, 11 e 12-A, e Código Eleitoral, art. 109. Os percentuais ficam na tabela regra_eleitoral, com a fonte. A conta fica só na função cadeiras_distribuir. O ? da tela traz os links.",
    "situacao": "com_fonte"
   },
   {

@@ -238,7 +238,8 @@
    ],
    "grava": [
     "sessao",
-    "entrada_espera"
+    "entrada_espera",
+    "conta_origem"
    ],
    "por_tras": {
     "regras": "Confere a senha e conta os erros",
@@ -339,7 +340,8 @@
     "conta",
     "email_parametro",
     "email_envio",
-    "tentativa"
+    "tentativa",
+    "conta_origem"
    ],
    "grava": [
     "senha_codigo",
@@ -376,7 +378,8 @@
    "le": [
     "conta",
     "email_parametro",
-    "email_envio"
+    "email_envio",
+    "conta_origem"
    ],
    "grava": [
     "senha_codigo",
@@ -385,7 +388,7 @@
    "por_tras": {
     "regras": "Vale 15 minutos, 5 tentativas e 1 uso",
     "banco": "Registra o envio, sem o corpo e sem o e-mail aberto",
-    "avisos": "Até 3 e-mails por hora e 6 por dia para cada pessoa",
+    "avisos": "Pedido de rede desconhecida não usa o limite da pessoa",
     "tela": "Diz que o código chega em alguns minutos"
    },
    "perfis": [
@@ -397,9 +400,9 @@
    ],
    "percebe_em": 35,
    "explicacao": {
-    "o_que_faz": "O sistema sorteia 6 números e manda ao e-mail do login. O código vale 15 minutos, 5 tentativas e 1 uso. Se a pessoa pede outro, só o último vale. Todo e-mail do sistema sai de uma função única do banco, até 80 por dia no total.",
+    "o_que_faz": "O sistema sorteia 6 números e manda ao e-mail do login. O código vale 15 minutos, 5 tentativas de quem pediu e 1 uso. Se a pessoa pede outro, só o último vale. Todo e-mail do sistema sai de uma função única do banco, até 80 por dia no total.",
     "quando_roda": "Quando a pessoa toca em Enviar código.",
-    "o_que_le": "A conta e quantos e-mails saíram: até 3 por hora e 6 por dia para cada pessoa, e 80 por dia no total.",
+    "o_que_le": "A conta, as redes de internet de onde a pessoa já entrou e quantos e-mails saíram. O pedido de uma rede conhecida e o de uma rede nova têm limites separados.",
     "o_que_grava": "O código embaralhado e 1 linha do envio. O registro não guarda o corpo, o código nem o e-mail aberto.",
     "se_falhar": "O código não chega e a senha antiga continua a valer. A pessoa olha o spam, pede outro código ou pede uma senha nova à equipe."
    },
@@ -1632,7 +1635,8 @@
     "cenario",
     "aliado",
     "auditoria",
-    "organizacao_campanha"
+    "organizacao_campanha",
+    "email_envio"
    ],
    "grava": [],
    "por_tras": {
@@ -1649,7 +1653,8 @@
    ],
    "perfil": "coordenacao",
    "funcoes": [
-    "gestao_resumo"
+    "gestao_resumo",
+    "plataforma_emails"
    ]
   },
   {
@@ -2081,14 +2086,15 @@
    "le": [
     "cenario",
     "aliado",
-    "municipio"
+    "municipio",
+    "regra_eleitoral"
    ],
    "grava": [
     "cenario",
     "auditoria"
    ],
    "por_tras": {
-    "regras": "4 tipos de conta de votos",
+    "regras": "4 tipos de conta. O quociente diz a fase da cadeira",
     "banco": "Grava os números de entrada e a fonte deles",
     "tela": "Compara 2 cenários lado a lado"
    },
@@ -2111,27 +2117,29 @@
    "capitulo": "votos",
    "le": [
     "cenario",
-    "aliado"
+    "aliado",
+    "regra_eleitoral"
    ],
    "grava": [],
    "por_tras": {
-    "regras": "Divide os votos pelas vagas e reparte as sobras",
-    "banco": "Faz a conta com os números gravados",
-    "tela": "Mostra a conta passo a passo"
+    "regras": "Quociente, sobras com exigências e fase final",
+    "banco": "Lê os mínimos da regra oficial e faz a conta",
+    "tela": "Mostra a fase em que cada cadeira saiu"
    },
    "perfis": [
     "coordenacao"
    ],
    "percebe_em": 29,
    "explicacao": {
-    "o_que_faz": "A conta divide os votos válidos pelas vagas. As sobras vão às maiores médias, entre as listas com 80% do quociente. Se nenhuma chega a 80%, entram todas. Ela não tem os votos de cada candidato, e a lei exige um mínimo de cada um.",
+    "o_que_faz": "A conta reparte as cadeiras em 3 fases, na ordem da regra do Tribunal Superior Eleitoral. Primeiro, o quociente partidário. Depois, as sobras com exigências. Por fim, a fase final, aberta a todas as listas. É uma simulação, não é o resultado oficial.",
     "quando_roda": "Quando o cenário é aberto ou muda.",
-    "o_que_le": "Os números do cenário e os aliados.",
+    "o_que_le": "Os números do cenário, os votos dos candidatos quando informados, os aliados e os mínimos da regra.",
     "o_que_grava": "Nada. O resultado é calculado na hora.",
     "se_falhar": "A tela diz qual número falta."
    },
    "funcoes": [
-    "cenario_calcular"
+    "cenario_calcular",
+    "cadeiras_distribuir"
    ]
   },
   {
@@ -2146,15 +2154,18 @@
     "gasto",
     "pagamento",
     "pessoa",
-    "tipo_gasto"
+    "tipo_gasto",
+    "sessao",
+    "acesso_bilhete"
    ],
    "grava": [
     "gasto",
     "pagamento",
-    "auditoria"
+    "auditoria",
+    "acesso_bilhete"
    ],
    "por_tras": {
-    "regras": "Quem registra não aprova",
+    "regras": "Quem registra não aprova. O código só vem com permissão",
     "banco": "Grava o combinado, os pagamentos e a marca de lançado",
     "tela": "Combinado, pago e a pagar. No celular, botão Filtros"
    },
@@ -2166,7 +2177,9 @@
     "gasto_incluir",
     "gasto_aprovar",
     "gasto_mudar",
-    "pagamento_incluir"
+    "pagamento_incluir",
+    "acesso_abrir",
+    "acesso_conferir"
    ],
    "so_com_gastos": true
   },
