@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / 'ferramentas'))
-from olhar import ORIGEM, servir  # noqa: E402
+from olhar import ORIGEM, aguardar, servir  # noqa: E402
 
 CHAVE = 'multiplica-homologacao-v1'
 ESTADO = {'guiaVisto': True, 'tema': 'claro', 'perfil': 'todos', 'plataforma': 'web'}
@@ -72,6 +72,12 @@ MEDIR = r"""() => {
     menosDesab: menos.disabled, maisDesab: mais.disabled, marca: !!document.querySelector('#voce-esta-aqui') && document.querySelector('#voce-esta-aqui').getBoundingClientRect().width > 0,
     rotulosVisiveis: [...document.querySelectorAll('#fluxo-faixas .faixa-rotulo')].every((el) => [...el.querySelectorAll('span')].some((s) => s.checkVisibility() && s.getBoundingClientRect().width > 0)) };
 }"""
+
+
+# a janela já tem a largura nova e o mapa já foi refeito para a área dela, 2 quadros seguidos; a página espera 60 ms para refazer
+ASSENTOU = """(largura) => new Promise((pronto) => { const certo = () => { const a = tamFluxo();
+    return innerWidth === largura && Math.abs(F.vb.w * F.escala - a.width) < 1 && Math.abs(F.vb.h * F.escala - a.height) < 1; };
+  requestAnimationFrame(() => { const antes = certo(); requestAnimationFrame(() => pronto(antes && certo())); }); })"""
 
 
 @pytest.fixture(scope='module')
@@ -154,8 +160,9 @@ def test_roda_com_ctrl_e_redimensionar_nao_passam_do_minimo(navegador, w, h):
     m = pg.evaluate(MEDIR)
     conferir(m, f'{w} roda')
     assert abs(m['escala'] - m['min']) < 1e-6 and m['menosDesab'], m
-    pg.set_viewport_size({'width': max(280, w // 2), 'height': max(400, h // 2)})
-    pg.wait_for_timeout(400)
+    largura = max(280, w // 2)
+    pg.set_viewport_size({'width': largura, 'height': max(400, h // 2)})
+    aguardar(pg, f'({ASSENTOU})({largura})')
     conferir(pg.evaluate(MEDIR), f'{w} redimensionada')
     # arrastar anda pelo mapa maior que a janela
     pg.click('#janela [data-acao="fluxo-mais"]')
