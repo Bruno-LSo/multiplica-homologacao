@@ -1,7 +1,7 @@
 # ferramentas/conferir.py
 # Provas no navegador real (Chromium do Playwright), com 1 navegador só. Rodar pelo ferramentas/na_vez.ps1.
 # Uso: py -3.12 ferramentas/conferir.py parte[:filtro] ...   Partes: pagina, telas, perfis, estados, janelas, homologar,
-#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16, mudancas17, mudancas18, entrada
+#      comentarios, navegacao, caminho, aplicativo, novidades, mudancas, mudancas14, mudancas15, mudancas16, mudancas17, mudancas18, mudancas20, entrada
 #      (o mapa é provado por testes/test_mapa_zoom.py). O filtro escolhe um pedaço (ex.: pagina:390x844, perfis:lideranca, telas:ios, estados:1-10,
 #      janelas:390/mapa,guia, janelas:390/fechar). Prova longa roda em pedaços: o "timeout" do Git Bash mata o navegador com o código 143.
 # Resultado na tela e em capturas/conferencia.json; capturas em capturas/finais.
@@ -934,7 +934,7 @@ def novidades(b, con, filtro):
             caso('o cartão do quociente diz a fonte', q.locator('[data-fonte]').first.inner_text() == 'Fonte das vagas e dos votos: não informada', q.locator('[data-fonte]').all_inner_texts())
             q.locator('.resultado dt .bt-ajuda').first.click()
             links = jan.locator('a[target="_blank"][rel="noopener noreferrer"]').evaluate_all('(l) => l.map((a) => new URL(a.href).hostname)')
-            caso('a regra das sobras cita a lei e a decisão', links == ['www.planalto.gov.br', 'portal.stf.jus.br'], links)
+            caso('a regra das sobras cita a lei e a decisão', links == ['www.tse.jus.br', 'www.planalto.gov.br', 'portal.stf.jus.br'], links)
             foto(pg, f'novo-{plat}-{tema}-sobras')
             fechar()
             for tipo, campo in [('Quociente eleitoral', '#cn-fonte'), ('Alianças', '#cn-tx-forte')]:
@@ -2269,14 +2269,14 @@ def mudancas18(b, con, filtro):
         print('  ', plat, d)
 
     def hoje(medir, clicar, foto_de):
-        """De 759 px de altura em diante, tudo à vista, em qualquer largura; de 600 a 758 px, cartões inteiros e o botão que leva ao resto. Vale de 1.366 px de largura em diante."""
+        """De 759 px de altura em diante, tudo à vista, em qualquer largura; de 490 a 758 px, cartões inteiros e o botão que leva ao resto. Vale de 1.366 px de largura em diante."""
         r = medir()
         d[con.onde] = r
         w, h = r['dentro']
         foto_de('')
         # os 12 px são a promessa do desenho de 1.366 px em diante; abaixo dele vale o mínimo da página
         caso('nenhuma letra pequena e nada de lado', r['letra'] >= (12 if w >= 1366 else 10.95) and not r['lado'], r)
-        if w < 1366 or h < 600:
+        if w < 1366 or h < 490:
             caso('fora da faixa da janela baixa: sem o botão', not r['mais'], r)
         elif h >= 759:
             caso('cabe sem rolar, sem o botão', r['rola'] <= 1 and not r['mais'] and not r['partidos'], r)
@@ -2388,6 +2388,166 @@ def mudancas18(b, con, filtro):
     return pv
 
 
+def repartir(p, regra=(10, 80, 20)):
+    """As cadeiras do cenário, refeitas aqui pela Resolução TSE 23.677/2021 (arts. 8º, 11 e 12-A): [lista, fase, média, votos do candidato]."""
+    from fractions import Fraction
+    from math import ceil
+    listas, vagas = p['listas'], p['vagas']
+    bruto = Fraction(sum(x['votos'] for x in listas), vagas)
+    qe = max(1, ceil(bruto) if bruto % 1 > Fraction(1, 2) else int(bruto))
+    no_quociente, da_lista, nas_sobras = (ceil(Fraction(qe * x, 100)) for x in regra)
+    saida, divisor, usados = [], [], []
+    filas = [sorted(x['candidatos'], reverse=True) if x.get('candidatos') else None for x in listas]
+
+    def da_vez(i):
+        return None if filas[i] is None else filas[i][usados[i]] if usados[i] < len(filas[i]) else 0
+    for i, x in enumerate(listas):
+        qp = x['votos'] // qe
+        n = qp if filas[i] is None else min(qp, sum(v >= no_quociente for v in filas[i]))
+        saida += [[x['nome'], 'Quociente partidário', None, None if filas[i] is None else filas[i][k]] for k in range(n)]
+        divisor.append(qp + 1)
+        usados.append(n)
+    while len(saida) < vagas:
+        aptas = [i for i, x in enumerate(listas) if x['votos'] >= da_lista and (da_vez(i) is None or da_vez(i) >= nas_sobras)]
+        i = max(aptas or range(len(listas)), key=lambda k: (Fraction(listas[k]['votos'], divisor[k]), listas[k]['votos'], da_vez(k) or 0, -k))
+        saida.append([listas[i]['nome'], 'Sobras, com exigências' if aptas else 'Sobras, fase final', int(Fraction(listas[i]['votos'], divisor[i]) + Fraction(1, 2)), da_vez(i)])
+        divisor[i] += 1
+        usados[i] += 1
+    return saida
+
+
+# As linhas de "Fase de cada cadeira" do cartão pedido, 1 por cadeira: "1 a 15" vira 15 linhas.
+VER_FASES = r"""(t) => { const n = (x) => Number(x.replace(/[^\d]/g, ''));
+  return [...t.querySelectorAll('tbody tr')].flatMap((l) => { const c = [...l.children].map((e) => e.textContent.trim()), [de, ate] = c[0].split(' a ').map(n);
+    return Array.from({ length: (ate || de) - de + 1 }, (_, i) => ({ cadeira: de + i, lista: c[1], fase: c[2], media: c[3] === '-' ? null : n(c[3]), votos: c[4] === undefined ? null : c[4].split(' a ').map(n) })); }); }"""
+
+
+def mudancas20(b, con, filtro):
+    """Filtro: aparelho, pedaço e tema, como ios/emails/claro. Pedaços na moldura: fases, emails e gastos. O aparelho direta mede fora da moldura,
+    no tamanho exato: a Hoje em 1366 x 520 px e Cenários em 280 x 480 px."""
+    pv = Prova('mudancas20')
+    exemplo = json.loads((RAIZ / 'produto' / 'dados.json').read_text(encoding='utf-8'))['exemplo']
+    aparelho, pedaco, so_tema = (filtro.split('/') + ['', ''])[:3]
+    temas = [x for x in TEMAS if so_tema in ('', x)]
+    d = {}
+
+    def caso(nome, cond, detalhe=''):
+        d['casos'] += 1
+        pv.conferir(cond, f'{con.onde}: {nome}: {detalhe}')
+
+    for (w, h, plat) in [(1366, 768, 'web'), (390, 844, 'ios'), (412, 915, 'android')]:
+        if aparelho and plat != aparelho:
+            continue
+        ctx, pg = contexto(b, con, w, h)
+        q = pg.frame_locator('#palco .moldura-caixa:not([hidden]) iframe')
+        jan = q.locator('dialog.janela[open]')
+        d = pv.dados[plat] = {'casos': 0}
+
+        def alvo(hash_, tema, perfil):
+            con.onde = f'mudancas20 {plat} {hash_} {tema}'
+            abrir(pg, hash_, {'tema': tema, 'plataforma': plat, 'perfil': perfil})
+            pg.wait_for_timeout(300)
+
+        def de_lado(onde):
+            return onde.evaluate("(e) => { const W = e.ownerDocument.documentElement.clientWidth; return [...e.querySelectorAll('td, th, p, h2, select, button')].filter((x) => x.checkVisibility() && (x.getBoundingClientRect().right > W + 0.5 || x.getBoundingClientRect().left < -0.5)).map((x) => x.textContent.trim().slice(0, 40)); }")
+        for tema in temas:
+            if pedaco in ('', 'fases'):
+                alvo('tela-29', tema, 'coordenacao')
+                quocientes = [c for c in exemplo['gestao']['cenarios'] if c['tipo'] == 'quociente']
+                tabelas = q.locator('details', has=q.locator('summary', has_text='Fase de cada cadeira'))
+                caso('a tabela da fase aparece em cada cenário de quociente', tabelas.count() == len(quocientes) == 2, tabelas.count())
+                fases = set()
+                for i in range(tabelas.count()):
+                    t = tabelas.nth(i)
+                    t.locator('summary').click()
+                    cartao = t.locator('xpath=ancestor::*[.//h2 or .//h3][1]').inner_text()
+                    c = next(x for x in quocientes if x['nome'] in cartao)
+                    lido, certo = t.evaluate(VER_FASES), repartir(c['parametros'])
+                    d[c['nome']] = {f: sum(x['fase'] == f for x in lido) for f in ('Quociente partidário', 'Sobras, com exigências', 'Sobras, fase final')}
+                    fases |= {x['fase'] for x in lido}
+                    caso(f"{c['nome']}: 1 linha por cadeira, na ordem", [x['cadeira'] for x in lido] == list(range(1, c['parametros']['vagas'] + 1)), len(lido))
+                    caso(f"{c['nome']}: a lista, a fase e a média de cada cadeira são as da conta refeita", [[x['lista'], x['fase'], x['media']] for x in lido] == [x[:3] for x in certo], [(a, z) for a, z in zip(lido, certo) if [a['lista'], a['fase'], a['media']] != z[:3]][:3])
+                    caso(f"{c['nome']}: os votos do candidato são os da conta refeita", all(x['votos'] is None or z[3] is None or min(x['votos']) <= z[3] <= max(x['votos']) for x, z in zip(lido, certo)))
+                    caso(f"{c['nome']}: nada sai de lado", not de_lado(t), de_lado(t))
+                    t.scroll_into_view_if_needed()
+                    foto(pg, f'v20-{plat}-{tema}-fases-{i}')
+                caso('o exemplo mostra o quociente e as sobras', {'Quociente partidário', 'Sobras, com exigências'} <= fases, fases)
+            if pedaco in ('', 'emails'):
+                for caminho_ in ('cartao', 'busca'):
+                    alvo('tela-25', tema, 'plataforma')
+                    if caminho_ == 'cartao':
+                        cartao = q.locator('[data-cartao=emails]')
+                        no_dia = cartao.locator('.valor').inner_text()
+                        cartao.click()
+                    else:
+                        alvo('tela-3', tema, 'plataforma')
+                        q.locator('[data-buscar]').click()
+                        jan.locator('input').first.fill('e-mails enviados')
+                        achado = jan.locator('.busca-item', has_text='E-mails enviados')
+                        achado.first.wait_for()
+                        caso('a busca oferece E-mails enviados 1 vez', achado.count() == 1, achado.count())
+                        achado.first.click()
+                    linhas = jan.locator('tbody tr')
+                    linhas.first.wait_for()
+                    pg.wait_for_timeout(400)
+                    texto = jan.inner_text()
+                    caso(f'pelo caminho {caminho_}: abre a janela, com 50 linhas', jan.locator('h2').first.inner_text() == 'E-mails enviados' and linhas.count() == 50, linhas.count())
+                    caso('endereço escondido, sem código de 6 números e sem ação de mudar', '***@multipliqueai.example' in texto and not re.search(r'[a-z]{2,}@|\b\d{6}\b', texto) and jan.locator('tbody button, tbody a').count() == 0)
+                    caso('nada sai de lado', not de_lado(jan), de_lado(jan))
+                    if caminho_ == 'cartao':
+                        caso('o cartão e a janela dizem o mesmo número de 24 horas', jan.locator('[data-dia]').inner_text().startswith(f'Em 24 horas: {no_dia} de 80'), jan.locator('[data-dia]').inner_text())
+                    foto(pg, f'v20-{plat}-{tema}-emails-{caminho_}')
+                alvo('tela-25', tema, 'coordenacao')
+                caso('a Gestão da candidatura não tem o cartão', q.locator('[data-cartao]').count() > 0 and q.locator('[data-cartao=emails]').count() == 0)
+            if pedaco in ('', 'gastos'):
+                alvo('tela-30', tema, 'coordenacao')
+                caso('Gastos abre com os 3 totais e a lista', q.locator('.conteudo h1').first.inner_text().startswith('Gastos') and q.locator('.totais .numero').count() == 3 and q.locator('.conteudo tbody tr').count() == 4, q.locator('.conteudo').inner_text()[:200])
+                foto(pg, f'v20-{plat}-{tema}-gastos')
+                alvo('tela-25', tema, 'coordenacao')
+                q.locator('.conteudo').get_by_text('Gastos', exact=True).first.click()
+                q.locator('.totais .numero').first.wait_for()
+                caso('Gastos abre também pelo cartão da Gestão', q.locator('.totais .numero').count() == 3)
+        ctx.close()
+        print('  ', plat, d)
+
+    if aparelho in ('', 'direta'):
+        d = pv.dados['direta'] = {'casos': 0}
+        FINAIS.mkdir(parents=True, exist_ok=True)
+        for tema in temas:
+            ctx, pg = contexto(b, con, 1366, 768, reduced_motion='reduce')
+            abrir(pg, 'tela-20', {'tema': tema, 'perfil': 'coordenacao'})
+            pg.goto(pg.evaluate('quadros()[0].contentWindow.location.href'))
+            pg.locator('.hoje-base').wait_for()
+            for alto in (520, 490):
+                con.onde = f'mudancas20 hoje direta 1366x{alto} {tema}'
+                pg.set_viewport_size({'width': 1366, 'height': alto})
+                pg.evaluate("document.querySelector('.conteudo').scrollTo(0, 0)")
+                pg.wait_for_timeout(600)
+                x = d[con.onde] = pg.evaluate(f'() => ({VER_HOJE})(document)')
+                caso('cartões inteiros, letra de 12 px e o botão Mais abaixo', not x['partidos'] and x['mais'].startswith('Mais abaixo: ') and x['letra'] >= 12 and not x['lado'], x)
+                pg.screenshot(path=str(FINAIS / f'v20-direta-hoje-{alto}-{tema}.png'))
+                pg.locator('.hoje-mais').click()
+                pg.wait_for_timeout(400)
+                x = pg.evaluate(f'() => ({VER_HOJE})(document)')
+                caso('o botão leva aos cartões de baixo, inteiros, com o foco no 1º', x['baseVista'] == x['base'] > 0 and not x['partidos'] and x['foco'], x)
+            ctx.close()
+            ctx, pg = contexto(b, con, 390, 844)
+            abrir(pg, 'tela-29', {'tema': tema, 'perfil': 'coordenacao', 'plataforma': 'ios'})
+            pg.goto(pg.evaluate('quadros()[0].contentWindow.location.href'))
+            pg.locator('.rede-topo').wait_for()
+            pg.set_viewport_size({'width': 280, 'height': 480})
+            for r in ('simular', *[f'simular?tipo={x}' for x in ('quociente', 'aliancas', 'dobradinha', 'meta')]):
+                con.onde = f'mudancas20 {r} em 280x480 {tema}'
+                pg.evaluate(f"location.hash = '#/{r}'")
+                pg.wait_for_timeout(600)
+                x = d[con.onde] = pg.evaluate(VER_CABECALHO)
+                caso('Cenários: até 3 linhas de cabeçalho, sem rolar de lado', x['linhas'] <= 3 and x['dentro'] == [280, 480] and not pg.evaluate('document.documentElement.scrollWidth > innerWidth'), x)
+                pg.screenshot(path=str(FINAIS / f"v20-cenarios-280-{tema}-{re.sub('[^a-z]+', '-', r)}.png"))
+            ctx.close()
+        print('   direta', d)
+    return pv
+
+
 # ---------------------------------------------------------------------- Entrar e Esqueci a senha: nada cobre nada dentro da moldura
 # Compara a caixa de cada texto e de cada controle com a de todos os outros. Quem está dentro do outro não conta. Diz também o que sai da largura.
 VER_CAIXAS = r"""() => {
@@ -2427,7 +2587,7 @@ def entrada(b, con, filtro):
 
 
 PARTES = {'pagina': pagina, 'telas': telas, 'perfis': perfis, 'estados': estados, 'janelas': janelas, 'homologar': homologar,
-          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16, 'mudancas17': mudancas17, 'mudancas18': mudancas18, 'entrada': entrada}
+          'comentarios': comentarios, 'navegacao': navegacao, 'caminho': caminho, 'aplicativo': aplicativo, 'novidades': novidades, 'mudancas': mudancas, 'mudancas14': mudancas14, 'mudancas15': mudancas15, 'mudancas16': mudancas16, 'mudancas17': mudancas17, 'mudancas18': mudancas18, 'mudancas20': mudancas20, 'entrada': entrada}
 
 
 def main():
