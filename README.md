@@ -4,7 +4,7 @@ Página estática para o cliente ver, testar e homologar a MultipliqueAi. As 35 
 
 Todo dado da página é fictício. As contas de demonstração usam o domínio `multipliqueai.example`. A página não chama o banco da MultipliqueAi.
 
-Versão 2.1, de 31/12/2026.
+Versão 2.2, de 31/12/2026.
 
 ## O que a página mostra
 
@@ -77,7 +77,7 @@ node ferramentas/embutir_web.mjs <pasta do repositório da MultipliqueAi>
 py -3.12 montar.py
 ```
 
-O `embutir_web.mjs` só lê o repositório da MultipliqueAi. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. Copia também a marca, sem mudança: 4 logos, o símbolo e os 4 ícones. A versão 2.1 usa o commit `d2daa76`.
+O `embutir_web.mjs` só lê o repositório da MultipliqueAi. Ele grava em `produto/` o código das telas, os estilos, os dados de exemplo e o `origem.json`, com o commit e o hash de cada arquivo. Copia também a marca, sem mudança: 4 logos, o símbolo e os 4 ícones. A versão 2.2 usa o commit `8e9da9b`.
 
 O código da tela de Gastos entra pelo caminho do exemplo local do produto. No produto no ar, ele só chega a quem tem a permissão, conferida no servidor.
 
@@ -114,7 +114,7 @@ Provas no navegador, 1 por vez:
 powershell -File ferramentas/na_vez.ps1 py -3.12 -X utf8 ferramentas/conferir.py pagina
 ```
 
-Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo`, `novidades`, `mudancas`, `mudancas14`, `mudancas15`, `mudancas16`, `mudancas17`, `mudancas18`, `mudancas20`, `mudancas21` e `entrada`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12`, `novidades:web`, `mudancas:ios/filtros/claro`, `mudancas14:web/convite/claro` e `mudancas15:ios/senha/escuro`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
+Partes: `pagina`, `telas`, `perfis`, `estados`, `janelas`, `homologar`, `comentarios`, `navegacao`, `caminho`, `aplicativo`, `novidades`, `mudancas`, `mudancas14`, `mudancas15`, `mudancas16`, `mudancas17`, `mudancas18`, `mudancas20`, `mudancas21`, `mudancas22` e `entrada`. O filtro escolhe um pedaço, como `pagina:390x844`, `perfis:lideranca`, `telas:ios`, `estados:1-12`, `novidades:web`, `mudancas:ios/filtros/claro`, `mudancas14:web/convite/claro` e `mudancas15:ios/senha/escuro`. O `na_vez.ps1` espera a vez: nenhum outro navegador de teste trabalhando, 3 GB de memória livre e 4 GB de memória confirmada livre.
 
 A prova `novidades` usa, dentro da moldura, o que mudou no produto na versão 1.2: autorização de mensagens, seleção da Lista, ritmo da meta, marca do gasto, fontes de Cenários e a área da Liderança.
 
@@ -133,6 +133,8 @@ A prova `mudancas18` usa o que mudou na versão 1.8: os 3 totais de Gastos com f
 A prova `mudancas20` usa o que mudou na versão 2.0: a fase de cada cadeira em Cenários, contra a conta refeita na própria prova pela regra do TSE; a janela "E-mails enviados", pelo cartão da Gestão e pela busca; e Gastos nos 3 aparelhos, pelo endereço e pela Gestão. O aparelho `direta` abre a tela fora da moldura: a Hoje em 1.366 x 520 px e em 1.366 x 490 px, com o botão "Mais abaixo", e Cenários em 280 x 480 px, com até 3 linhas de cabeçalho. O filtro é aparelho, pedaço e tema, como `mudancas20:ios/emails/claro`.
 
 A prova `mudancas21` usa o que mudou na versão 2.1: "E-mails enviados" com "Filtros (1)" e a etiqueta com "x", a seta e o estado de "Ver os dias" e de "Fase de cada cadeira", 2 Ctrl K seguidos com 1 janela de busca, e a lista de pessoas em janela com o botão "Filtros" no iPhone. O filtro é aparelho, pedaço e tema, como `mudancas21:ios/emails/claro`. Os pedaços são `emails`, `setas`, `busca` e `lista`.
+
+A prova `mudancas22` usa o que mudou na versão 2.2: Hoje no Computador, em janela de 1.920 x 1.080 e de 2.560 x 1.440 px, com "Ver os dias" aberto. As 5 pessoas de "Quem entrou agora" ficam à vista, a tela do produto não rola e nenhum cartão muda de altura. O filtro é tamanho e tema, como `mudancas22:1920x1080/claro`.
 
 A prova `entrada` abre Entrar e Esqueci a senha (o e-mail e o código) nos 3 aparelhos e nos 2 temas, e compara a caixa de cada texto e de cada controle com a de todos os outros. Nenhuma pode cobrir outra nem sair da largura. O filtro são os tamanhos da janela, como `entrada:390x844`.
 
@@ -166,6 +168,7 @@ py -3.12 -X utf8 ferramentas/conferir_banco.py <pasta do repositório da Multipl
 
 | Versão | Data | Mudança | Autor |
 |---|---|---|---|
+| 2.2 | 31/12/2026 | Web `8e9da9b`: em Hoje, em tela larga, a lista de "Ver os dias" abre dentro do cartão e rola nele. Os cartões vizinhos não esticam mais. Sem mudança no banco | Bruno-LSO |
 | 2.1 | 31/12/2026 | Web `d2daa76`: "E-mails enviados" com os filtros das outras telas e as datas do exemplo. Botão "Filtros" também nas listas que abrem em janela. Seta em todo título que abre e fecha. Ctrl K de novo não abre outra busca. Ajudas novas: "Título com seta" e "Buscar". Na página, a troca rápida de tela não volta mais sozinha: a mensagem da tela anterior é descartada. Sem mudança no banco | Bruno-LSO |
 | 2.0 | 31/12/2026 | Web `8d4e2bc`: Cenários mostra a fase em que cada cadeira saiu, pela Resolução TSE 23.677/2021, e aceita os votos dos candidatos, sem nome. Limites do código de senha por origem, no pedido e nas tentativas. Janela "E-mails enviados" na Gestão da plataforma, pelo cartão e pela busca. Hoje com "Mais abaixo" de 490 px de altura em diante. Cenários com 3 linhas de cabeçalho em 280 px. O código de Gastos só chega a quem tem a permissão. Tabelas novas: `regra_eleitoral`, `conta_origem` e `acesso_bilhete`. Parte técnica conferida contra as migrações 1 a 90 | Bruno-LSO |
 | 1.9 | 30/12/2026 | Web `5138264`: a Hoje escolhe o desenho pela medida da tela e cabe inteira em tela larga e baixa, como 1.920 x 768 px. O botão "Mais abaixo" só aparece quando ela não cabe. A etiqueta de filtro é medida parada, e Cenários com 1 filtro tem 3 linhas de cabeçalho em 390, 360 e 320 px. Sem mudança no banco | Bruno-LSO |
