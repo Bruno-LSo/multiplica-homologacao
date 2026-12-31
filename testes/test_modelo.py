@@ -117,7 +117,8 @@ def test_toda_secao_tem_ajuda_completa():
 def test_ajuda_comum_escrita_uma_vez():
     bruto = (RAIZ / 'modelo' / 'telas.json').read_text(encoding='utf-8')
     comuns = json.loads(bruto)['ajudas_comuns']
-    for chave, titulo, onde in [('filtrosCelular', 'Filtros no celular', {3, 5, 6, 9, 10, 14, 15, 16, 21, 22, 23, 24, 27, 28, 29, 30, 32}), ('conviteEmPassos', 'Convite em tela baixa', {17, 26})]:
+    for chave, titulo, onde in [('filtrosCelular', 'Filtros no celular', {3, 5, 6, 9, 10, 14, 15, 16, 20, 21, 22, 23, 24, 25, 27, 28, 29, 30, 32}), ('conviteEmPassos', 'Convite em tela baixa', {17, 26}),
+                                ('tituloComSeta', 'Título com seta', {3, 20, 29}), ('buscarTudo', 'Buscar', {3, 7, 20})]:
         ajuda = comuns[chave]['ajuda']
         assert bruto.count(ajuda['como_preencher']) == 1
         com = {n: s for n, t in TELAS.items() for s in t['secoes'] if s['id'] == chave}

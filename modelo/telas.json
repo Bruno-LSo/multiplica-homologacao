@@ -4,7 +4,7 @@
    "titulo": "Filtros no celular",
    "ajuda": {
     "o_que_e": "No celular, os filtros ficam no botão Filtros. O número no botão diz quantos estão ligados.",
-    "como_preencher": "Toque em Filtros. Uma janela abre no centro, com todos os filtros. Escolha e toque em Aplicar os filtros. Com 2 filtros ou mais, as etiquetas ficam em 1 linha. +2 diz que há mais 2 ligados e abre a mesma janela. Se nenhuma etiqueta cabe, fica só o botão, com o número. Toque no x da etiqueta para tirar 1 filtro. Limpar filtros tira todos: fica na janela e, quando cabe, na linha.",
+    "como_preencher": "Toque em Filtros. Uma janela abre no centro, com todos os filtros. Escolha e toque em Aplicar os filtros. Na lista de pessoas que já abre em janela, os campos aparecem no mesmo lugar e valem na hora. Com 2 filtros ou mais, as etiquetas ficam em 1 linha. +2 diz que há mais 2 ligados e abre a mesma janela. Se nenhuma etiqueta cabe, fica só o botão, com o número. Toque no x da etiqueta para tirar 1 filtro. Limpar filtros tira todos: fica na janela e, quando cabe, na linha.",
     "exemplo": "Filtros (3): 3 filtros ligados, com 1 etiqueta à vista e +2."
    }
   },
@@ -14,6 +14,22 @@
     "o_que_e": "Em celular baixo ou deitado, com até 560 px de altura, o convite vira 6 ou 7 passos. Cada passo cabe inteiro na tela, sem rolar. Nesta página, a moldura baixa também mostra os passos. Com mais de 560 px de altura na moldura, o convite volta a 1 página só.",
     "como_preencher": "Preencha o passo e toque em Continuar. Passo anterior volta sem perder o que foi escrito. O envio fica no último passo, Autorizações.",
     "exemplo": "Passo 2 de 6, Nome e celular."
+   }
+  },
+  "tituloComSeta": {
+   "titulo": "Título com seta",
+   "ajuda": {
+    "o_que_e": "Título que abre e fecha uma lista ou uma tabela. A seta para a direita diz que está fechado. A seta para baixo diz que está aberto.",
+    "como_preencher": "Toque no título para abrir. Toque de novo para fechar.",
+    "exemplo": "Ver os dias, em Hoje. Ver as candidaturas, em Organizações. Fase de cada cadeira, em Cenários."
+   }
+  },
+  "buscarTudo": {
+   "titulo": "Buscar",
+   "ajuda": {
+    "o_que_e": "Uma janela que acha tela, ação, cidade e pessoa, só com o que o perfil pode ver. Existe em toda tela com menu.",
+    "como_preencher": "Toque em Buscar ou use Ctrl K no teclado. Escreva, escolha com as setas e abra com Enter. Esc fecha. Com a busca aberta, Ctrl K de novo só volta ao campo.",
+    "exemplo": "Escreva cenários e tecle Enter: a tela Cenários abre."
    }
   }
  },
@@ -158,6 +174,12 @@
     },
     {
      "id": "filtrosCelular"
+    },
+    {
+     "id": "tituloComSeta"
+    },
+    {
+     "id": "buscarTudo"
     }
    ]
   },
@@ -272,6 +294,9 @@
     {
      "id": "candidaturas",
      "titulo": "Números por candidatura"
+    },
+    {
+     "id": "buscarTudo"
     }
    ]
   },
@@ -708,6 +733,15 @@
     {
      "id": "link",
      "titulo": "O seu link de convite"
+    },
+    {
+     "id": "tituloComSeta"
+    },
+    {
+     "id": "filtrosCelular"
+    },
+    {
+     "id": "buscarTudo"
     }
    ],
    "estado_proprio": {
@@ -889,6 +923,9 @@
     {
      "id": "emailsEnviados",
      "titulo": "E-mails enviados, na plataforma"
+    },
+    {
+     "id": "filtrosCelular"
     }
    ],
    "vazio": "A tela mostra os assuntos do perfil. Ela nunca fica vazia.",
@@ -1045,6 +1082,9 @@
     },
     {
      "id": "filtrosCelular"
+    },
+    {
+     "id": "tituloComSeta"
     }
    ]
   },
