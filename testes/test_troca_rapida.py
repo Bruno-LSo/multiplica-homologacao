@@ -38,7 +38,7 @@ def ir(pg, n):
 def test_rota_atrasada_nao_volta_a_tela(pagina, destino):
     ir(pagina, 13)
     # a mensagem chega depois da troca: as 2 ordens saem na mesma tarefa. A conferência vem 2 mensagens depois
-    pagina.evaluate(f"{QUADRO}.dispatchEvent(new Event('hashchange')); aplicarRota({{ tipo: 'tela', id: {destino} }})")
+    pagina.evaluate(f"{QUADRO}.dispatchEvent(new Event('hashchange')); history.replaceState(null, '', '#tela-{destino}'); aplicarRota({{ tipo: 'tela', id: {destino} }})")
     pagina.wait_for_timeout(50)
     assert pagina.evaluate('telaDaRota()') == destino
     esperar_tela(pagina)
